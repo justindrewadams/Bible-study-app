@@ -466,6 +466,19 @@ blocks bible-api.com, api.esv.org, workers.dev, map tiles and Wikipedia; stub th
 
 ## Recently finished (November 2026)
 
+- **Formatted writing box for notes (30 Nov 2026, owner's request: "a user should not see the # or >").**
+  `components/RichText.tsx` (Tiptap 2, MIT; its own lazy chunk, ~97 KB gzipped, loaded only when writing)
+  replaces the plain text boxes for verse notes, pages (`NoteEditor.tsx`) and lesson step notes
+  (`LessonEditor.tsx`). One button row: bold, italic, heading, subheading, bullets, numbers, quote (and
+  "+ Verse text" at the end in notes). Typing "# ", "- ", "1. ", "> " turns into formatting at once; pasting
+  plain text with those marks is pasted formatted. **Storage is unchanged**: `lib/noteFormat.ts` turns the
+  saved simple-marks text into the editor's document (`toDoc`) and back (`fromDoc`), so NoteText, downloads,
+  sharing and the licensed-text guard all see the same text. Notes keep one list level; things notes can't
+  store (a list inside a quote) snap back to the saved form when you leave the box. Reading look refreshed
+  in the same pass (`.note-text`: one sans font, more spacing, clearer headings, lighter verse links, quotes
+  in a tinted box in the serif). Not yet checked inside the signed-in app (local sign-in needs Cloudflare's
+  check, which can't load in the test copy); tested on a stand-alone page using the real component.
+
 **Logo (24 Nov 2026):** the owner's logo (map, compass and "ANCIENT PATHFINDER", tagline "Explore • Understand •
 Grow"). The header shows its map-and-compass mark (`public/logo-mark.png`; `logo-mark-dark.png` has the black lines
 turned light for dark mode, chosen by `<picture>`) beside the live-text title; the 1440–1599px header rules make

@@ -4,7 +4,7 @@
  * period, Jerusalem spot) and a web link. Saves as you type; licensed Bible wording is blocked as in notes.
  * The Share box gives a link anyone can open without an account (always the latest version).
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SPOTS } from '../data/jerusalem';
 import { NATIONS } from '../data/nations';
 import { PERIODS } from '../data/periods';
@@ -16,6 +16,9 @@ import { deleteNote, NoteConflict, saveNote, useNotes, type LessonStep, type Not
 import { loadPeople, type PersonEntry } from '../lib/people';
 import { parsePassages, spanFromOsis, spanLabel, spanToOsis, type Span } from '../lib/refs';
 import { PlaceField, type Row } from './MineEditor';
+
+/** the formatted writing box, loaded when a step is opened for editing */
+const RichText = lazy(() => import('./RichText'));
 
 interface Props {
   note: Note;
@@ -519,17 +522,23 @@ function StepForm({
         </>
       )}
 
-      <label className="note-meta">
+      <div className="note-meta">
         <span>{step.type === 'note' ? 'Your notes' : 'Notes for this step (optional)'}</span>
-        <textarea
-          className="note-area"
-          value={step.note}
-          onChange={(e) => onChange({ note: e.target.value })}
-          rows={step.type === 'note' ? 8 : 3}
-          maxLength={5000}
-          placeholder="In your own words… (**bold**, *italic*, - lists; references like John 3:16 become links)"
-        />
-      </label>
+        <Suspense fallback={<div className="note-text rt-area rt-loading small" />}>
+          <RichText
+            value={step.note}
+            onChange={(note) => onChange({ note })}
+            small={step.type !== 'note'}
+            ariaLabel={step.type === 'note' ? 'Your notes' : 'Notes for this step'}
+            placeholder="In your own words… References like John 3:16 become links."
+          />
+        </Suspense>
+        {step.note.length > 4000 && (
+          <span className={`note-count small${step.note.length > 5000 ? ' over' : ''}`}>
+            {step.note.length.toLocaleString()} / 5,000
+          </span>
+        )}
+      </div>
       <div className="note-foot">
         <button type="button" className="acct-remove" onClick={onRemove}>
           Remove this step

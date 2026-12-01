@@ -8073,3 +8073,186 @@ button.hd-person:hover {
 .ls-items li.own-num {
   padding-left: 14px;
 }
+
+/* =========================================================================================
+   Notes: the reading look, and the formatted writing box (components/RichText.tsx)
+   ========================================================================================= */
+.note-text {
+  font: 1rem/1.7 var(--sans);
+  max-width: 68ch;
+}
+.note-text p,
+.note-text ul,
+.note-text ol {
+  margin: 0 0 0.85em;
+}
+.note-text ul,
+.note-text ol {
+  padding-left: 1.4em;
+}
+.note-text li {
+  margin: 0 0 0.3em;
+}
+.note-text li::marker {
+  color: var(--muted);
+}
+/* "#": a heading with a thin rule under it; "##": a smaller one */
+.note-text h3,
+.note-text .ProseMirror h1,
+.note-text.ProseMirror h1 {
+  font: 800 1.3rem/1.25 var(--sans);
+  letter-spacing: -0.005em;
+  text-transform: none;
+  margin: 1.1em 0 0.5em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--hair);
+}
+.note-text h4,
+.note-text.ProseMirror h2 {
+  font: 700 1.06rem/1.3 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  margin: 1em 0 0.35em;
+}
+.note-text > h3:first-child,
+.note-text > h4:first-child,
+.note-text.ProseMirror > h1:first-child,
+.note-text.ProseMirror > h2:first-child {
+  margin-top: 0;
+}
+/* quotes (and verses put in with "+ Verse text"): a soft box in the book-style font */
+.note-text blockquote {
+  margin: 0 0 0.85em;
+  padding: 10px 14px;
+  border-left: 3px solid var(--sky);
+  background: color-mix(in srgb, var(--sky) 11%, var(--paper));
+  font-family: var(--serif);
+  font-size: 1.06em;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.note-text blockquote p {
+  margin: 0 0 0.4em;
+}
+.note-text blockquote p:last-child {
+  margin-bottom: 0;
+}
+.note-text > :last-child {
+  margin-bottom: 0;
+}
+.note-text .note-ref {
+  font-weight: 600;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--place) 45%, transparent);
+  text-underline-offset: 3px;
+}
+.note-text .note-ref:hover {
+  text-decoration-color: var(--place);
+}
+
+/* the writing box */
+.rt {
+  border: var(--border);
+  background: var(--paper);
+}
+.rt:focus-within {
+  outline: 3px solid var(--sky);
+  outline-offset: 0;
+}
+.rt-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-bottom: 1px solid var(--hair);
+  background: color-mix(in srgb, var(--ink) 3%, var(--paper));
+}
+.rt-tools > button {
+  min-width: 34px;
+  height: 32px;
+  padding: 0 7px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 0.95rem var(--sans);
+  cursor: pointer;
+}
+.rt-tools > button:hover {
+  background: color-mix(in srgb, var(--ink) 8%, var(--paper));
+}
+.rt-tools > button.on {
+  background: var(--select);
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+.rt-sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--hair);
+}
+.rt-h1 {
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+.rt-h2 {
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+.rt-quote {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.rt-end {
+  margin-left: auto;
+}
+.rt-end .note-insert-btn {
+  margin: 0;
+  height: 30px;
+}
+.rt-area {
+  padding: 12px 14px;
+  min-height: 200px;
+  max-width: none;
+  outline: none;
+  color: var(--ink);
+}
+.rt-area.small {
+  min-height: 96px;
+}
+.rt-loading {
+  border: var(--border);
+  background: var(--paper);
+  min-height: 238px;
+}
+.rt-loading.small {
+  min-height: 134px;
+}
+.rt-area p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--muted);
+  pointer-events: none;
+}
+.note-count.over {
+  color: var(--flame);
+}
+@media (max-width: 860px) {
+  .rt-tools > button {
+    min-width: 36px;
+    height: 36px;
+  }
+  .rt-area {
+    min-height: 170px;
+  }
+  .rt-end {
+    margin-left: 0;
+  }
+}
+.note-text li > p {
+  margin: 0;
+}

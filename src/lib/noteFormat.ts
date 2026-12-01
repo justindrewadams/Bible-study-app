@@ -1,0 +1,207 @@
+/**
+ * Notes are saved as plain text with a few simple marks (see NoteText.tsx):
+ *   **bold**   *italic*   # Heading   ## Smaller heading   - bullet   1. numbered   > quote
+ * The writing box (RichText.tsx) shows them formatted instead, so nobody types or sees the marks. These two
+ * functions turn the saved text into the writing box's document and back. Nothing about how notes are
+ * saved changes, so downloads, sharing and the licensed-text check work on the same text as before.
+ */
+
+export interface PMNode {
+  type: string;
+  attrs?: Record<string, unknown>;
+  content?: PMNode[];
+  text?: string;
+  marks?: { type: string }[];
+}
+
+// ------------------------------------------------------------------------------- saved text → document
+
+type Mark = 'bold' | 'italic';
+
+/** bold, italic (with * or _), the same rules the note view uses */
+const INLINE = /\*\*(.+?)\*\*|(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])|(?<![_\w])_(?!\s)(.+?)(?<!\s)_(?![_\w])/g;
+
+function inlineNodes(text: string, marks: Mark[] = []): PMNode[] {
+  const out: PMNode[] = [];
+  const push = (t: string) => {
+    if (!t) return;
+    out.push(marks.length ? { type: 'text', text: t, marks: marks.map((m) => ({ type: m })) } : { type: 'text', text: t });
+  };
+  let last = 0;
+  for (const m of text.matchAll(new RegExp(INLINE.source, 'g'))) {
+    push(text.slice(last, m.index));
+    if (m[1] != null) out.push(...inlineNodes(m[1], marks.includes('bold') ? marks : [...marks, 'bold']));
+    else out.push(...inlineNodes(m[2] ?? m[3], marks.includes('italic') ? marks : [...marks, 'italic']));
+    last = m.index! + m[0].length;
+  }
+  push(text.slice(last));
+  return out;
+}
+
+/** lines joined by line breaks, inside one paragraph */
+function para(lines: string[]): PMNode {
+  const content: PMNode[] = [];
+  lines.forEach((l, i) => {
+    if (i) content.push({ type: 'hardBreak' });
+    content.push(...inlineNodes(l));
+  });
+  return content.length ? { type: 'paragraph', content } : { type: 'paragraph' };
+}
+
+export function toDoc(text: string): PMNode {
+  const blocks: PMNode[] = [];
+  let lines: string[] = [];
+  let list: { ordered: boolean; items: string[] } | null = null;
+  let quote: string[] = [];
+  const flush = () => {
+    if (lines.length) blocks.push(para(lines));
+    lines = [];
+    if (list)
+      blocks.push({
+        type: list.ordered ? 'orderedList' : 'bulletList',
+        content: list.items.map((t) => ({ type: 'listItem', content: [para([t])] })),
+      });
+    list = null;
+    if (quote.length) {
+      // a blank "> " line starts a new paragraph inside the quote
+      const paras: string[][] = [[]];
+      for (const q of quote) q.trim() ? paras[paras.length - 1].push(q) : paras.push([]);
+      blocks.push({ type: 'blockquote', content: paras.filter((p) => p.length).map(para) });
+    }
+    quote = [];
+  };
+  for (const raw of (text ?? '').split('\n')) {
+    const line = raw.replace(/\s+$/, '');
+    let m: RegExpExecArray | null;
+    if (!line.trim()) flush();
+    else if ((m = /^(#{1,3})\s+(.*)$/.exec(line))) {
+      flush();
+      blocks.push({ type: 'heading', attrs: { level: m[1].length === 1 ? 1 : 2 }, content: inlineNodes(m[2]) });
+    } else if ((m = /^\s*[-*•]\s+(.*)$/.exec(line))) {
+      if (lines.length || quote.length || (list && list.ordered)) flush();
+      list ??= { ordered: false, items: [] };
+      list.items.push(m[1]);
+    } else if ((m = /^\s*\d{1,3}[.)]\s+(.*)$/.exec(line))) {
+      if (lines.length || quote.length || (list && !list.ordered)) flush();
+      list ??= { ordered: true, items: [] };
+      list.items.push(m[1]);
+    } else if ((m = /^>\s?(.*)$/.exec(line))) {
+      if (lines.length || list) flush();
+      quote.push(m[1]);
+    } else {
+      if (list || quote.length) flush();
+      lines.push(line);
+    }
+  }
+  flush();
+  return { type: 'doc', content: blocks.length ? blocks : [{ type: 'paragraph' }] };
+}
+
+// ------------------------------------------------------------------------------- document → saved text
+
+/** one run of text with its marks, ready to write out */
+function inlineText(nodes: PMNode[] | undefined): string {
+  // merge neighbours with the same marks, so "**a****b**" never happens
+  const runs: { text: string; b: boolean; i: boolean }[] = [];
+  for (const n of nodes ?? []) {
+    if (n.type === 'hardBreak') {
+      runs.push({ text: '\n', b: false, i: false });
+      continue;
+    }
+    if (n.type !== 'text' || !n.text) continue;
+    const b = !!n.marks?.some((m) => m.type === 'bold');
+    const i = !!n.marks?.some((m) => m.type === 'italic');
+    const prev = runs[runs.length - 1];
+    if (prev && prev.b === b && prev.i === i && prev.text !== '\n') prev.text += n.text;
+    else runs.push({ text: n.text, b, i });
+  }
+  // spaces stay outside the marks (the note view needs "*word*", not "* word*")
+  const wrapIn = (text: string, mark: string) => {
+    const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(text)!;
+    return m[2] ? `${m[1]}${mark}${m[2]}${mark}${m[3]}` : text;
+  };
+  const italics = (rs: typeof runs, mark: string) => {
+    let out = '';
+    for (let k = 0; k < rs.length; ) {
+      if (!rs[k].i) {
+        out += rs[k++].text;
+        continue;
+      }
+      let t = '';
+      while (k < rs.length && rs[k].i) t += rs[k++].text;
+      out += wrapIn(t, mark);
+    }
+    return out;
+  };
+  // a bold stretch is written once, with any italic inside it marked with _
+  let out = '';
+  for (let k = 0; k < runs.length; ) {
+    if (runs[k].text === '\n') {
+      out += '\n';
+      k++;
+      continue;
+    }
+    if (!runs[k].b) {
+      const group: typeof runs = [];
+      while (k < runs.length && !runs[k].b && runs[k].text !== '\n') group.push(runs[k++]);
+      out += italics(group, '*');
+      continue;
+    }
+    const group: typeof runs = [];
+    while (k < runs.length && runs[k].b && runs[k].text !== '\n') group.push(runs[k++]);
+    out += wrapIn(italics(group, '_'), '**');
+  }
+  return out;
+}
+
+/** every paragraph's text inside a node (for list items and quotes), one per entry */
+function paragraphs(n: PMNode): string[] {
+  const out: string[] = [];
+  for (const c of n.content ?? []) {
+    if (c.type === 'paragraph' || c.type === 'heading') out.push(inlineText(c.content));
+    else if (c.type === 'bulletList' || c.type === 'orderedList') for (const li of c.content ?? []) out.push(...paragraphs(li));
+    else out.push(...paragraphs(c));
+  }
+  return out.filter((t) => t.trim());
+}
+
+/** list items, flattening any list inside a list (notes keep one level) */
+function listItems(n: PMNode): string[] {
+  const out: string[] = [];
+  for (const li of n.content ?? []) {
+    const own = (li.content ?? []).filter((c) => c.type !== 'bulletList' && c.type !== 'orderedList');
+    const text = own.flatMap((c) => (c.type === 'paragraph' ? [inlineText(c.content)] : paragraphs(c))).join(' ').replace(/\n/g, ' ').trim();
+    if (text) out.push(text);
+    for (const sub of li.content ?? []) if (sub.type === 'bulletList' || sub.type === 'orderedList') out.push(...listItems(sub));
+  }
+  return out;
+}
+
+export function fromDoc(doc: PMNode): string {
+  const out: string[] = [];
+  for (const b of doc.content ?? []) {
+    switch (b.type) {
+      case 'heading': {
+        const t = inlineText(b.content).replace(/\n/g, ' ').trim();
+        if (t) out.push(`${(b.attrs?.level as number) === 1 ? '#' : '##'} ${t}`);
+        break;
+      }
+      case 'bulletList':
+      case 'orderedList': {
+        const items = listItems(b);
+        if (items.length) out.push(items.map((t, i) => (b.type === 'orderedList' ? `${i + 1}. ${t}` : `- ${t}`)).join('\n'));
+        break;
+      }
+      case 'blockquote': {
+        const ps = paragraphs(b);
+        if (ps.length) out.push(ps.map((p) => p.split('\n').map((l) => `> ${l}`.trimEnd()).join('\n')).join('\n>\n'));
+        break;
+      }
+      default: {
+        const t = inlineText(b.content).replace(/\s+$/, '');
+        if (t.trim()) out.push(t);
+      }
+    }
+  }
+  return out.join('\n\n');
+}

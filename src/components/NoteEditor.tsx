@@ -1,9 +1,9 @@
 /**
- * Writing a verse note or a notebook page: formatting buttons (hidden behind "Aa" on phones), "Insert
- * verse" (KJV or WEB wording, which may be kept), saving as you type, and the licensed-text block: wording
+ * Writing a verse note or a notebook page: the formatted writing box (RichText.tsx, no marks on screen),
+ * "+ Verse text" (KJV or WEB wording, which may be kept), saving as you type, and the licensed-text block: wording
  * from the ESV, NASB 1995, CSB or NKJV can't be saved (the owner's choice: block, not warn).
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { versesInChapter } from '../lib/bible';
 import { findLicensedCopies, publicDomainText, type LicensedCopy } from '../lib/licenseGuard';
 import {
@@ -19,6 +19,10 @@ import {
 } from '../lib/notes';
 import { findRefs, parsePassages, spanFromOsis, spanLabel, spanToOsis, type Span } from '../lib/refs';
 import NoteText from './NoteText';
+import type { RichTextHandle } from './RichText';
+
+/** the writing box loads only when someone starts writing */
+const RichText = lazy(() => import('./RichText'));
 
 interface Props {
   /** an existing note, or the starting values of a new one */
@@ -33,8 +37,6 @@ interface Props {
 }
 
 type Status = 'idle' | 'saved' | 'unsaved' | 'saving' | 'blocked' | 'conflict' | 'error';
-
-const wide = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 861px)').matches;
 
 export default function NoteEditor({ note, editing: startEditing, onOpenRef, onSaved, onDeleted, compact }: Props) {
   const notes = useNotes();
@@ -57,9 +59,8 @@ export default function NoteEditor({ note, editing: startEditing, onOpenRef, onS
   const [copies, setCopies] = useState<LicensedCopy[]>([]);
   const [conflict, setConflict] = useState<Note | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tools, setTools] = useState(wide());
   const [inserting, setInserting] = useState(false);
-  const areaRef = useRef<HTMLTextAreaElement>(null);
+  const areaRef = useRef<RichTextHandle>(null);
   const dirty = useRef(false);
   const kind = note.kind;
   const max = kind === 'verse' ? VERSE_NOTE_MAX : PAGE_MAX;
@@ -74,6 +75,11 @@ export default function NoteEditor({ note, editing: startEditing, onOpenRef, onS
   const save = useCallback(async () => {
     if (!dirty.current) return true;
     if (!body.trim() && !title.trim() && !id) return true; // nothing written yet
+    if (body.length > max) {
+      setError(`This is too long to save (${body.length.toLocaleString()} of ${max.toLocaleString()} characters). Please shorten it.`);
+      setStatus('error');
+      return false;
+    }
     setStatus('saving');
     const found = await findLicensedCopies(body);
     if (found.length) {
@@ -102,7 +108,7 @@ export default function NoteEditor({ note, editing: startEditing, onOpenRef, onS
       }
       return false;
     }
-  }, [body, title, id, draft, onSaved]);
+  }, [body, title, id, draft, onSaved, max]);
 
   // save a moment after typing stops
   useEffect(() => {
@@ -122,40 +128,10 @@ export default function NoteEditor({ note, editing: startEditing, onOpenRef, onS
     set(v);
   };
 
-  // ---- formatting buttons: they add the simple marks the note view understands
-  const wrap = (mark: string) => {
-    const el = areaRef.current;
-    if (!el) return;
-    const { selectionStart: a, selectionEnd: b } = el;
-    const sel = body.slice(a, b) || (mark === '**' ? 'bold' : 'italic');
-    const next = body.slice(0, a) + mark + sel + mark + body.slice(b);
-    change(setBody)(next);
-    requestAnimationFrame(() => {
-      el.focus();
-      el.setSelectionRange(a + mark.length, a + mark.length + sel.length);
-    });
-  };
-  const prefix = (p: string) => {
-    const el = areaRef.current;
-    if (!el) return;
-    const a = el.selectionStart;
-    const b = el.selectionEnd;
-    const lineStart = body.lastIndexOf('\n', a - 1) + 1;
-    const lineEnd = body.indexOf('\n', b) === -1 ? body.length : body.indexOf('\n', b);
-    const lines = body.slice(lineStart, lineEnd).split('\n');
-    const strip = (l: string) => l.replace(/^(#{1,3}\s+|\s*[-*•]\s+|\s*\d{1,3}[.)]\s+|>\s?)/, '');
-    const already = lines.every((l) => (p === '1. ' ? /^\s*\d{1,3}[.)]\s/.test(l) : l.startsWith(p)));
-    const done = lines.map((l, i) => (already ? strip(l) : (p === '1. ' ? `${i + 1}. ` : p) + strip(l))).join('\n');
-    change(setBody)(body.slice(0, lineStart) + done + body.slice(lineEnd));
-    requestAnimationFrame(() => el.focus());
-  };
+  /** "+ Verse text": the quoted verse goes where the cursor is */
   const insertAtCursor = (text: string) => {
-    const el = areaRef.current;
-    const a = el?.selectionStart ?? body.length;
-    const before = body.slice(0, a);
-    const sep = before && !before.endsWith('\n') ? '\n' : '';
-    const next = before + sep + text + '\n' + body.slice(a);
-    change(setBody)(next);
+    if (areaRef.current) areaRef.current.insert(text);
+    else change(setBody)(body ? `${body}\n\n${text}` : text);
   };
 
   // ---- licensed wording: replace it with the reference or public-domain wording
@@ -290,42 +266,6 @@ export default function NoteEditor({ note, editing: startEditing, onOpenRef, onS
 
       {editing ? (
         <>
-          <div className="note-tools-row">
-            <button
-              type="button"
-              className={`note-tool-toggle${tools ? ' on' : ''}`}
-              onClick={() => setTools(!tools)}
-              aria-pressed={tools}
-              title="Formatting"
-            >
-              Aa
-            </button>
-            {tools && (
-              <div className="note-tools" role="toolbar" aria-label="Formatting">
-                <button type="button" onClick={() => wrap('**')} title="Bold" aria-label="Bold">
-                  <strong>B</strong>
-                </button>
-                <button type="button" onClick={() => wrap('*')} title="Italic" aria-label="Italic">
-                  <em>I</em>
-                </button>
-                <button type="button" onClick={() => prefix('## ')} title="Heading" aria-label="Heading">
-                  H
-                </button>
-                <button type="button" onClick={() => prefix('- ')} title="Bullet list" aria-label="Bullet list">
-                  •
-                </button>
-                <button type="button" onClick={() => prefix('1. ')} title="Numbered list" aria-label="Numbered list">
-                  1.
-                </button>
-                <button type="button" onClick={() => prefix('> ')} title="Quote" aria-label="Quote">
-                  ❝
-                </button>
-              </div>
-            )}
-            <button type="button" className="note-insert-btn" onClick={() => setInserting(!inserting)} aria-expanded={inserting}>
-              + Verse text
-            </button>
-          </div>
           {inserting && (
             <InsertVerse
               defaultRef={start ? spanLabel(end ? { ...start, toVerse: spanFromOsis(end)?.verse ?? start.verse } : start) : passageSpans[0] ? spanLabel(passageSpans[0]) : ''}
@@ -335,21 +275,26 @@ export default function NoteEditor({ note, editing: startEditing, onOpenRef, onS
               }}
             />
           )}
-          <textarea
-            ref={areaRef}
-            className="note-area"
-            value={body}
-            onChange={(e) => change(setBody)(e.target.value)}
-            placeholder={kind === 'verse' ? 'Your thoughts on this passage…' : 'Your notes… Type a reference like John 3:16 to link it.'}
-            maxLength={max}
-            rows={kind === 'verse' ? 6 : 14}
-            aria-label="Note"
-          />
+          <Suspense fallback={<div className={`note-text rt-area rt-loading${kind === 'verse' ? ' small' : ''}`} />}>
+            <RichText
+              ref={areaRef}
+              value={body}
+              onChange={change(setBody)}
+              placeholder={kind === 'verse' ? 'Your thoughts on this passage…' : 'Your notes… Type a reference like John 3:16 to link it.'}
+              ariaLabel="Note"
+              small={kind === 'verse'}
+              toolsEnd={
+                <button type="button" className="note-insert-btn" onClick={() => setInserting(!inserting)} aria-expanded={inserting}>
+                  + Verse text
+                </button>
+              }
+            />
+          </Suspense>
           <p className="note-own-words">
             Write in your own words. Wording from the ESV, NASB, CSB or NKJV can’t be saved; “+ Verse text” adds the KJV or
             WEB wording, which can.
             {body.length > max * 0.8 && (
-              <span className="note-count">
+              <span className={`note-count${body.length > max ? ' over' : ''}`}>
                 {' '}
                 {body.length.toLocaleString()} / {max.toLocaleString()}
               </span>
