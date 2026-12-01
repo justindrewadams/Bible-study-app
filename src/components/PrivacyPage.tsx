@@ -44,7 +44,7 @@ export default function PrivacyPage({ onClose }: { onClose: () => void }) {
             fingerprints and screen locks never leave your device.
           </li>
           <li>
-            <strong>Your preferences</strong> (text size, bolder text, translation, map style) and{' '}
+            <strong>Your preferences</strong> (text size, bolder text, translation, map style, and where your five ribbons sit, with the names you give them) and{' '}
             <strong>bookmarks</strong> (Bible references such as “John 3:16” and any short label you add).
           </li>
           <li>

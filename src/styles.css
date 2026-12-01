@@ -8256,3 +8256,296 @@ button.hd-person:hover {
 .note-text li > p {
   margin: 0;
 }
+
+/* =====================================================================
+   Ribbons: five coloured markers beside the chapter title
+   ===================================================================== */
+
+.ribbons {
+  position: relative;
+  flex: none;
+}
+
+.rb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rb-btn.on {
+  background: var(--select);
+}
+
+.rb-btn-marks {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.rb-mark {
+  display: block;
+}
+
+.rb-backdrop {
+  display: none;
+}
+
+.rb-pop {
+  position: fixed;
+  z-index: 1200;
+  width: min(320px, calc(100vw - 16px));
+  box-sizing: border-box;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  padding: 10px 12px 8px;
+}
+
+.rb-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.rb-head h2 {
+  margin: 0 auto 0 0;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.rb-close {
+  display: none;
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.rb-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rb-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--hair);
+  padding: 2px 0;
+}
+
+.rb-row:last-child {
+  border-bottom: 0;
+}
+
+.rb-go {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 7px 4px 7px 0;
+  cursor: pointer;
+}
+
+.rb-go:hover:not(:disabled) .rb-name {
+  text-decoration: underline;
+}
+
+.rb-go:disabled {
+  cursor: default;
+}
+
+.rb-go:disabled .rb-place {
+  font-style: italic;
+}
+
+/* the ribbon itself: a coloured tab with a notched end */
+.rb-tab {
+  flex: none;
+  width: 12px;
+  height: 30px;
+  background: var(--rc);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+}
+
+.rb-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rb-name {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rb-place {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.rb-small {
+  flex: none;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 4px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rb-small:hover:not(:disabled) {
+  background: var(--select);
+}
+
+.rb-small:disabled {
+  border-color: var(--hair);
+  color: var(--muted);
+  cursor: default;
+}
+
+.rb-row.editing {
+  align-items: flex-start;
+  padding: 8px 0;
+}
+
+.rb-edit {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.rb-edit input:not([type]) {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 5px 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.rb-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rb-follow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  margin-right: auto;
+  cursor: pointer;
+}
+
+.rb-follow input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+@media (max-width: 860px) {
+  /* phones: just the ribbon, and a calm panel from the bottom */
+  .rb-btn-label {
+    display: none;
+  }
+
+  .rb-btn {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .rb-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1199;
+    background: rgba(0, 0, 0, 0.35);
+  }
+
+  .rb-pop {
+    position: fixed;
+    left: 0 !important;
+    right: 0;
+    top: auto !important;
+    bottom: 0;
+    width: auto;
+    max-height: 80vh;
+    overflow-y: auto;
+    border-width: 2px 0 0;
+    box-shadow: none;
+    font-size: 1rem;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .rb-close {
+    display: block;
+  }
+
+  .rb-head h2 {
+    font-size: 1.15rem;
+  }
+
+  .rb-go {
+    padding: 10px 4px 10px 0;
+  }
+
+  .rb-tab {
+    height: 36px;
+  }
+
+  .rb-small {
+    padding: 7px 12px;
+  }
+}
+
+/* the ribbon button in the verse bar: sits with ☆ Save and ✎ Note, opens to the right */
+.ribbons.in-verse-bar {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+
+.ribbons.in-verse-bar .rb-btn {
+  gap: 4px;
+}
+
+.ribbons.in-verse-bar .rb-mark {
+  height: 11px;
+  width: 8px;
+}
+
+@media (max-width: 860px) {
+  .ribbons.in-verse-bar .rb-btn-label {
+    display: inline;
+  }
+}

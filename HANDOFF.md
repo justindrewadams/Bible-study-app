@@ -466,6 +466,16 @@ blocks bible-api.com, api.esv.org, workers.dev, map tiles and Wikipedia; stub th
 
 ## Recently finished (November 2026)
 
+- **Ribbons (30 Nov 2026, owner's request: "5 bookmarks… like a Bible with multiple bookmarks").** Five coloured
+  ribbons (Red, Blue, Green, Gold, Purple; renameable, 24 characters). `lib/ribbons.ts` (store, on this device under
+  "ribbons"), `components/Ribbons.tsx` (button beside the chapter title, and a "Ribbon" button in the verse bar;
+  dropdown floats over the page via a portal, a bottom panel on phones). Tap one to go there; "Move here" moves it to
+  the chapter (and tapped verse). In "Edit", one ribbon may "Follow my reading": App.tsx moves it as you read (not
+  during a journey, list, presenting or another page, and not to the Genesis 1 the app opens on until you move).
+  Signed in, ribbons sync inside the reading preferences (`ribbons` key, worker checks names and places; prefs save
+  3 s after a change). On signing in, the account's ribbons win, but an unplaced one takes this device's place; an
+  account with none gets this device's. Places only, never wording. **Needs the updated `accounts-worker.js` pasted
+  into Cloudflare to sync** (until then the old worker drops the key and ribbons stay on each device).
 - **Formatted writing box for notes (30 Nov 2026, owner's request: "a user should not see the # or >").**
   `components/RichText.tsx` (Tiptap 2, MIT; its own lazy chunk, ~97 KB gzipped, loaded only when writing)
   replaces the plain text boxes for verse notes, pages (`NoteEditor.tsx`) and lesson step notes

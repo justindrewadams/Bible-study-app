@@ -13,6 +13,8 @@ import type { Nation } from '../data/nations';
 
 
 interface Props {
+  /** shown beside the chapter title (the ribbon button) */
+  headTools?: ReactNode;
   book: string;
   bookName: string;
   chapter: number;
@@ -99,6 +101,7 @@ function findMark(text: string, words: string[] | undefined): [number, number] |
 }
 
 export default function Reader({
+  headTools,
   book,
   bookName,
   chapter,
@@ -163,6 +166,7 @@ export default function Reader({
             <span aria-hidden="true">⛶</span> Present
           </button>
         )}
+        {headTools}
         <TextSizeControl />
       </div>
       {hymnsOpen && (

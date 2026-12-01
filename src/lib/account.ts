@@ -19,6 +19,8 @@ export interface SyncedPrefs {
   translation?: string;
   text?: { size: number; bold: boolean };
   map?: Record<string, unknown>;
+  /** the five ribbons (places only), see lib/ribbons.ts */
+  ribbons?: unknown;
 }
 
 export interface AccountUser {

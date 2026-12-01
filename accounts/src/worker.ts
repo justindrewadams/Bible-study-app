@@ -647,7 +647,7 @@ const ROUTES: Record<string, Route> = {
     return { ok: true, displayName: display };
   },
 
-  /** Reading preferences (text size, bolder text, translation, map style): a small JSON object. */
+  /** Reading preferences (text size, bolder text, translation, map style, ribbons): a small JSON object. */
   'POST /prefs': async (ctx, body) => {
     const s = await requireUser(ctx);
     await limit(ctx, 'prefs', s.user.id, 300, 3600);
@@ -656,6 +656,15 @@ const ROUTES: Record<string, Route> = {
     const allowed = ['translation', 'text', 'map'];
     const clean: Record<string, unknown> = {};
     for (const k of allowed) if (k in p) clean[k] = (p as Record<string, unknown>)[k];
+    // ribbons: five places in the Bible ("Rom.8.28") with short names, never any Bible wording
+    const rs = (p as Record<string, unknown>).ribbons;
+    if (Array.isArray(rs))
+      clean.ribbons = rs.slice(0, 5).map((r) => {
+        const o = (typeof r === 'object' && r ? r : {}) as Record<string, unknown>;
+        const ref = typeof o.ref === 'string' && /^[1-3]?[A-Za-z]{2,6}\.\d{1,3}(\.\d{1,3})?$/.test(o.ref) ? o.ref : null;
+        const name = typeof o.name === 'string' ? cleanText(o.name, 24) : '';
+        return { name, ref, ...(o.follow === true ? { follow: true } : {}) };
+      });
     const json = JSON.stringify(clean);
     if (json.length > 4000) throw new HttpError(413, 'Preferences too large.');
     await ctx.env.DB.prepare('UPDATE users SET prefs = ? WHERE id = ?').bind(json, s.user.id).run();

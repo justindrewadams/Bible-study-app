@@ -49,6 +49,8 @@ import { periodFor } from './data/periods';
 import { ACCOUNTS_ENABLED, LESSONS_ENABLED, MINE_ENABLED, NOTES_ENABLED } from './config';
 import { addBookmark, api, getAccount, initAccount, removeBookmark, useAccount, type SyncedPrefs } from './lib/account';
 import { useTextPrefs } from './components/TextSizeControl';
+import Ribbons from './components/Ribbons';
+import { anyPlaced, getRibbons, mergeRibbons, setRibbons, updateRibbon, useRibbons } from './lib/ribbons';
 import type { AccountStart } from './components/AccountPanel';
 import PrivacyPage from './components/PrivacyPage';
 import Preferences from './components/Preferences';
@@ -169,6 +171,7 @@ export default function App() {
     setAccountStart(m[1] ? { view: m[1] as 'verify' | 'reset' | 'email', token: m[2] } : { view: 'account' });
   }, [hash]);
   const { prefs: textPrefs, setPrefs: setTextPrefs } = useTextPrefs();
+  const ribbons = useRibbons();
   // ---- Notes: loaded once signed in; hidden while presenting unless "Show my notes" is on
   const notesStore = useNotes();
   useEffect(() => {
@@ -204,8 +207,9 @@ export default function App() {
       translation: savedTranslation,
       text: { size: textPrefs.size, bold: textPrefs.bold },
       map: mapSettings as unknown as Record<string, unknown>,
+      ...(anyPlaced(ribbons) ? { ribbons } : {}),
     }),
-    [savedTranslation, textPrefs, mapSettings],
+    [savedTranslation, textPrefs, mapSettings, ribbons],
   );
   useEffect(() => {
     if (account.status !== 'signed-in' || !account.user) {
@@ -220,7 +224,11 @@ export default function App() {
           setTranslationId(p.translation);
         if (p.text) setTextPrefs({ size: Number(p.text.size) || 0, bold: !!p.text.bold });
         if (p.map) setMapSettings({ ...DEFAULT_MAP_SETTINGS, ...(p.map as Partial<MapSettings>) });
-        prefsSynced.current = JSON.stringify({ ...currentPrefs, ...p });
+        // ribbons the account hasn't placed keep this device's place (an account without ribbons gets this device's)
+        if (p.ribbons) setRibbons(mergeRibbons(p.ribbons, getRibbons()));
+        const { ribbons: _r, ...rest } = currentPrefs; // eslint-disable-line @typescript-eslint/no-unused-vars
+        // (when the account has no ribbons yet, this device's are sent to it)
+        prefsSynced.current = JSON.stringify(p.ribbons ? { ...currentPrefs, ...p } : { ...rest, ...p });
         return;
       }
     }
@@ -230,7 +238,7 @@ export default function App() {
       if (getAccount().status !== 'signed-in') return;
       prefsSynced.current = json;
       api('/prefs', { prefs: currentPrefs }).catch(() => {});
-    }, 1500);
+    }, 3000); // (a ribbon following your reading changes often; this keeps saves well inside the hourly limit)
     return () => clearTimeout(t);
   }, [account.status, account.user?.username, currentPrefs]); // eslint-disable-line react-hooks/exhaustive-deps
   // moving to a page (People, Nations, Jerusalem…) puts the comparison away
@@ -630,6 +638,29 @@ export default function App() {
     : studyList
       ? `${studyList.title} · ${listIndex + 1} of ${studyList.items.length}`
       : `${book.name} ${loc.chapter}${selectedVerse != null ? `:${selectedVerse}` : ''}`;
+
+  // the ribbon that follows your reading moves to wherever you read (not while a journey or list leads the
+  // way, while presenting, or while another page is open)
+  const ribbonGo = (b: string, c: number, v: number | null) => {
+    setPlaying(false);
+    setListPlaying(false);
+    goTo(b, c, v);
+  };
+  const followIdx = ribbons.findIndex((r) => r.follow);
+  // the app always opens at Genesis 1: that isn't where you stopped, so the ribbon waits until you move
+  const openedAt = useRef(`${loc.book}.${loc.chapter}`);
+  useEffect(() => {
+    if (followIdx < 0 || journey || studyList || presenting || anyPage) return;
+    const at = `${loc.book}.${loc.chapter}`;
+    if (openedAt.current) {
+      if (at === openedAt.current && selectedVerse == null) return;
+      openedAt.current = '';
+    }
+    const cur = getRibbons()[followIdx].ref;
+    // stepping off a verse keeps the verse it marked in this chapter
+    const next = selectedVerse != null ? `${at}.${selectedVerse}` : cur?.startsWith(`${at}.`) ? cur : at;
+    if (cur !== next) updateRibbon(followIdx, { ref: next });
+  }, [followIdx, loc.book, loc.chapter, selectedVerse, journey, studyList, presenting, anyPage]);
 
   return (
     <div className={`app${presenting ? ' presenting' : ''}${mapVisible ? '' : ' map-hidden'}${journey ? ' journey-active' : ''}${measure ? ' measuring' : ''}`}>
@@ -1176,6 +1207,9 @@ export default function App() {
                       </button>
                     );
                   })()}
+                {!presenting && (
+                  <Ribbons inVerseBar book={loc.book} chapter={loc.chapter} verse={selectedVerse} onGo={ribbonGo} />
+                )}
               </div>
               {selectedInfo.places.length ? (
                 <div>
@@ -1229,6 +1263,11 @@ export default function App() {
             </div>
           )}
           <Reader
+            headTools={
+              presenting ? undefined : (
+                <Ribbons book={loc.book} chapter={loc.chapter} verse={selectedVerse} onGo={ribbonGo} />
+              )
+            }
             book={loc.book}
             bookName={book.name}
             chapter={loc.chapter}
