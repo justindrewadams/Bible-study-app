@@ -9097,3 +9097,10 @@ button.hd-person:hover {
     padding: 8px 18px;
   }
 }
+
+/* "to" stays lower-case beside "Verse" */
+.nvn-selects .nvn-to {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.85rem;
+}

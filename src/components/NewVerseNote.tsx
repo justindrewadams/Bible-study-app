@@ -210,7 +210,7 @@ export default function NewVerseNote({ translation, esvKey, onOpenRef, onDone }:
               </select>
             </label>
             <label>
-              <span>From verse</span>
+              <span>Verse</span>
               <select
                 value={verse}
                 onChange={(e) => {
@@ -228,8 +228,9 @@ export default function NewVerseNote({ translation, esvKey, onOpenRef, onDone }:
               </select>
             </label>
             <label>
-              <span>To verse</span>
+              <span className="nvn-to">to</span>
               <select
+                aria-label="To verse (optional)"
                 value={to ?? ''}
                 onChange={(e) => {
                   setTyped('');
@@ -237,7 +238,7 @@ export default function NewVerseNote({ translation, esvKey, onOpenRef, onDone }:
                   setTo(e.target.value ? Number(e.target.value) : null);
                 }}
               >
-                <option value="">Just {verse}</option>
+                <option value="" aria-label="Just this verse"></option>
                 {Array.from({ length: verseCount - verse }, (_, i) => verse + i + 1).map((v) => (
                   <option key={v} value={v}>
                     {v}
