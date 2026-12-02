@@ -466,6 +466,16 @@ blocks bible-api.com, api.esv.org, workers.dev, map tiles and Wikipedia; stub th
 
 ## Recently finished (November 2026)
 
+- **My Content sidebar redesign and "+" for verse notes (1 Dec 2026, owner's request: "pretty clunky… collapse
+  the content into the header until it's selected… include the number").** `NotesPage.tsx`: sidebar at the left
+  edge on a tinted panel; sections (Verse notes, Notebooks, Lessons, Journeys, Lists) each fold to one line with an
+  icon, a count and a square "+"; open ones are remembered on the device ("notesSideOpen"), and the section holding
+  what you're viewing opens by itself. **`#notes/verse/new`** (`NewVerseNote.tsx`): type a verse ("jn 3 16",
+  "rom 8:28-30", "Jude 3": own short-form reader plus `parsePassages`) or pick Book/Chapter/Verse; the chosen
+  verse(s) show in the translation being read (owner approved showing it; display only, never saved; WEB, labelled,
+  if a licensed one can't be reached; the translation's notice underneath), then "Write a note on …" opens the usual
+  NoteEditor (range, notebook, licensed-wording block as before). Tested on a stand-alone page with sample data
+  (local sign-in needs the Turnstile check); the ESV preview itself only loads on the live site.
 - **Ribbons (30 Nov 2026, owner's request: "5 bookmarks… like a Bible with multiple bookmarks").** Five coloured
   ribbons (Red, Blue, Green, Gold, Purple; renameable, 24 characters). `lib/ribbons.ts` (store, on this device under
   "ribbons"), `components/Ribbons.tsx` (button beside the chapter title, and a "Ribbon" button in the verse bar;

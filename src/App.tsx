@@ -1009,6 +1009,7 @@ export default function App() {
           <NotesPage
             route={hash}
             translation={translation}
+            esvKey={esvKey}
             onClose={closePeriods}
             onOpenRef={openSpan}
             signedIn={account.status === 'signed-in'}

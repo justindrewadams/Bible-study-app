@@ -33,6 +33,8 @@ import { PALETTE } from '../lib/mine';
 import { LESSONS_ENABLED, MINE_ENABLED } from '../config';
 import type { Translation } from '../lib/bible';
 import { lazyPart } from '../lib/lazyPart';
+import { usePersistentState } from '../lib/usePersistentState';
+import NewVerseNote from './NewVerseNote';
 import type { ExportTarget } from './ExportDialog';
 
 const ExportDialog = lazyPart(() => import('./ExportDialog'));
@@ -47,8 +49,31 @@ interface Props {
   onFollowMine: (kind: 'journey' | 'list', noteId: string) => void;
   /** start one of your lessons in the reader */
   onStartLesson: (noteId: string) => void;
-  /** the translation being read (offered for printing) */
+  /** the translation being read (offered for printing, and shown when writing a new verse note) */
   translation: Translation;
+  esvKey: string;
+}
+
+type SectionKey = 'notebooks' | 'lessons' | 'journeys' | 'lists';
+
+const ICONS: Record<string, string> = {
+  pencil: 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4',
+  book: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM5 17a3 3 0 0 1 3-3h11',
+  present: 'M3 4h18M5 4v10h14V4M12 14v3M8 21l4-4 4 4',
+  route: 'M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7',
+  list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+  plus: 'M12 5v14M5 12h14',
+  right: 'M9 6l6 6-6 6',
+  down: 'M6 9l6 6 6-6',
+  search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20 20l-4.8-4.8',
+  download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+};
+function Icon({ name, className }: { name: keyof typeof ICONS; className?: string }) {
+  return (
+    <svg className={`ns-icon${className ? ` ${className}` : ''}`} width="18" height="18" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d={ICONS[name]} />
+    </svg>
+  );
 }
 
 const go = (h: string) => {
@@ -66,7 +91,7 @@ const snippet = (body: string) =>
     .trim()
     .slice(0, 120);
 
-export default function NotesPage({ route, onClose, onOpenRef, signedIn, onSignIn, onFollowMine, onStartLesson, translation }: Props) {
+export default function NotesPage({ route, onClose, onOpenRef, signedIn, onSignIn, onFollowMine, onStartLesson, translation, esvKey }: Props) {
   const [exporting, setExporting] = useState<ExportTarget | null>(null);
   const download = (t: ExportTarget, label = 'Download') => (
     <button className="link-button notes-download small" onClick={() => setExporting(t)}>
@@ -78,6 +103,7 @@ export default function NotesPage({ route, onClose, onOpenRef, signedIn, onSignI
   const [query, setQuery] = useState('');
   const [creating, setCreating] = useState<NoteDraft | null>(null);
   const [openVerseNote, setOpenVerseNote] = useState<string | null>(null);
+  const [openSections, setOpenSections] = usePersistentState<SectionKey[]>('notesSideOpen', []);
   const parts = route.split('/'); // ["#notes", "nb", id]
   const view = parts[1] ?? '';
   const id = parts[2] ?? '';
@@ -174,101 +200,165 @@ export default function NotesPage({ route, onClose, onOpenRef, signedIn, onSignI
     setCreating({ kind: 'page', notebookId, title: '', date: new Date().toISOString().slice(0, 10), passages: [], body: '' });
 
   // ------------------------------------------------------------------------------ the sidebar
+  // Each section folds to one line (its name and how many it holds), so the sidebar stays short however
+  // much is added. Open sections are remembered on this device; the one holding what you're viewing opens.
   const tops = notebooksOf(null, store.notebooks);
-  const sidebar = (
-    <nav className="notes-side" aria-label="Notebooks">
-      <input
-        type="search"
-        className="notes-search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search my content"
-        aria-label="Search my content"
-      />
-      <button className={`notes-nav${view === 'verse' ? ' on' : ''}`} onClick={() => go('notes/verse')}>
-        <span>Verse notes</span>
-        <span className="notes-count">{verseNotes.length}</span>
-      </button>
-      <div className="notes-side-head">
-        <span>Notebooks</span>
-        <button className="link-button" onClick={() => newNotebook(null)}>
-          + New
-        </button>
-      </div>
-      {tops.length === 0 && store.status === 'ready' && <p className="muted small notes-empty-side">No notebooks yet.</p>}
-      {tops.map((b) => {
-        const open = notebook?.id === b.id || notebook?.parentId === b.id || (page?.notebookId && (page.notebookId === b.id || store.notebooks.find((f) => f.id === page.notebookId)?.parentId === b.id));
-        return (
-          <div key={b.id} className="notes-tree">
-            <button className={`notes-nav${notebook?.id === b.id ? ' on' : ''}`} onClick={() => go(`notes/nb/${b.id}`)}>
-              <span>{b.name}</span>
-              <span className="notes-count">{pagesIn(b.id, true, store).length}</span>
-            </button>
-            {open &&
-              notebooksOf(b.id, store.notebooks).map((f) => (
-                <button key={f.id} className={`notes-nav folder${notebook?.id === f.id ? ' on' : ''}`} onClick={() => go(`notes/nb/${f.id}`)}>
-                  <span>{f.name}</span>
-                  <span className="notes-count">{pagesIn(f.id, false, store).length}</span>
-                </button>
-              ))}
-          </div>
-        );
-      })}
-      {LESSONS_ENABLED && (
-        <div className="notes-mine">
-          <div className="notes-side-head">
-            <span>My lessons</span>
-            <button className="link-button" onClick={newLesson}>
-              + New
-            </button>
-          </div>
-          {myLessonNotes(store).length === 0 && store.status === 'ready' && (
-            <p className="muted small notes-empty-side">None yet. A lesson is a series of steps you can present or share.</p>
-          )}
-          {myLessonNotes(store).map((n) => (
-            <button key={n.id} className={`notes-nav${lessonNote?.id === n.id ? ' on' : ''}`} onClick={() => go(`notes/lesson/${n.id}`)}>
-              <span>
-                {n.title || 'My lesson'}
-                {shares.some((s) => s.noteId === n.id) && <span className="lesson-shared-mark" title="Shared by link"> · shared</span>}
-              </span>
-              <span className="notes-count">{n.steps?.length ?? 0}</span>
-            </button>
-          ))}
+  const here: SectionKey | null =
+    view === 'nb' || view === 'page' ? 'notebooks' : view === 'lesson' ? 'lessons' : view === 'journey' ? 'journeys' : view === 'list' ? 'lists' : null;
+  const isOpen = (k: SectionKey) => openSections.includes(k) || k === here;
+  const toggle = (k: SectionKey) => {
+    if (k === here && !openSections.includes(k)) return; // it's open because you're in it
+    setOpenSections(openSections.includes(k) ? openSections.filter((x) => x !== k) : [...openSections, k]);
+  };
+  const section = (k: SectionKey, label: string, icon: JSX.Element, count: number, onNew: () => void, newLabel: string, items: JSX.Element | null) => {
+    const open = isOpen(k);
+    return (
+      <div className={`ns-group${open ? ' open' : ''}`} key={k}>
+        <div className="ns-sec">
+          <button className="ns-sec-btn" onClick={() => toggle(k)} aria-expanded={open}>
+            {icon}
+            <span className="ns-name">{label}</span>
+            <span className="ns-count">{count}</span>
+            <Icon name={open ? 'down' : 'right'} className="ns-chev" />
+          </button>
+          <button className="ns-plus" onClick={onNew} title={newLabel} aria-label={newLabel}>
+            <Icon name="plus" />
+          </button>
         </div>
+        {open && <div className="ns-items">{items}</div>}
+      </div>
+    );
+  };
+  const item = (key: string, on: boolean, label: React.ReactNode, count: number | null, onClick: () => void, extra?: { folder?: boolean; color?: string }) => (
+    <button
+      key={key}
+      className={`ns-item${on ? ' on' : ''}${extra?.folder ? ' folder' : ''}`}
+      onClick={onClick}
+      style={extra?.color ? ({ '--c': extra.color } as React.CSSProperties) : undefined}
+    >
+      {extra?.color && <span className="mine-dot" aria-hidden />}
+      <span className="ns-item-name">{label}</span>
+      {count != null && <span className="ns-count">{count}</span>}
+    </button>
+  );
+  const empty = (text: string) => <p className="ns-empty">{text}</p>;
+  const lessons = myLessonNotes(store);
+  const sidebar = (
+    <nav className="notes-side" aria-label="My Content">
+      <div className="ns-search">
+        <Icon name="search" />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search my content"
+          aria-label="Search my content"
+        />
+      </div>
+      <div className={`ns-group${view === 'verse' ? ' here' : ''}`}>
+        <div className={`ns-sec${view === 'verse' && id !== 'new' ? ' on' : ''}`}>
+          <button className="ns-sec-btn" onClick={() => go('notes/verse')}>
+            <Icon name="pencil" />
+            <span className="ns-name">Verse notes</span>
+            <span className="ns-count">{verseNotes.length}</span>
+            <span className="ns-chev" aria-hidden />
+          </button>
+          <button className="ns-plus" onClick={() => go('notes/verse/new')} title="New verse note" aria-label="New verse note">
+            <Icon name="plus" />
+          </button>
+        </div>
+      </div>
+      {section(
+        'notebooks',
+        'Notebooks',
+        <Icon name="book" />,
+        tops.length,
+        () => newNotebook(null),
+        'New notebook',
+        tops.length === 0 && store.status === 'ready' ? (
+          empty('No notebooks yet')
+        ) : (
+          <>
+            {tops.map((b) => {
+              const inside =
+                notebook?.id === b.id ||
+                notebook?.parentId === b.id ||
+                (page?.notebookId && (page.notebookId === b.id || store.notebooks.find((f) => f.id === page.notebookId)?.parentId === b.id));
+              return (
+                <div key={b.id}>
+                  {item(b.id, notebook?.id === b.id, b.name, pagesIn(b.id, true, store).length, () => go(`notes/nb/${b.id}`))}
+                  {inside &&
+                    notebooksOf(b.id, store.notebooks).map((f) =>
+                      item(f.id, notebook?.id === f.id, f.name, pagesIn(f.id, false, store).length, () => go(`notes/nb/${f.id}`), { folder: true }),
+                    )}
+                </div>
+              );
+            })}
+          </>
+        ),
       )}
+      {LESSONS_ENABLED &&
+        section(
+          'lessons',
+          'Lessons',
+          <Icon name="present" />,
+          lessons.length,
+          newLesson,
+          'New lesson',
+          lessons.length === 0 && store.status === 'ready' ? (
+            empty('No lessons yet')
+          ) : (
+            <>
+              {lessons.map((n) =>
+                item(
+                  n.id,
+                  lessonNote?.id === n.id,
+                  <>
+                    <span className="ns-item-text">{n.title || 'My lesson'}</span>
+                    {shares.some((x) => x.noteId === n.id) && <span className="ns-tag" title="Shared by link">Shared</span>}
+                  </>,
+                  n.steps?.length ?? 0,
+                  () => go(`notes/lesson/${n.id}`),
+                ),
+              )}
+            </>
+          ),
+        )}
       {(MINE_ENABLED ? (['journey', 'list'] as const) : []).map((kind) => {
         const items = kind === 'journey' ? myJourneyNotes(store) : myListNotes(store);
-        return (
-          <div key={kind} className="notes-mine">
-            <div className="notes-side-head">
-              <span>{kind === 'journey' ? 'My journeys' : 'My lists'}</span>
-              <button className="link-button" onClick={() => newMine(kind)}>
-                + New
-              </button>
-            </div>
-            {items.length === 0 && store.status === 'ready' && (
-              <p className="muted small notes-empty-side">
-                {kind === 'journey' ? 'None yet. Or open a journey and choose “Make my own copy”.' : 'None yet.'}
-              </p>
-            )}
-            {items.map((n) => (
-              <button
-                key={n.id}
-                className={`notes-nav${mine?.id === n.id ? ' on' : ''}`}
-                onClick={() => go(`notes/${kind}/${n.id}`)}
-                style={{ '--c': n.color } as React.CSSProperties}
-              >
-                <span>
-                  <span className="mine-dot" aria-hidden />
-                  {n.title || (kind === 'journey' ? 'My journey' : 'My list')}
-                </span>
-                <span className="notes-count">{(kind === 'journey' ? n.stops : n.items)?.length ?? 0}</span>
-              </button>
-            ))}
-          </div>
+        return section(
+          kind === 'journey' ? 'journeys' : 'lists',
+          kind === 'journey' ? 'Journeys' : 'Lists',
+          <Icon name={kind === 'journey' ? 'route' : 'list'} />,
+          items.length,
+          () => newMine(kind),
+          kind === 'journey' ? 'New journey' : 'New list',
+          items.length === 0 && store.status === 'ready' ? (
+            empty(kind === 'journey' ? 'No journeys yet. Or open any journey and choose “Make my own copy”.' : 'No lists yet')
+          ) : (
+            <>
+              {items.map((n) =>
+                item(
+                  n.id,
+                  mine?.id === n.id,
+                  n.title || (kind === 'journey' ? 'My journey' : 'My list'),
+                  ((kind === 'journey' ? n.stops : n.items)?.length ?? 0),
+                  () => go(`notes/${kind}/${n.id}`),
+                  { color: n.color },
+                ),
+              )}
+            </>
+          ),
         );
       })}
-      {store.notes.length > 0 && <div className="notes-side-foot">{download({ kind: 'all' }, 'Download all my content')}</div>}
+      {store.notes.length > 0 && (
+        <div className="notes-side-foot">
+          <button className="ns-download" onClick={() => setExporting({ kind: 'all' })}>
+            <Icon name="download" />
+            Download all my content
+          </button>
+        </div>
+      )}
     </nav>
   );
 
@@ -463,6 +553,18 @@ export default function NotesPage({ route, onClose, onOpenRef, signedIn, onSignI
         {pagesIn(notebook.id, false, store).length > 0 || folders.length === 0 ? pageList(pagesIn(notebook.id, false, store)) : null}
       </div>
     );
+  } else if (view === 'verse' && id === 'new') {
+    main = (
+      <NewVerseNote
+        translation={translation}
+        esvKey={esvKey}
+        onOpenRef={onOpenRef}
+        onDone={(sid) => {
+          setOpenVerseNote(sid);
+          go('notes/verse');
+        }}
+      />
+    );
   } else if (view === 'verse') {
     main = (
       <div>
@@ -471,7 +573,9 @@ export default function NotesPage({ route, onClose, onOpenRef, signedIn, onSignI
           {verseNotes.length > 0 && download({ kind: 'verses' })}
         </div>
         {verseNotes.length === 0 ? (
-          <p className="muted">Select a verse while reading and tap “✎ Note” to write one.</p>
+          <p className="muted">
+            Tap <strong>+</strong> beside Verse notes to write one, or select a verse while reading and tap “✎ Note”.
+          </p>
         ) : (
           <ul className="notes-list">
             {verseNotes.map((n) => {
