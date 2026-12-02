@@ -186,8 +186,28 @@ export default function NoteEditor({ note, editing: startEditing, onOpenRef, onS
     status === 'saved' ? 'Saved' : status === 'saving' ? 'Saving…' : status === 'unsaved' ? 'Not saved yet' : status === 'error' ? 'Not saved' : '';
 
   return (
-    <div className="note-editor">
-      {kind === 'page' && (
+    <div className={`note-editor${editing ? ' is-editing' : ' is-viewing'}`}>
+      {kind === 'page' && !editing && (
+        <div className="note-page-view">
+          <div className="note-view-head">
+            <h2 className="note-page-title">{title.trim() || 'Untitled page'}</h2>
+            <button type="button" className="btn note-edit-btn" onClick={() => setEditing(true)}>
+              Edit
+            </button>
+          </div>
+          {(date || passageSpans.length > 0) && (
+            <p className="note-page-meta">
+              {date && <span>{new Date(date + 'T12:00').toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</span>}
+              {passageSpans.map((s, i) => (
+                <button key={i} type="button" className="note-ref chip-ref" onClick={() => onOpenRef(s)}>
+                  {spanLabel(s)}
+                </button>
+              ))}
+            </p>
+          )}
+        </div>
+      )}
+      {kind === 'page' && editing && (
         <div className="note-page-fields">
           <input
             className="note-title"
@@ -245,7 +265,7 @@ export default function NoteEditor({ note, editing: startEditing, onOpenRef, onS
         </div>
       )}
 
-      {(!compact || kind === 'verse') && (editing || kind === 'page') && (
+      {(!compact || kind === 'verse') && editing && (
         <label className="note-meta">
           <span>{kind === 'verse' ? 'Notebook (optional)' : 'Notebook'}</span>
           <select value={notebookId ?? ''} onChange={(e) => change(setNotebookId)(e.target.value || null)}>
@@ -348,31 +368,34 @@ export default function NoteEditor({ note, editing: startEditing, onOpenRef, onS
       )}
       {error && <p className="acct-error">{error}</p>}
 
-      <div className="note-foot">
-        {editing ? (
-          <button
-            type="button"
-            className="btn primary"
-            onClick={async () => {
-              if (await save()) setEditing(false);
-            }}
-          >
-            Done
-          </button>
-        ) : (
-          <button type="button" className="btn" onClick={() => setEditing(true)}>
+      {kind === 'verse' && !editing && (
+        <div className="note-foot">
+          <button type="button" className="btn note-edit-btn" onClick={() => setEditing(true)}>
             Edit
           </button>
-        )}
+        </div>
+      )}
+      {editing && (
+      <div className="note-foot">
+        <button
+          type="button"
+          className="btn primary"
+          onClick={async () => {
+            if (await save()) setEditing(false);
+          }}
+        >
+          Done
+        </button>
         <span className="note-status muted small" aria-live="polite">
           {statusText}
         </span>
-        {(id || kind === 'page') && (
+        {editing && (id || kind === 'page') && (
           <button type="button" className="acct-remove" onClick={remove}>
             Delete
           </button>
         )}
       </div>
+      )}
     </div>
   );
 }

@@ -210,11 +210,37 @@ export default function NewVerseNote({ translation, esvKey, onOpenRef, onDone }:
               </select>
             </label>
             <label>
-              <span>Verse</span>
-              <select value={verse} onChange={(e) => pick(osis, chapter, Number(e.target.value))}>
+              <span>From verse</span>
+              <select
+                value={verse}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  const keep = to != null && to > v ? to : null;
+                  pick(osis, chapter, v);
+                  setTo(keep);
+                }}
+              >
                 {Array.from({ length: verseCount }, (_, i) => (
                   <option key={i + 1} value={i + 1}>
                     {i + 1}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>To verse</span>
+              <select
+                value={to ?? ''}
+                onChange={(e) => {
+                  setTyped('');
+                  setTypedBad(false);
+                  setTo(e.target.value ? Number(e.target.value) : null);
+                }}
+              >
+                <option value="">Just {verse}</option>
+                {Array.from({ length: verseCount - verse }, (_, i) => verse + i + 1).map((v) => (
+                  <option key={v} value={v}>
+                    {v}
                   </option>
                 ))}
               </select>

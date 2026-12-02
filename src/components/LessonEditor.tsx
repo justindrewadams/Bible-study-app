@@ -94,6 +94,8 @@ const complete = (s: Step) => {
 };
 
 export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Props) {
+  // opens as a clean view; a new (empty) lesson opens ready to edit
+  const [editing, setEditing] = useState(!note.steps?.length);
   const [version, setVersion] = useState(note.version);
   const [title, setTitle] = useState(note.title ?? '');
   const [summary, setSummary] = useState(note.summary ?? '');
@@ -210,8 +212,61 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
   const incomplete = steps.filter((s) => !complete(s)).length;
   const statusText = status === 'saved' ? 'Saved' : status === 'saving' ? 'Saving…' : status === 'unsaved' ? 'Not saved yet' : status === 'error' ? 'Not saved' : '';
 
+  const done = async () => {
+    if (await save()) {
+      setEditing(false);
+      setOpen(null);
+      setAdding(false);
+    }
+  };
+
+  if (!editing) {
+    const shown = steps.filter(complete);
+    return (
+      <div className="mine-editor lesson-editor is-viewing" style={{ '--c': '#1971c2' } as React.CSSProperties}>
+        <div className="note-view-head">
+          <h2 className="note-page-title">{title.trim() || 'My lesson'}</h2>
+          <button type="button" className="btn note-edit-btn" onClick={() => setEditing(true)}>
+            Edit
+          </button>
+        </div>
+        {summary.trim() && <p className="mine-view-summary">{summary}</p>}
+        <div className="mine-actions">
+          <button type="button" className="btn primary" disabled={!shown.length} onClick={() => onStart(note.id)}>
+            ▶ Start lesson
+          </button>
+        </div>
+        <ShareBox noteId={note.id} />
+        <h3 className="mine-h">
+          {shown.length} step{shown.length === 1 ? '' : 's'}
+        </h3>
+        <ol className="mine-view-list">
+          {shown.map((s, i) => {
+            const kind = STEP_KINDS.find((x) => x.type === s.type)?.label;
+            const sub = s.title && s.type === 'passage' && s.ref ? `${kind} · ${labelOf(s.ref)}` : kind;
+            return (
+              <li key={s.k}>
+                <span className="mine-num">{i + 1}</span>
+                <span className="mine-view-text">
+                  <span className="mine-view-title">{s.title || stepSummary(s)}</span>
+                  <span className="mine-view-sub">{sub}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    );
+  }
+
   return (
-    <div className="mine-editor lesson-editor" style={{ '--c': '#1971c2' } as React.CSSProperties}>
+    <div className="mine-editor lesson-editor is-editing" style={{ '--c': '#1971c2' } as React.CSSProperties}>
+      <div className="note-view-head editing">
+        <span className="note-editing-label">Editing</span>
+        <button type="button" className="btn primary note-edit-btn" onClick={done}>
+          Done
+        </button>
+      </div>
       <input
         className="note-title"
         value={title}
@@ -363,6 +418,12 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
         own translation.
       </p>
       <div className="note-foot">
+        <button type="button" className="btn primary" onClick={done}>
+          Done
+        </button>
+        <span className="note-status muted small" aria-live="polite">
+          {statusText}
+        </span>
         <button type="button" className="acct-remove" onClick={del}>
           Delete lesson
         </button>

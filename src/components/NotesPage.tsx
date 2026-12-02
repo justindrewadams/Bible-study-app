@@ -111,7 +111,11 @@ export default function NotesPage({ route, onClose, onOpenRef, signedIn, onSignI
   useEffect(() => {
     if (signedIn) loadNotes();
   }, [signedIn]);
-  useEffect(() => setCreating(null), [route]);
+  const [managing, setManaging] = useState(false);
+  useEffect(() => {
+    setCreating(null);
+    setManaging(false);
+  }, [route]);
 
   const notebook = view === 'nb' ? store.notebooks.find((b) => b.id === id) : undefined;
   const page = view === 'page' ? store.notes.find((n) => n.id === id) : undefined;
@@ -519,8 +523,12 @@ export default function NotesPage({ route, onClose, onOpenRef, signedIn, onSignI
                 + New folder
               </button>
             )}
+            <button className={`btn notes-manage-btn${managing ? ' on' : ''}`} onClick={() => setManaging(!managing)} aria-expanded={managing}>
+              {managing ? 'Done' : 'Manage'}
+            </button>
           </div>
         </div>
+        {managing && (
         <div className="notes-manage small">
           <button className="link-button" onClick={() => rename(notebook)}>
             Rename
@@ -536,6 +544,7 @@ export default function NotesPage({ route, onClose, onOpenRef, signedIn, onSignI
           </button>
           {download({ kind: 'notebook', id: notebook.id })}
         </div>
+        )}
         {folders.length > 0 && (
           <ul className="notes-list notes-folders">
             {[...folders].sort(byPosition).map((f) => (

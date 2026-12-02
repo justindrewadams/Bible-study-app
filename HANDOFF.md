@@ -466,6 +466,13 @@ blocks bible-api.com, api.esv.org, workers.dev, map tiles and Wikipedia; stub th
 
 ## Recently finished (November 2026)
 
+- **View first, then Edit (1 Dec 2026, owner's request: "a done button that will just show the published content
+  and then an edit button").** Pages (`NoteEditor.tsx`: title, date and passage links, then the text; fields,
+  notebook picker and Delete only while editing), lessons (`LessonEditor.tsx`), journeys and lists
+  (`MineEditor.tsx`) open as a clean read-only view with "Edit" top right and their ▶ Start/Follow/Study button;
+  editing shows "Done" at the top and bottom (saves, then back to the view) and Delete. Empty new ones open in
+  editing. Verse notes keep Edit under the note. Notebooks: Rename/Move/Delete/Download sit behind "Manage".
+  The new verse note form has From verse / To verse (one chapter, as verse notes are stored).
 - **My Content sidebar redesign and "+" for verse notes (1 Dec 2026, owner's request: "pretty clunky… collapse
   the content into the header until it's selected… include the number").** `NotesPage.tsx`: sidebar at the left
   edge on a tinted panel; sections (Verse notes, Notebooks, Lessons, Journeys, Lists) each fold to one line with an

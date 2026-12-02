@@ -55,6 +55,8 @@ export default function MineEditor({ note, onFollow, onOpenRef, onDeleted }: Pro
   const [error, setError] = useState<string | null>(null);
   const dirty = useRef(false);
   const word = isJourney ? 'stop' : 'item';
+  // opens as a clean view; a new (empty) journey or list opens ready to edit
+  const [editing, setEditing] = useState(!(isJourney ? note.stops : note.items)?.length);
 
   const complete = (r: Row) => !!r.ref && (isJourney ? r.lat != null && r.lon != null : !!r.t?.trim());
   const incomplete = rows.filter((r) => !complete(r)).length;
@@ -174,8 +176,71 @@ export default function MineEditor({ note, onFollow, onOpenRef, onDeleted }: Pro
 
   const statusText = status === 'saved' ? 'Saved' : status === 'saving' ? 'Saving…' : status === 'unsaved' ? 'Not saved yet' : status === 'error' ? 'Not saved' : '';
 
+  const done = async () => {
+    if (await save()) {
+      setEditing(false);
+      setOpen(null);
+    }
+  };
+
+  if (!editing) {
+    const shown = rows.filter(complete);
+    return (
+      <div className="mine-editor is-viewing" style={{ '--c': color } as React.CSSProperties}>
+        <div className="note-view-head">
+          <h2 className="note-page-title">
+            <span className="mine-view-swatch" aria-hidden />
+            {title.trim() || (isJourney ? 'My journey' : 'My list')}
+          </h2>
+          <button type="button" className="btn note-edit-btn" onClick={() => setEditing(true)}>
+            Edit
+          </button>
+        </div>
+        {summary.trim() && <p className="mine-view-summary">{summary}</p>}
+        <div className="mine-actions">
+          <button type="button" className="btn primary" disabled={!shown.length} onClick={() => onFollow(note.id)}>
+            {isJourney ? '▶ Follow this journey' : '▶ Study this list'}
+          </button>
+        </div>
+        <h3 className="mine-h">
+          {shown.length} {word}
+          {shown.length === 1 ? '' : 's'}
+        </h3>
+        <ol className="mine-view-list">
+          {shown.map((r, i) => {
+            const sp = r.ref ? spanFromOsis(r.ref) : null;
+            return (
+              <li key={r.k}>
+                <span className="mine-num">{i + 1}</span>
+                <span className="mine-view-text">
+                  <span className="mine-view-title">{isJourney ? r.place : r.t}</span>
+                  <span className="mine-view-sub">
+                    {sp && (
+                      <button type="button" className="link-button" onClick={() => onOpenRef(sp)}>
+                        {spanLabel(sp)}
+                      </button>
+                    )}
+                    {[isJourney && r.day ? r.day : '', isJourney && r.event ? r.event : '', r.sea ? 'by boat' : ''].filter(Boolean).map((x) => ` · ${x}`)}
+                  </span>
+                  {r.note?.trim() && <span className="mine-view-note">{r.note}</span>}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+        {note.from && <p className="note-own-words">This is your own copy; the original stays as it was.</p>}
+      </div>
+    );
+  }
+
   return (
-    <div className="mine-editor" style={{ '--c': color } as React.CSSProperties}>
+    <div className="mine-editor is-editing" style={{ '--c': color } as React.CSSProperties}>
+      <div className="note-view-head editing">
+        <span className="note-editing-label">Editing</span>
+        <button type="button" className="btn primary note-edit-btn" onClick={done}>
+          Done
+        </button>
+      </div>
       <input
         className="note-title"
         value={title}
@@ -342,6 +407,12 @@ export default function MineEditor({ note, onFollow, onOpenRef, onDeleted }: Pro
         {note.from && ' This is your own copy; the original stays as it was.'}
       </p>
       <div className="note-foot">
+        <button type="button" className="btn primary" onClick={done}>
+          Done
+        </button>
+        <span className="note-status muted small" aria-live="polite">
+          {statusText}
+        </span>
         <button type="button" className="acct-remove" onClick={del}>
           Delete {isJourney ? 'journey' : 'list'}
         </button>

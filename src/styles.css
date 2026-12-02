@@ -8888,7 +8888,7 @@ button.hd-person:hover {
 
 .nvn-selects {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -8947,7 +8947,7 @@ button.hd-person:hover {
 
 @media (max-width: 860px) {
   .nvn-selects {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .nvn-book {
@@ -8962,5 +8962,138 @@ button.hd-person:hover {
 @media (prefers-color-scheme: dark) {
   .nvn-help.bad {
     color: #ff8a80;
+  }
+}
+
+/* =====================================================================
+   View first, then Edit (Dec 2026): what you made opens as a clean page
+   ===================================================================== */
+
+.note-view-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.note-view-head.verse {
+  justify-content: flex-end;
+  margin-bottom: -4px;
+}
+
+.note-view-head.editing {
+  align-items: center;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.note-editing-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.note-edit-btn {
+  flex: none;
+  padding: 6px 16px;
+}
+
+.note-page-title {
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  line-height: 1.2;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.note-page-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.note-editor.is-viewing .note-view {
+  padding-top: 4px;
+}
+
+.mine-view-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 10px;
+  vertical-align: 0.05em;
+  background: var(--c);
+  border: 1.5px solid var(--line);
+}
+
+.mine-view-summary {
+  margin: 0 0 14px;
+  color: var(--muted);
+  white-space: pre-line;
+}
+
+.mine-view-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--hair);
+}
+
+.mine-view-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+.mine-view-list .mine-num {
+  flex: none;
+}
+
+.mine-view-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mine-view-title {
+  font-weight: 700;
+}
+
+.mine-view-sub {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.mine-view-sub .link-button {
+  font-size: inherit;
+}
+
+.mine-view-note {
+  font-size: 0.9rem;
+  white-space: pre-line;
+}
+
+.notes-manage-btn.on {
+  background: var(--select);
+}
+
+@media (max-width: 860px) {
+  .note-page-title {
+    font-size: 1.35rem;
+  }
+
+  .note-edit-btn {
+    padding: 8px 18px;
   }
 }
