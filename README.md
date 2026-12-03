@@ -39,6 +39,8 @@ npm run build      # static site in dist/
 
 ### Use it on your phone
 
+There are iPhone and Android apps too: see [MOBILE.md](MOBILE.md).
+
 `.github/workflows/deploy.yml` publishes the app to GitHub Pages on every push to `main`. Turn it on once under **Settings → Pages → Source: GitHub Actions**. The app will then be at `https://<your-user>.github.io/<repo>/`, and on your phone you can "Add to Home Screen".
 
 ## How it works
