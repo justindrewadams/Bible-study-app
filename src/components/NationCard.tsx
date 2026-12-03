@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from 'react';
+import ShareButton from './ShareButton';
 import { FAMILY_INFO, NATIONS, type Nation } from '../data/nations';
 import { loadPeople, type PersonEntry } from '../lib/people';
 import { formatOsis } from '../lib/placeInfo';
@@ -41,9 +42,12 @@ export default function NationCard({ id, onClose, onOpenPerson, onGoToRef, onSho
             {n.abraham && <> · Abraham’s family</>}
           </div>
         </div>
-        <button className="icon-btn" onClick={onClose} aria-label="Close nation info">
-          ✕
-        </button>
+        <span className="pc-tools">
+          <ShareButton target={{ k: 'nation', id: n.id, name: n.name }} />
+          <button className="icon-btn" onClick={onClose} aria-label="Close nation info">
+            ✕
+          </button>
+        </span>
       </header>
 
       <div className="pc-body">

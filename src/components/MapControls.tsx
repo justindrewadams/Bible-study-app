@@ -7,9 +7,12 @@ interface Props {
   /** the distance tool is open */
   measuring: boolean;
   onToggleMeasure: () => void;
+  /** Near me is open */
+  nearMe?: boolean;
+  onToggleNearMe?: () => void;
 }
 
-export default function MapControls({ settings, onChange, measuring, onToggleMeasure }: Props) {
+export default function MapControls({ settings, onChange, measuring, onToggleMeasure, nearMe, onToggleNearMe }: Props) {
   const [open, setOpen] = useState(false);
   const set = <K extends keyof MapSettings>(k: K, v: MapSettings[K]) => onChange({ ...settings, [k]: v });
   const modernOn = settings.modern !== 'off';
@@ -32,6 +35,16 @@ export default function MapControls({ settings, onChange, measuring, onToggleMea
       >
         <span aria-hidden="true">↔</span> Distance
       </button>
+      {onToggleNearMe && (
+        <button
+          className={`overlay-toggle near-toggle${nearMe ? ' on' : ''}`}
+          onClick={onToggleNearMe}
+          title="Bible places near where you are"
+          aria-pressed={!!nearMe}
+        >
+          <span aria-hidden="true">◎</span> Near me
+        </button>
+      )}
       <button className="icon-btn layers-btn" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Map layers">
         ☰
       </button>

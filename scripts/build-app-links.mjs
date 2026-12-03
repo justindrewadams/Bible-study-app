@@ -1,7 +1,7 @@
 // Writes the two files that tie the iPhone and Android apps to ancientpathfinder.com, so passkeys work
-// inside the apps (see MOBILE.md). Source: mobile/app-links.json. Run: npm run build:app-links
-//   public/.well-known/apple-app-site-association  (Apple: "webcredentials")
-//   public/.well-known/assetlinks.json             (Android: "get_login_creds")
+// inside the apps and links to the site open in them (see MOBILE.md). Source: mobile/app-links.json. Run: npm run build:app-links
+//   public/.well-known/apple-app-site-association  (Apple: "webcredentials" for passkeys, "applinks" for links)
+//   public/.well-known/assetlinks.json             (Android: "get_login_creds" for passkeys, "handle_all_urls" for links)
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const cfg = JSON.parse(readFileSync('mobile/app-links.json', 'utf8'));
@@ -13,7 +13,12 @@ for (const p of prints) {
 }
 
 mkdirSync('public/.well-known', { recursive: true });
-const apple = { webcredentials: { apps: team ? [`${team}.${cfg.appId}`] : [] } };
+const appID = `${team}.${cfg.appId}`;
+const apple = {
+  // links to the site open in the app when it's installed (lib/applinks.ts sends them to the right page)
+  applinks: { details: team ? [{ appIDs: [appID], components: [{ '/': '/*' }] }] : [] },
+  webcredentials: { apps: team ? [appID] : [] },
+};
 writeFileSync('public/.well-known/apple-app-site-association', JSON.stringify(apple, null, 2) + '\n');
 const android = prints.length
   ? [

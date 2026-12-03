@@ -299,7 +299,7 @@ function SignIn({
   return (
     <form onSubmit={submit} className="acct-form">
       <p className="acct-intro">
-        An account saves your bookmarks and reading preferences, and keeps them the same on your phone and computer.
+        An account saves your saved verses and reading preferences, and keeps them the same on your phone and computer.
         Everything else in the app works without one.
       </p>
       <Field label="Username">
@@ -608,9 +608,9 @@ function AccountPage({
       )}
 
       <section className="acct-section">
-        <h3>Bookmarks</h3>
+        <h3>Saved Verses</h3>
         {bookmarks.length === 0 ? (
-          <p className="muted small">Select a verse and tap “☆ Save” in the blue verse bar to bookmark it.</p>
+          <p className="muted small">Select a verse and tap “☆ Save” in the blue verse bar to save it here.</p>
         ) : (
           <ul className="acct-bookmarks">
             {bookmarks.map((b) => {
@@ -939,7 +939,7 @@ function DeleteAccount({ user }: { user: AccountUser }) {
   return (
     <form onSubmit={submit} className="acct-form acct-danger">
       <p className="small">
-        This erases your account, email address, bookmarks, preferences and passkeys right away. It can't be undone.
+        This erases your account, email address, saved verses, preferences and passkeys right away. It can't be undone.
       </p>
       <input type="text" value={user.username} autoComplete="username" readOnly hidden />
       <Field label="Your password">

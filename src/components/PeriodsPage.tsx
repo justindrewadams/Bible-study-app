@@ -4,6 +4,7 @@ import { getBook } from '../data/books';
 import { JOURNEYS } from '../lib/journeys';
 import { LISTS } from '../lib/lists';
 import { formatOsis } from '../lib/placeInfo';
+import ShareButton from './ShareButton';
 
 interface Props {
   /** period to scroll to */
@@ -203,6 +204,7 @@ function PeriodSection({
           <div className="period-dates">{p.dates}</div>
         </div>
         {current && <span className="period-here">You're reading here</span>}
+        <ShareButton className="period-share" target={{ k: 'period', id: p.id, name: p.name }} />
       </header>
 
       <div className="period-body">

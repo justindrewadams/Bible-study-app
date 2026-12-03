@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import ShareButton from './ShareButton';
 import { BOOKS, getBook } from '../data/books';
 import { PERIODS, periodFor } from '../data/periods';
 import { nationsFoundedBy } from '../data/nations';
@@ -131,9 +132,12 @@ export default function PersonCard({ slug, onClose, onOpenPerson, onGoToRef, onO
             {details?.groups?.length ? ` · ${details.groups.join(' · ')}` : ''}
           </div>
         </div>
-        <button className="icon-btn" onClick={onClose} aria-label="Close person info">
-          ✕
-        </button>
+        <span className="pc-tools">
+          <ShareButton target={{ k: 'person', slug, name: title }} />
+          <button className="icon-btn" onClick={onClose} aria-label="Close person info">
+            ✕
+          </button>
+        </span>
       </header>
 
       <div className="pc-body">

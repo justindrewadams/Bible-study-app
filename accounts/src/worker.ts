@@ -681,8 +681,28 @@ const ROUTES: Record<string, Route> = {
         const name = typeof o.name === 'string' ? cleanText(o.name, 24) : '';
         return { name, ref, ...(o.follow === true ? { follow: true } : {}) };
       });
+    // study plans: per plan a start date, the days done (bits, base64url), steps opened on unfinished days
+    // ("4.1") and the last day used; ids are the app's plan ids, or "my-journey:<note id>" / "my-list:<note id>"
+    const pl = (p as Record<string, unknown>).plans;
+    if (typeof pl === 'object' && pl !== null && !Array.isArray(pl)) {
+      const DATE = /^\d{4}-\d{2}-\d{2}$/;
+      const plans: Record<string, unknown> = {};
+      for (const [id, raw] of Object.entries(pl as Record<string, unknown>).slice(0, 30)) {
+        if (!/^[a-z0-9-]{1,40}$|^my-(journey|list):[A-Za-z0-9_-]{1,40}$/.test(id)) continue;
+        const o = (typeof raw === 'object' && raw ? raw : {}) as Record<string, unknown>;
+        if (typeof o.s !== 'string' || !DATE.test(o.s)) continue;
+        const t = Array.isArray(o.t) ? o.t.filter((x) => typeof x === 'string' && /^\d{1,3}\.\d{1,2}$/.test(x)).slice(0, 30) : [];
+        plans[id] = {
+          s: o.s,
+          d: typeof o.d === 'string' && /^[A-Za-z0-9_-]{0,200}$/.test(o.d) ? o.d : '',
+          ...(t.length ? { t } : {}),
+          ...(typeof o.a === 'string' && DATE.test(o.a) ? { a: o.a } : {}),
+        };
+      }
+      if (Object.keys(plans).length) clean.plans = plans;
+    }
     const json = JSON.stringify(clean);
-    if (json.length > 4000) throw new HttpError(413, 'Preferences too large.');
+    if (json.length > 16000) throw new HttpError(413, 'Preferences too large.');
     await ctx.env.DB.prepare('UPDATE users SET prefs = ? WHERE id = ?').bind(json, s.user.id).run();
     return { ok: true };
   },

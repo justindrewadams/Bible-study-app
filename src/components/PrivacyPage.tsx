@@ -4,7 +4,7 @@
  */
 import { PRIVACY_CONTACT } from '../config';
 
-const UPDATED = '24 November 2026';
+const UPDATED = '3 December 2026';
 
 export default function PrivacyPage({ onClose }: { onClose: () => void }) {
   return (
@@ -20,7 +20,7 @@ export default function PrivacyPage({ onClose }: { onClose: () => void }) {
         <p className="muted small">Last updated {UPDATED}</p>
         <p>
           Ancient Pathfinder is a free Bible study app with no ads, no fees and no donations. You can use all of it
-          without an account. An account saves your bookmarks, notes, notebooks and reading preferences, and keeps them
+          without an account. An account saves your saved verses, notes, notebooks and reading preferences, and keeps them
           the same on your devices. This page explains, in plain words, what we keep and why.
         </p>
 
@@ -45,7 +45,11 @@ export default function PrivacyPage({ onClose }: { onClose: () => void }) {
           </li>
           <li>
             <strong>Your preferences</strong> (text size, bolder text, translation, map style, and where your five ribbons sit, with the names you give them) and{' '}
-            <strong>bookmarks</strong> (Bible references such as “John 3:16” and any short label you add).
+            <strong>saved verses</strong> (Bible references such as “John 3:16” and any short label you add).
+          </li>
+          <li>
+            <strong>Study plans you start</strong>: which plans, the day you started, and which days and steps you've
+            ticked off. Reminder times stay on your device and aren't sent to us.
           </li>
           <li>
             <strong>Your notes, notebooks, journeys, lists and lessons</strong>: notes on verses, notebook pages
@@ -68,10 +72,27 @@ export default function PrivacyPage({ onClose }: { onClose: () => void }) {
             fingerprint of the address. Those counts are erased within a day.
           </li>
           <li>
-            Wording from licensed Bible translations (ESV, NASB 1995, CSB, NKJV). Bookmarks store references only, and
+            Wording from licensed Bible translations (ESV, NASB 1995, CSB, NKJV). Saved verses store references only, and
             the app won't save that wording in a note. Public-domain wording (KJV, WEB) may be kept in notes.
           </li>
           <li>Anything about what you read when you aren't signed in.</li>
+        </ul>
+
+        <h2>On your device only</h2>
+        <ul>
+          <li>
+            <strong>Near me</strong> asks for your location only when you tap it, to list the Bible places closest to
+            you. The location is used on your device and isn't saved or sent to us or anyone else.
+          </li>
+          <li>
+            <strong>Plan reminders</strong> in the iPhone and Android apps are set on your phone. They say only which day
+            of a plan is next, never Bible wording.
+          </li>
+          <li>
+            <strong>Sharing</strong> a verse, place, person, journey, list or plan sends only its link (an
+            ancientpathfinder.com address) and its name, through your device's own share menu. Nothing about you is in
+            the link.
+          </li>
         </ul>
 
         <h2>Who helps run accounts</h2>
@@ -172,7 +193,7 @@ export default function PrivacyPage({ onClose }: { onClose: () => void }) {
           <li>Ancient Pathfinder is free and non-commercial. Please use it for personal study, teaching and sharing the Bible.</li>
           <li>Keep your password to yourself, and one account per person.</li>
           <li>
-            Notes, notebook pages and bookmark labels (and, later, lessons) should be in your own words. Please don't paste in the wording
+            Notes, notebook pages and saved-verse labels (and, later, lessons) should be in your own words. Please don't paste in the wording
             of copyrighted Bible translations (ESV, NASB, CSB, NKJV and others); their publishers don't allow it to be
             stored or shared that way. Public-domain wording (KJV, WEB, ASV) is fine.
           </li>
