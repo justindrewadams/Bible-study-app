@@ -38,7 +38,7 @@ import CompareGospels from './components/CompareGospels';
 import { PARALLELS, type ParallelSet } from './data/parallels';
 import { nationsInVerse } from './lib/nationMentions';
 import DistancePanel, { useRoadRoute, type Measure } from './components/DistancePanel';
-import { loadChapterPeople, type PersonEntry } from './lib/people';
+import { loadChapterPeople, loadPeople, type PersonEntry } from './lib/people';
 import ListPanel from './components/ListPanel';
 import { allLists, LISTS, LIST_GROUPS, type StudyList } from './lib/lists';
 import { copyBuiltIn, myId, noteIdOf } from './lib/mine';
@@ -57,6 +57,16 @@ import Preferences from './components/Preferences';
 import { lazyPart, PartBoundary } from './lib/lazyPart';
 import { loadNotes, noteMarks as noteMarksIn, pagesMentioning, useNotes, verseNotesAt } from './lib/notes';
 import type { Span } from './lib/refs';
+import PlansPage from './components/PlansPage';
+import PlanBar from './components/PlanBar';
+import ShareButton from './components/ShareButton';
+import { listenForAppLinks } from './lib/applinks';
+import NearMePanel, { FAR_MILES } from './components/NearMePanel';
+import type { Here } from './lib/location';
+import { milesBetween } from './lib/distance';
+import type { Plan } from './data/plans';
+import { cleanPlans, findPlan, getPlanProgress, mergePlans, nextDay, setPlanProgress, startPlan, tickStep, usePlanProgress } from './lib/plans';
+import { listenForReminderTaps, scheduleReminders } from './lib/reminders';
 
 // the sign-in screens load only when someone opens them
 const AccountPanel = lazyPart(() => import('./components/AccountPanel'));
@@ -110,6 +120,9 @@ export default function App() {
   /** the distance tool: open while not null */
   const [measure, setMeasure] = useState<Measure | null>(null);
   const road = useRoadRoute(measure);
+  /** Near me: open, and once found, where you are and the nearest places */
+  const [nearMe, setNearMe] = useState<{ here: Here; places: Place[] } | 'open' | null>(null);
+  const nearFound = nearMe && nearMe !== 'open' ? nearMe : null;
   const samePlace = (x: Place | null, y: Place) => !!x && x.index === y.index && x.lat === y.lat && x.lon === y.lon;
   /** While measuring, tapping a place on the map fills the next end instead of opening its card. */
   const onMapPlace = (p: Place) => {
@@ -172,6 +185,7 @@ export default function App() {
   }, [hash]);
   const { prefs: textPrefs, setPrefs: setTextPrefs } = useTextPrefs();
   const ribbons = useRibbons();
+  const planProgress = usePlanProgress();
   // ---- Notes: loaded once signed in; hidden while presenting unless "Show my notes" is on
   const notesStore = useNotes();
   useEffect(() => {
@@ -208,8 +222,9 @@ export default function App() {
       text: { size: textPrefs.size, bold: textPrefs.bold },
       map: mapSettings as unknown as Record<string, unknown>,
       ...(anyPlaced(ribbons) ? { ribbons } : {}),
+      ...(Object.keys(planProgress).length ? { plans: planProgress } : {}),
     }),
-    [savedTranslation, textPrefs, mapSettings, ribbons],
+    [savedTranslation, textPrefs, mapSettings, ribbons, planProgress],
   );
   useEffect(() => {
     if (account.status !== 'signed-in' || !account.user) {
@@ -226,6 +241,8 @@ export default function App() {
         if (p.map) setMapSettings({ ...DEFAULT_MAP_SETTINGS, ...(p.map as Partial<MapSettings>) });
         // ribbons the account hasn't placed keep this device's place (an account without ribbons gets this device's)
         if (p.ribbons) setRibbons(mergeRibbons(p.ribbons, getRibbons()));
+        // study plans: both copies together (a day done on either device counts), then saved back
+        if (p.plans) setPlanProgress(mergePlans(getPlanProgress(), cleanPlans(p.plans)));
         const { ribbons: _r, ...rest } = currentPrefs; // eslint-disable-line @typescript-eslint/no-unused-vars
         // (when the account has no ribbons yet, this device's are sent to it)
         prefsSynced.current = JSON.stringify(p.ribbons ? { ...currentPrefs, ...p } : { ...rest, ...p });
@@ -257,7 +274,8 @@ export default function App() {
   const jerusalemOpen = hash.startsWith('#jerusalem');
   const privacyOpen = hash.startsWith('#privacy');
   const notesOpen = NOTES_ENABLED && hash.startsWith('#notes');
-  const pageOpen = periodsOpen || peopleOpen || nationsOpen || jerusalemOpen || privacyOpen || notesOpen;
+  const plansOpen = hash.startsWith('#plans');
+  const pageOpen = periodsOpen || peopleOpen || nationsOpen || jerusalemOpen || privacyOpen || notesOpen || plansOpen;
   const spotFocus = jerusalemOpen ? (hash.split('/')[1] ?? null) : null;
   /** the Jerusalem page, at a place on its plans */
   const openSpot = (id?: string) => {
@@ -452,6 +470,101 @@ export default function App() {
     else setListId(null);
   };
 
+  // ---- Study plans: a step opens its part of the app, and the plan bar under the reader walks you through the day
+  const [planRun, setPlanRun] = useState<{ id: string; day: number; step: number } | null>(null);
+  const runPlan = planRun ? findPlan(planRun.id) ?? null : null;
+  const openPlanStep = (plan: Plan, day: number, step: number) => {
+    const s = plan.days[day]?.steps[step];
+    if (!s) return;
+    startPlan(plan.id);
+    setPlanRun({ id: plan.id, day, step });
+    // a reading is ticked once its last chapter is on screen (below); everything else when it opens
+    // (looking ahead at a later day doesn't tick it)
+    const ahead = day > nextDay(plan, getPlanProgress()[plan.id]);
+    if (!ahead && (s.k !== 'read' || s.from === s.to)) tickStep(plan, day, step);
+    const verse = (ref: string) => {
+      const r = parseRef(ref);
+      goTo(r.book, r.chapter, r.verse);
+    };
+    if (s.k === 'period') return openPeriods(s.id);
+    if (s.k === 'nation') return openNations(s.id);
+    if (s.k === 'spot') return openSpot(s.id);
+    leavePages();
+    setJourneyId(null);
+    setListId(null);
+    if (s.k === 'read') goTo(s.book, s.from);
+    else if (s.k === 'verse') verse(s.ref);
+    else if (s.k === 'stop') {
+      const j = allJourneys().find((x) => x.id === s.journey);
+      if (j) {
+        setPlaying(false);
+        goToStop(j, s.i);
+        setMapVisible(true);
+      }
+    } else if (s.k === 'item') openList(s.list, s.i);
+    else if (s.k === 'person') setPersonSlug(s.slug);
+    else if (s.k === 'compare') {
+      const set = PARALLELS.find((x) => x.id === s.id);
+      // after leaving a page (which puts any comparison away), so it stays open
+      if (set) setTimeout(() => setCompareSet(set), 0);
+    } else if (s.k === 'words') {
+      verse(s.ref);
+      setWordStudyOpen(true);
+    }
+  };
+  useEffect(() => {
+    if (!runPlan || !planRun) return;
+    const s = runPlan.days[planRun.day]?.steps[planRun.step];
+    if (s?.k === 'read' && loc.book === s.book && loc.chapter === s.to && planRun.day <= nextDay(runPlan, getPlanProgress()[runPlan.id]))
+      tickStep(runPlan, planRun.day, planRun.step);
+  }, [loc.book, loc.chapter, planRun, runPlan]);
+  // reminders follow your progress (in the apps); a tapped reminder opens its plan
+  useEffect(() => {
+    const t = setTimeout(() => scheduleReminders(planProgress), 1500);
+    return () => clearTimeout(t);
+  }, [planProgress]);
+  useEffect(() => {
+    listenForReminderTaps((id) => (window.location.hash = `plans/${id}`));
+    listenForAppLinks();
+  }, []);
+
+  // shared links (lib/share.ts): "#place/<index>/<name>", "#person/<slug>", "#journey/<id>/<stop>", "#list/<id>/<item>"
+  useEffect(() => {
+    const m = hash.match(/^#(place|person|journey|list)\/([A-Za-z0-9_-]{1,60})(?:\/([A-Za-z0-9_-]{1,60}))?$/);
+    if (!m) return;
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+    setHash('');
+    leavePages();
+    setNearMe(null);
+    const [, kind, id, extra] = m;
+    const n = Math.max(0, (Number(extra) || 1) - 1);
+    if (kind === 'person') loadPeople().then(({ bySlug }) => bySlug.has(id) && setPersonSlug(id));
+    else if (kind === 'journey') {
+      const j = JOURNEYS.find((x) => x.id === id);
+      if (j) {
+        setPlaying(false);
+        goToStop(j, Math.min(n, j.stops.length - 1));
+        setMapVisible(true);
+      }
+    } else if (kind === 'list') {
+      const l = LISTS.find((x) => x.id === id);
+      if (l) openList(l.id, Math.min(n, l.items.length - 1));
+    } else if (kind === 'place') {
+      loadPlaces().then((ps) => {
+        const slug = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+        // the place at that number, unless the data has moved on: then the place with that name
+        let p: Place | undefined = ps[Number(id)];
+        if (extra && (!p || slug(p.name) !== extra)) p = ps.find((x) => slug(x.name) === extra) ?? p;
+        if (!p) return;
+        setMapVisible(true);
+        setSelectedVerse(null);
+        setPlaceOverride(p);
+        setCardPlace(p);
+      });
+    }
+  }, [hash]); // eslint-disable-line react-hooks/exhaustive-deps
+
+
   // Journey autoplay
   useEffect(() => {
     if (!playing || !journey) return;
@@ -464,6 +577,11 @@ export default function App() {
   }, [playing, journey, stopIndex, goToStop]);
 
   const focus: MapFocus | null = useMemo(() => {
+    // Near me: the nearest places (and you, when you're in the lands of the Bible) until a verse is picked
+    if (nearFound && selectedVerse == null && !placeOverride) {
+      const nearYou = milesBetween(nearFound.here, { lat: 31.778, lon: 35.235 }) <= FAR_MILES;
+      return { places: nearFound.places.slice(0, 5), inferred: false, label: 'Near you', also: nearYou ? [nearFound.here] : undefined };
+    }
     // a place opened from a person card can be pinned without a verse selected
     if (selectedVerse == null && placeOverride) return { places: [placeOverride], inferred: false, label: placeOverride.name };
     if (selectedVerse == null || !geo) return null;
@@ -474,7 +592,7 @@ export default function App() {
     const r = placesForVerse(geo, loc.chapter, selectedVerse);
     if (!r.places.length) return null;
     return { places: r.places, inferred: r.inferred, label };
-  }, [selectedVerse, geo, placeOverride, book.name, loc, journey, stopIndex]);
+  }, [selectedVerse, geo, placeOverride, book.name, loc, journey, stopIndex, nearFound]);
 
   // nations the selected verse names, for the verse bar
   const selectedNations = useMemo(() => {
@@ -663,7 +781,7 @@ export default function App() {
   }, [followIdx, loc.book, loc.chapter, selectedVerse, journey, studyList, presenting, anyPage]);
 
   return (
-    <div className={`app${presenting ? ' presenting' : ''}${mapVisible ? '' : ' map-hidden'}${journey ? ' journey-active' : ''}${measure ? ' measuring' : ''}`}>
+    <div className={`app${presenting ? ' presenting' : ''}${mapVisible ? '' : ' map-hidden'}${journey ? ' journey-active' : ''}${measure || nearMe ? ' measuring' : ''}`}>
       <header className="topbar">
         <button className="brand" title="Ancient Pathfinder: back to reading" onClick={() => anyPage && leavePages()}>
           <picture className="brand-logo">
@@ -861,6 +979,17 @@ export default function App() {
             </button>
           )}
           <button
+            className={`btn${plansOpen ? ' active' : ''}`}
+            onClick={() => {
+              setMenuOpen(false);
+              if (plansOpen) closePeriods();
+              else window.location.hash = 'plans';
+            }}
+            aria-pressed={plansOpen}
+          >
+            Plans
+          </button>
+          <button
             className={`btn${periodsOpen ? ' active' : ''}`}
             onClick={() => {
               setMenuOpen(false);
@@ -1000,6 +1129,10 @@ export default function App() {
       )}
 
       {peopleOpen && <PeoplePage onClose={closePeriods} onOpenPerson={setPersonSlug} />}
+
+      {plansOpen && (
+        <PlansPage route={hash} signedIn={account.status === 'signed-in'} onOpenStep={openPlanStep} onClose={closePeriods} />
+      )}
 
       {privacyOpen && <PrivacyPage onClose={closePeriods} />}
 
@@ -1211,6 +1344,12 @@ export default function App() {
                 {!presenting && (
                   <Ribbons inVerseBar book={loc.book} chapter={loc.chapter} verse={selectedVerse} onGo={ribbonGo} />
                 )}
+                {!presenting && (
+                  <ShareButton
+                    className="word-study-btn"
+                    target={{ k: 'verse', osis: `${loc.book}.${loc.chapter}.${selectedVerse}`, label: formatRef(book.name, loc.chapter, selectedVerse) }}
+                  />
+                )}
               </div>
               {selectedInfo.places.length ? (
                 <div>
@@ -1394,6 +1533,19 @@ export default function App() {
               <LessonReturn lesson={lesson} onBack={() => setLessonShown(true)} onClose={closeLesson} />
             </Suspense>
           )}
+          {runPlan && planRun && !lesson && (
+            <PlanBar
+              plan={runPlan}
+              day={planRun.day}
+              step={planRun.step}
+              progress={planProgress[runPlan.id]}
+              at={loc}
+              onStep={(d, i) => openPlanStep(runPlan, d, i)}
+              onNextChapter={nextChapter}
+              onOpenPlan={() => (window.location.hash = `plans/${runPlan.id}`)}
+              onClose={() => setPlanRun(null)}
+            />
+          )}
           {studyList && !lesson && (
             <ListPanel
               list={studyList}
@@ -1440,6 +1592,7 @@ export default function App() {
               roadMiles={road?.state === 'found' ? road.route.miles : null}
               journeyLegs={journeyLegs}
               onOpenSpot={openSpot}
+              you={nearFound?.here ?? null}
               area={
                 studyList?.items[listIndex]?.area
                   ? { outlines: studyList.items[listIndex].area!, color: studyList.color }
@@ -1452,8 +1605,34 @@ export default function App() {
               settings={mapSettings}
               onChange={setMapSettings}
               measuring={!!measure}
-              onToggleMeasure={() => setMeasure(measure ? null : { a: null, b: null })}
+              onToggleMeasure={() => {
+                setNearMe(null);
+                setMeasure(measure ? null : { a: null, b: null });
+              }}
+              nearMe={!!nearMe}
+              onToggleNearMe={() => {
+                setMeasure(null);
+                if (!nearMe) {
+                  setSelectedVerse(null);
+                  setPlaceOverride(null);
+                }
+                setNearMe(nearMe ? null : 'open');
+              }}
             />
+            {nearMe && (
+              <NearMePanel
+                onFound={(here, near) => {
+                  setSelectedVerse(null);
+                  setPlaceOverride(null);
+                  setNearMe({ here, places: near.map((n) => n.place) });
+                }}
+                onOpenPlace={(p) => {
+                  setPlaceOverride(p);
+                  setCardPlace(p);
+                }}
+                onClose={() => setNearMe(null)}
+              />
+            )}
             {measure && (
               <DistancePanel measure={measure} road={road} onChange={setMeasure} onClose={() => setMeasure(null)} />
             )}

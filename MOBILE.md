@@ -61,7 +61,41 @@ npm run mobile:ios       # Mac only: opens Xcode (from the Mac App Store), pick 
 
 Apple sometimes turns down apps that are "just a website" (guideline 4.2). Ancient Pathfinder is a full
 interactive study tool, which helps; if it's turned down, natural next steps are native features such as
-offline reading of the public-domain translations, share sheets, or reading-plan reminders.
+offline reading of the public-domain translations. The apps already have native extras the website
+doesn't: study plan reminders, Near me with the phone's location, the phone's own share sheet, and links that
+open in the app (below).
+
+## Phone features (study plan reminders, Near me, sharing)
+
+These use Capacitor plugins built into the app itself (`@capacitor/local-notifications`, `geolocation`, `share`,
+`app`), so **they arrive with the next store build**: phones running an older build keep working, without them
+(the website's versions are used instead: a calendar file for reminders, the browser's location, copying links).
+
+| Feature | What the phone asks | Where it's set up |
+| --- | --- | --- |
+| Plan reminders | "Allow notifications?" when you first turn on a reminder | `src/lib/reminders.ts`; Android `POST_NOTIFICATIONS` in `AndroidManifest.xml` |
+| Near me | "Allow location?" when you first tap Near me | `src/lib/location.ts`; iPhone `NSLocationWhenInUseUsageDescription` in `ios/App/App/Info.plist`; Android location permissions in `AndroidManifest.xml` |
+| Share | nothing | `src/lib/share.ts` |
+
+Reminders are scheduled on the phone (up to 60 ahead, refreshed each time the app opens) and say only
+"Day 4 of 30: John 1–3", never Bible wording. In App Store Connect's privacy questions, location is
+"not collected" (it never leaves the phone).
+
+After changing plugins, run `npx cap sync` before building.
+
+## Links that open the app
+
+Shared links are ordinary addresses such as `https://ancientpathfinder.com/#person/paul_2479`, so they work for
+anyone in a browser. With the app installed, the phone opens them in the app instead (iPhone "universal links",
+Android "App Links"). This needs the same two values as passkeys (below): once `mobile/app-links.json` has them,
+`npm run build:app-links` adds the link rules to the files the site publishes. Until then links simply open the
+website.
+
+| Piece | Where |
+| --- | --- |
+| iPhone: `applinks:ancientpathfinder.com` | `ios/App/App/App.entitlements` |
+| Android: the `autoVerify` link filter | `AndroidManifest.xml` |
+| The app reading the link | `src/lib/applinks.ts` |
 
 ## Passkeys in the apps
 

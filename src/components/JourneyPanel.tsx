@@ -1,4 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
+import ShareButton from './ShareButton';
+import { shareable } from '../lib/share';
 import type { Journey } from '../lib/journeys';
 import { journeyLegs, loadRoads, type JourneyLeg } from '../lib/roads';
 import { formatDistance, walkingTime } from '../lib/distance';
@@ -78,9 +80,16 @@ export default function JourneyPanel({ journey, stopIndex, playing, onGo, onTogg
             {action && <> · {action}</>}
           </div>
         </div>
-        <button className="icon-btn" onClick={onClose} aria-label="Close journey">
-          ✕
-        </button>
+        <span className="panel-tools">
+          {shareable(journey.id) && (
+            <ShareButton
+              target={{ k: 'journey', id: journey.id, title: journey.title, stop: stopIndex, stopName: journey.stops[stopIndex]?.place }}
+            />
+          )}
+          <button className="icon-btn" onClick={onClose} aria-label="Close journey">
+            ✕
+          </button>
+        </span>
       </div>
       <div className="jp-stop">
         <span className="jp-num">{stopIndex + 1}</span>

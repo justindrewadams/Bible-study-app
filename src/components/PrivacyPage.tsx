@@ -4,7 +4,7 @@
  */
 import { PRIVACY_CONTACT } from '../config';
 
-const UPDATED = '24 November 2026';
+const UPDATED = '3 December 2026';
 
 export default function PrivacyPage({ onClose }: { onClose: () => void }) {
   return (
@@ -48,6 +48,10 @@ export default function PrivacyPage({ onClose }: { onClose: () => void }) {
             <strong>saved verses</strong> (Bible references such as “John 3:16” and any short label you add).
           </li>
           <li>
+            <strong>Study plans you start</strong>: which plans, the day you started, and which days and steps you've
+            ticked off. Reminder times stay on your device and aren't sent to us.
+          </li>
+          <li>
             <strong>Your notes, notebooks, journeys, lists and lessons</strong>: notes on verses, notebook pages
             (title, date, passages and writing), the names of your notebooks and folders, and the journeys, study lists
             and class lessons you make. All of it is stored locked (encrypted), and only you can see it, unless you
@@ -72,6 +76,23 @@ export default function PrivacyPage({ onClose }: { onClose: () => void }) {
             the app won't save that wording in a note. Public-domain wording (KJV, WEB) may be kept in notes.
           </li>
           <li>Anything about what you read when you aren't signed in.</li>
+        </ul>
+
+        <h2>On your device only</h2>
+        <ul>
+          <li>
+            <strong>Near me</strong> asks for your location only when you tap it, to list the Bible places closest to
+            you. The location is used on your device and isn't saved or sent to us or anyone else.
+          </li>
+          <li>
+            <strong>Plan reminders</strong> in the iPhone and Android apps are set on your phone. They say only which day
+            of a plan is next, never Bible wording.
+          </li>
+          <li>
+            <strong>Sharing</strong> a verse, place, person, journey, list or plan sends only its link (an
+            ancientpathfinder.com address) and its name, through your device's own share menu. Nothing about you is in
+            the link.
+          </li>
         </ul>
 
         <h2>Who helps run accounts</h2>

@@ -9104,3 +9104,618 @@ button.hd-person:hover {
   letter-spacing: 0;
   font-size: 0.85rem;
 }
+
+/* =====================================================================
+   Study plans (#plans, PlansPage.tsx) and the plan bar under the reader (PlanBar.tsx)
+   ===================================================================== */
+.plans-hero .hero-text {
+  background: var(--leaf);
+}
+
+.plans-crumb {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.plans-inner {
+  max-width: 920px;
+  margin: 0 auto;
+  padding-bottom: 48px;
+}
+
+.plans-section h2 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 28px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: var(--border);
+}
+
+.plans-mine {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.plan-card {
+  border: var(--border);
+  border-left: 8px solid var(--c);
+  background: color-mix(in srgb, var(--c) 7%, var(--paper));
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.plan-card-title {
+  all: unset;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.plan-card-title:hover,
+.plan-card-title:focus-visible {
+  text-decoration: underline;
+}
+
+.plan-progress {
+  height: 6px;
+  background: color-mix(in srgb, var(--ink) 10%, var(--paper));
+}
+
+.plan-progress span {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--c);
+}
+
+.plan-progress.big {
+  height: 10px;
+  border: 1.5px solid var(--line);
+  margin: 6px 0 2px;
+}
+
+.plan-continue {
+  align-self: flex-start;
+  max-width: 100%;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-continue-day {
+  font-weight: 800;
+  margin-right: 4px;
+}
+
+.plans-catalog {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 8px;
+}
+
+.plan-row {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  width: 100%;
+  height: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--hair);
+  box-shadow: inset 5px 0 0 var(--c);
+  padding-left: 16px;
+  background: var(--paper);
+}
+
+.plan-row:hover,
+.plan-row:focus-visible {
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--c) 6%, var(--paper));
+}
+
+.plan-row-title {
+  font-weight: 800;
+}
+
+.plan-row-len {
+  font-size: 0.78rem;
+  color: var(--muted);
+  white-space: nowrap;
+  padding-top: 2px;
+}
+
+.plan-row-sum {
+  grid-column: 1 / -1;
+  font-size: 0.86rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* one plan */
+.plan-head {
+  padding: 22px 0 8px;
+}
+
+.plan-kicker {
+  display: inline-block;
+  margin: 0 0 8px;
+  background: var(--c);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+}
+
+.plan-head h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.plan-head > p {
+  margin: 0 0 8px;
+  max-width: 44em;
+  line-height: 1.55;
+}
+
+.plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.plan-finished {
+  font-weight: 800;
+  align-self: center;
+}
+
+.plan-confirm {
+  border: var(--border);
+  padding: 10px 12px;
+  margin: 0 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background: color-mix(in srgb, var(--sun) 25%, var(--paper));
+}
+
+.plan-confirm p {
+  margin: 0;
+  flex: 1 1 100%;
+}
+
+.plan-reminder {
+  border: 1.5px solid var(--hair);
+  padding: 10px 12px;
+  margin: 4px 0 12px;
+  max-width: 560px;
+}
+
+.plan-reminder p {
+  margin: 6px 0 0;
+}
+
+.plan-reminder-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.plan-reminder-label {
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.plan-reminder input[type='time'] {
+  font: inherit;
+  padding: 4px 6px;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.plan-msg {
+  color: var(--flame);
+}
+
+.plan-days {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  border-top: var(--border);
+}
+
+.plan-day {
+  display: flex;
+  gap: 10px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.plan-day.current {
+  background: color-mix(in srgb, var(--c) 8%, var(--paper));
+  box-shadow: inset 5px 0 0 var(--c);
+  padding-left: 12px;
+}
+
+.plan-day.done .plan-day-num,
+.plan-day.done .plan-day-title {
+  color: var(--muted);
+}
+
+.plan-day-check input {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--c);
+}
+
+.plan-day-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.plan-day-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+
+.plan-day-num {
+  font-weight: 800;
+}
+
+.plan-day-title {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.plan-steps,
+.plan-bar-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.plan-step {
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: pointer;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 4px 9px;
+  max-width: 100%;
+}
+
+.plan-step:hover,
+.plan-step:focus-visible {
+  background: var(--select);
+}
+
+.plan-step.ticked::before {
+  content: '✓ ';
+  font-weight: 800;
+  color: var(--c);
+}
+
+.plan-step.on {
+  background: var(--c);
+  border-color: var(--c);
+  color: #fff;
+}
+
+.plan-step.on.ticked::before {
+  color: #fff;
+}
+
+.plan-step.small {
+  font-size: 0.8rem;
+  padding: 2px 7px;
+}
+
+.plan-step-kind {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-right: 2px;
+}
+
+.plan-more {
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--hair);
+}
+
+/* the bar under the reader */
+.plan-bar-day {
+  margin: 4px 0 6px;
+}
+
+.plan-bar-done {
+  color: var(--c);
+  font-weight: 700;
+}
+
+.plan-bar-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.plan-bar-tools .btn.primary {
+  margin-left: auto;
+}
+
+.plan-bar-now {
+  font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 0;
+}
+
+@media (max-width: 860px) {
+  .plans-section h2 {
+    margin-top: 20px;
+  }
+
+  .plans-catalog,
+  .plans-mine {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-bar-day {
+    margin: 2px 0 4px;
+  }
+
+  .plan-bar-tools {
+    margin-top: 6px;
+  }
+}
+
+/* "Plans" joined the one-row header: from 1440 to 1719px the book menu and the other menus give up a little
+   width so everything still fits on one row (re-measure if the header changes) */
+@media (min-width: 1440px) and (max-width: 1599px) {
+  .topbar .nav select:first-of-type {
+    width: 148px;
+  }
+  .topbar .translation {
+    width: 106px;
+  }
+  .topbar .journey-select {
+    width: 118px;
+  }
+  .topbar .list-select {
+    width: 100px;
+  }
+}
+
+@media (min-width: 1600px) and (max-width: 1719px) {
+  .topbar .nav select:first-of-type {
+    width: 152px;
+  }
+  .topbar .translation {
+    width: 128px;
+  }
+  .topbar .journey-select {
+    width: 140px;
+  }
+  .topbar .list-select {
+    width: 118px;
+  }
+}
+
+.plan-bar-of {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* =====================================================================
+   Share buttons (ShareButton.tsx)
+   ===================================================================== */
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border: 1.5px solid currentColor;
+  padding: 4px 7px;
+  white-space: nowrap;
+}
+
+.share-btn:hover,
+.share-btn:focus-visible {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.share-btn svg {
+  flex: none;
+}
+
+/* beside the ✕ in card heads and panels */
+.pc-tools,
+.panel-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.jp-head .share-btn,
+.lp-head .share-btn {
+  padding: 3px 6px;
+  font-size: 0.74rem;
+}
+
+.verse-info .share-btn.word-study-btn {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 1px 7px;
+  border: 1.5px solid #111;
+  background: #fff;
+  color: #111;
+  line-height: 1.4;
+  gap: 4px;
+}
+
+.verse-info .share-btn.word-study-btn:hover {
+  background: var(--sun);
+}
+
+.verse-info .share-btn.word-study-btn svg {
+  width: 11px;
+  height: 11px;
+}
+
+.period-head .period-share {
+  margin-left: auto;
+  align-self: center;
+}
+
+.plan-actions .share-btn.btn {
+  font-size: inherit;
+  font-weight: 600;
+  border: var(--border);
+  padding: 6px 12px;
+  background: var(--paper);
+}
+
+@media (max-width: 860px) {
+  .verse-info .share-btn.word-study-btn {
+    font-size: 0.66rem;
+  }
+}
+
+/* =====================================================================
+   Near me (NearMePanel.tsx): the nearest Bible places, and you on the map
+   ===================================================================== */
+.near-panel {
+  border-top-color: var(--leaf);
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - 20px);
+}
+
+.near-intro {
+  margin: 2px 0 6px;
+}
+
+.near-msg {
+  margin: 0 0 8px;
+}
+
+.near-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  min-height: 0;
+  border-top: 1px solid var(--hair);
+}
+
+.near-row {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  width: 100%;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.near-row:hover,
+.near-row:focus-visible {
+  background: var(--select);
+}
+
+.near-name {
+  font-weight: 700;
+  color: var(--place);
+}
+
+.near-modern {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.near-dist {
+  margin-left: auto;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.you-dot div {
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #1f6fe0;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px #111, 0 0 0 8px rgba(31, 111, 224, 0.25);
+}
+
+.leaflet-tooltip.you-label {
+  font-weight: 800;
+  font-family: var(--sans);
+  padding: 1px 6px;
+  border: 1.5px solid #111;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@media (max-width: 860px) {
+  .near-panel {
+    width: auto;
+    max-height: 52%;
+  }
+
+  .near-row {
+    padding: 5px 2px;
+  }
+}
+
+.near-hint {
+  padding: 8px 0 4px;
+  font-size: 0.9rem;
+}
+.near-hint .btn {
+  margin-top: 6px;
+}

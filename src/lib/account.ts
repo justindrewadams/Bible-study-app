@@ -21,6 +21,8 @@ export interface SyncedPrefs {
   map?: Record<string, unknown>;
   /** the five ribbons (places only), see lib/ribbons.ts */
   ribbons?: unknown;
+  /** study plan progress (dates and days done only), see lib/plans.ts */
+  plans?: unknown;
 }
 
 export interface AccountUser {
