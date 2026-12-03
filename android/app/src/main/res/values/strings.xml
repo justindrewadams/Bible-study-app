@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ancient Pathfinder</string>
+    <string name="title_activity_main">Ancient Pathfinder</string>
+    <string name="package_name">com.ancientpathfinder.app</string>
+    <string name="custom_url_scheme">com.ancientpathfinder.app</string>
+    <!-- ties the app to the website for passkeys (the site lists the app in /.well-known/assetlinks.json) -->
+    <string name="asset_statements" translatable="false">[{ \"include\": \"https://ancientpathfinder.com/.well-known/assetlinks.json\" }]</string>
+</resources>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Ancient Pathfinder</title>
+    <style>
+      :root { color-scheme: light dark; --bg: #ffffff; --fg: #1d1d1b; --muted: #5f5e57; --accent: #4f5135; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #161614; --fg: #f1efe7; --muted: #b3b0a3; --accent: #c9c79f; } }
+      html, body { height: 100%; margin: 0; }
+      body {
+        background: var(--bg); color: var(--fg);
+        font: 17px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        display: flex; align-items: center; justify-content: center; text-align: center;
+        padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+      }
+      main { max-width: 22rem; }
+      img { width: 120px; height: auto; }
+      h1 { font-size: 1.35rem; margin: 1rem 0 0.5rem; }
+      p { color: var(--muted); margin: 0 0 1.5rem; }
+      button {
+        font: inherit; font-weight: 600; color: var(--bg); background: var(--accent);
+        border: 0; border-radius: 999px; padding: 0.7rem 1.6rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="logo.png" alt="" />
+      <h1>No connection</h1>
+      <p>Ancient Pathfinder needs the internet to load the Bible text and maps. Check your connection and try again.</p>
+      <button onclick="location.href = 'https://ancientpathfinder.com/'">Try again</button>
+    </main>
+    <script>
+      window.addEventListener('online', function () { location.href = 'https://ancientpathfinder.com/'; });
+    </script>
+  </body>
+</html>

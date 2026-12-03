@@ -36,6 +36,7 @@ import {
 import { sendEmail, type Mail } from './email';
 import { NOTE_ROUTES } from './notes';
 import { LESSON_ROUTES } from './lessons';
+import appLinks from '../../mobile/app-links.json';
 
 export interface Env {
   DB: D1Database;
@@ -62,6 +63,18 @@ const PROD = {
   rpID: 'ancientpathfinder.com',
 };
 
+/**
+ * Passkeys made or used inside the Android app report the app (its signing key) as their origin, not the
+ * website: "android:apk-key-hash:<SHA-256 of the signing certificate, base64url>". The fingerprints come from
+ * mobile/app-links.json, the same list published in /.well-known/assetlinks.json (see MOBILE.md).
+ * The iPhone app reports the website itself, so it needs nothing here.
+ */
+const ANDROID_APP_ORIGINS: string[] = (appLinks.androidCertSha256 as string[]).map((hex) => {
+  const bytes = hex.split(':').map((h) => parseInt(h, 16));
+  const b64 = btoa(String.fromCharCode(...bytes));
+  return 'android:apk-key-hash:' + b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+});
+
 const DAY = 86400;
 const SESSION_DAYS = 30;
 const RESET_MINUTES = 15;
@@ -84,6 +97,8 @@ export interface Ctx {
   dev: boolean;
   site: string;
   origins: string[];
+  /** origins a passkey may report: the website's, plus the Android app's */
+  passkeyOrigins: string[];
   rpID: string;
   /** cookies to set on the response */
   setCookie: string[];
@@ -171,6 +186,7 @@ export default {
       dev,
       site: dev && env.SITE_URL ? env.SITE_URL : PROD.site,
       origins,
+      passkeyOrigins: [...origins, ...ANDROID_APP_ORIGINS],
       rpID: dev && env.RP_ID ? env.RP_ID : PROD.rpID,
       setCookie: [],
     };
@@ -748,7 +764,7 @@ const ROUTES: Record<string, Route> = {
       v = await verifyRegistrationResponse({
         response: body.response as Parameters<typeof verifyRegistrationResponse>[0]['response'],
         expectedChallenge: ch.challenge,
-        expectedOrigin: ctx.origins,
+        expectedOrigin: ctx.passkeyOrigins,
         expectedRPID: ctx.rpID,
         requireUserVerification: true,
       });
@@ -801,7 +817,7 @@ const ROUTES: Record<string, Route> = {
       v = await verifyAuthenticationResponse({
         response,
         expectedChallenge: ch.challenge,
-        expectedOrigin: ctx.origins,
+        expectedOrigin: ctx.passkeyOrigins,
         expectedRPID: ctx.rpID,
         requireUserVerification: true,
         credential: {

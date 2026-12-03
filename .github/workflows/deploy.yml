@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # v3 publishes public/.well-known (the app passkey files, see MOBILE.md); newer versions leave out
+      # folders that start with a dot unless told to include them.
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
