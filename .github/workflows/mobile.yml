@@ -1,11 +1,18 @@
 name: Build mobile apps
 
 # Builds a test Android app (APK you can install on a phone) and checks that the iPhone app compiles.
-# Runs when the app projects change, or by hand: Actions → Build mobile apps → Run workflow.
+# Runs when the app projects change (on main and on pull requests), or by hand: Actions → Build mobile apps → Run workflow.
 on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths:
+      - 'android/**'
+      - 'ios/**'
+      - 'mobile/**'
+      - 'capacitor.config.ts'
+      - '.github/workflows/mobile.yml'
+  pull_request:
     paths:
       - 'android/**'
       - 'ios/**'

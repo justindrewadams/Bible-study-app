@@ -26,7 +26,7 @@ Links to other sites (ESV.org, Wikipedia…) open in the phone's browser.
 
 ## Try it
 
-**Android, no setup:** on GitHub open **Actions → Build mobile apps → Run workflow**. When it finishes,
+**Android, no setup:** the build runs on every pull request that changes the apps (or open **Actions → Build mobile apps → Run workflow**). When it finishes,
 download `ancient-pathfinder-android-debug` at the bottom of the run, unzip it, copy `app-debug.apk`
 to an Android phone and open it (allow "install unknown apps" when asked).
 
