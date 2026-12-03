@@ -65,13 +65,43 @@ offline reading of the public-domain translations, share sheets, or reading-plan
 
 ## Passkeys in the apps
 
-Email sign-in works as on the website. For **passkeys** inside the apps, both stores need proof that the
-app and `ancientpathfinder.com` belong together:
+Email and password sign-in work in the apps as on the website. **Passkeys** also need proof that the apps and
+`ancientpathfinder.com` belong together. Everything is set up except two values you get once the developer
+accounts exist:
 
-- **iPhone:** add the **Associated Domains** capability in Xcode with `webcredentials:ancientpathfinder.com`,
-  and publish `https://ancientpathfinder.com/.well-known/apple-app-site-association` containing
-  `{"webcredentials":{"apps":["<TEAMID>.com.ancientpathfinder.app"]}}` (your Team ID is on the Apple developer site).
-- **Android:** publish `https://ancientpathfinder.com/.well-known/assetlinks.json` with the app's signing-key
-  fingerprint (Play Console → Setup → App signing shows it, and the file to copy).
+1. **Apple Team ID**: <https://developer.apple.com/account> → Membership details (10 letters and digits).
+2. **Android signing fingerprint**: Play Console → your app → **Test and release → App integrity → App signing**,
+   "SHA-256 certificate fingerprint" (`AB:CD:…`). Add the **upload key** fingerprint from the same page too, so
+   builds you install yourself work. For a test build on your own phone, `cd android && ./gradlew signingReport`
+   shows the debug key's.
 
-Both files can go in `public/.well-known/` so the site deploy publishes them.
+Put them in `mobile/app-links.json`:
+
+```json
+{
+  "appleTeamId": "AB12CD34EF",
+  "appId": "com.ancientpathfinder.app",
+  "androidCertSha256": ["AB:CD:…:EF", "12:34:…:56"]
+}
+```
+
+Then:
+
+```bash
+npm run build:app-links    # writes public/.well-known/apple-app-site-association and assetlinks.json
+npm run build:accounts     # the account service accepts passkeys from the Android app
+```
+
+Commit and push to `main` (the site publishes the two files), then paste the new `accounts/accounts-worker.js`
+into the Cloudflare Worker editor as usual (see `accounts/README.md`).
+
+| Piece | Where |
+| --- | --- |
+| The two values | `mobile/app-links.json` |
+| Files the site publishes | `public/.well-known/` (made by `scripts/build-app-links.mjs`) |
+| iPhone: "Associated Domains" (`webcredentials:ancientpathfinder.com`) | `ios/App/App/App.entitlements`. Xcode needs the Associated Domains capability on your Apple ID; it offers to turn it on when you first sign the app. |
+| Android: passkeys in the app window, and the link back to the site | `MainActivity.java`, `asset_statements` in `AndroidManifest.xml` and `strings.xml` |
+| Account service: accepts the Android app's passkeys | `ANDROID_APP_ORIGINS` in `accounts/src/worker.ts` |
+
+Passkeys need iOS 16 or later, and on Android a recent Android System WebView (updated through Play). On older
+phones passkeys may not work inside the app, but password sign-in always does.
