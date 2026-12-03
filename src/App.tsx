@@ -1186,7 +1186,7 @@ export default function App() {
                       <button
                         className={`word-study-btn bookmark-btn${saved ? ' on' : ''}`}
                         onClick={() => (saved ? removeBookmark(ref) : addBookmark(ref)).catch(() => {})}
-                        title={saved ? 'Remove this bookmark' : 'Bookmark this verse'}
+                        title={saved ? 'Remove from your saved verses' : 'Add to your saved verses'}
                         aria-pressed={saved}
                       >
                         {saved ? '★ Saved' : '☆ Save'}

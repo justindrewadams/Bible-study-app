@@ -20,7 +20,7 @@ export default function PrivacyPage({ onClose }: { onClose: () => void }) {
         <p className="muted small">Last updated {UPDATED}</p>
         <p>
           Ancient Pathfinder is a free Bible study app with no ads, no fees and no donations. You can use all of it
-          without an account. An account saves your bookmarks, notes, notebooks and reading preferences, and keeps them
+          without an account. An account saves your saved verses, notes, notebooks and reading preferences, and keeps them
           the same on your devices. This page explains, in plain words, what we keep and why.
         </p>
 
@@ -45,7 +45,7 @@ export default function PrivacyPage({ onClose }: { onClose: () => void }) {
           </li>
           <li>
             <strong>Your preferences</strong> (text size, bolder text, translation, map style, and where your five ribbons sit, with the names you give them) and{' '}
-            <strong>bookmarks</strong> (Bible references such as “John 3:16” and any short label you add).
+            <strong>saved verses</strong> (Bible references such as “John 3:16” and any short label you add).
           </li>
           <li>
             <strong>Your notes, notebooks, journeys, lists and lessons</strong>: notes on verses, notebook pages
@@ -68,7 +68,7 @@ export default function PrivacyPage({ onClose }: { onClose: () => void }) {
             fingerprint of the address. Those counts are erased within a day.
           </li>
           <li>
-            Wording from licensed Bible translations (ESV, NASB 1995, CSB, NKJV). Bookmarks store references only, and
+            Wording from licensed Bible translations (ESV, NASB 1995, CSB, NKJV). Saved verses store references only, and
             the app won't save that wording in a note. Public-domain wording (KJV, WEB) may be kept in notes.
           </li>
           <li>Anything about what you read when you aren't signed in.</li>
@@ -172,7 +172,7 @@ export default function PrivacyPage({ onClose }: { onClose: () => void }) {
           <li>Ancient Pathfinder is free and non-commercial. Please use it for personal study, teaching and sharing the Bible.</li>
           <li>Keep your password to yourself, and one account per person.</li>
           <li>
-            Notes, notebook pages and bookmark labels (and, later, lessons) should be in your own words. Please don't paste in the wording
+            Notes, notebook pages and saved-verse labels (and, later, lessons) should be in your own words. Please don't paste in the wording
             of copyrighted Bible translations (ESV, NASB, CSB, NKJV and others); their publishers don't allow it to be
             stored or shared that way. Public-domain wording (KJV, WEB, ASV) is fine.
           </li>
