@@ -466,6 +466,22 @@ blocks bible-api.com, api.esv.org, workers.dev, map tiles and Wikipedia; stub th
 
 ## Recently finished (November 2026)
 
+- **Whole stories in list plans, quieter plan screen, standalone pages (6 Dec 2026, owner's requests: "show the
+  range of verses to fully get the stories… not just single verses"; "when a verse is highlighted, it pulls up the
+  plan and the list walkthroughs which is unnecessary and busy"; Periods "should default to the top and not give
+  the option to go back to reading… a standalone page"; the period line above a chapter "should give a pop up with
+  just the summary").**
+  - `lists.json` items in the plan lists (miracles, parables, women, kings, prophets, Hall of Faith, signs, I Am,
+    conversions, baptisms) have a `story` range ("John.2.1-11", "1Sam.9.1-10.27"; one book). A list plan day opens
+    the story's first chapter, marks its verses with a thin blue line (`passage` prop on Reader), and the plan bar
+    says "Read John 2:1–11 · Cana · note"; multi-chapter stories use "Next chapter" and tick at the last chapter.
+    Helpers in `lib/plans.ts` (`parsePassage`, `stepItem`, `passageIn`, `passageLabel`).
+  - In a plan, list and journey steps no longer open the list/journey walkthrough panel: the plan bar alone.
+  - Periods, People, Nations, Plans, Jerusalem and My Content have no "Back to reading" bar; a **"Read"** tab
+    (first in the header) returns to the Bible. The Periods tab opens at the top. Header widths re-measured
+    (1440–1799px menus narrowed again).
+  - The "Period N of 17" line above a chapter opens `PeriodCard.tsx` (summary, dates, Share, "Open on the Periods
+    page ›"), like the place, person and nation cards.
 - **Study plans, sharing and Near me (3 Dec 2026, owner's request: "study plans for all use cases… sharing…
   links that open in the app… Near me"; owner chose "all of them, at my own pace, synced to my account").**
   - **Plans** (`#plans`, header "Plans"): `data/plans.ts` builds 27 plans from the app's own data (Bible

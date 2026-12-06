@@ -9719,3 +9719,80 @@ button.hd-person:hover {
 .near-hint .btn {
   margin-top: 6px;
 }
+
+/* a study plan's story: a quiet rule down the left of its verses */
+.verse.in-passage {
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--sky) 70%, transparent);
+  border-radius: 0;
+}
+.verse.in-passage.selected {
+  box-shadow: inset 4px 0 0 var(--ink);
+}
+.plan-bar-story {
+  margin: 2px 0 6px;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.plan-bar-story strong {
+  color: var(--ink);
+}
+
+/* the period card: the period's own colour across the top */
+.period-card .pc-head {
+  /* a little darker than the period's colour, so the white writing reads on every one */
+  background: color-mix(in srgb, var(--c) 72%, #000);
+  color: #fff;
+}
+.period-card .pc-head .pc-kicker,
+.period-card .pc-head .pc-type {
+  color: #fff;
+  opacity: 0.9;
+  text-transform: none;
+}
+.period-card .pc-head .icon-btn,
+.period-card .pc-head .share-btn {
+  background: #fff;
+  color: #111;
+}
+.period-card .pc-body > .pc-extract {
+  margin-top: 4px;
+}
+
+/* "Read" joined the header tabs: from 1440 to 1799px the menus give up a little more width so the row still
+   fits (re-measure if the header changes) */
+@media (min-width: 1440px) and (max-width: 1599px) {
+  .topbar .nav select:first-of-type {
+    width: 128px;
+  }
+  .topbar .translation {
+    width: 96px;
+  }
+  .topbar .journey-select {
+    width: 104px;
+  }
+  .topbar .list-select {
+    width: 92px;
+  }
+}
+@media (min-width: 1600px) and (max-width: 1719px) {
+  .topbar .nav select:first-of-type {
+    width: 136px;
+  }
+  .topbar .translation {
+    width: 110px;
+  }
+  .topbar .journey-select {
+    width: 122px;
+  }
+  .topbar .list-select {
+    width: 104px;
+  }
+}
+@media (min-width: 1720px) and (max-width: 1799px) {
+  .topbar .journey-select {
+    width: 140px;
+  }
+  .topbar .list-select {
+    width: 120px;
+  }
+}

@@ -14,7 +14,7 @@ type Sort = 'count' | 'az';
 
 const PAGE = 120;
 
-export default function PeoplePage({ onOpenPerson, onClose }: Props) {
+export default function PeoplePage({ onOpenPerson }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [people, setPeople] = useState<PersonEntry[]>([]);
   const [query, setQuery] = useState('');
@@ -46,13 +46,6 @@ export default function PeoplePage({ onOpenPerson, onClose }: Props) {
 
   return (
     <div className="periods-page people-page" ref={ref}>
-      <div className="periods-bar">
-        <button className="bar-back" onClick={onClose}>
-          ‹ Back to reading
-        </button>
-        <span className="bar-title">People of the Bible</span>
-      </div>
-
       <section className="hero people-hero">
         <div className="hero-text">
           <h1>People of the Bible</h1>

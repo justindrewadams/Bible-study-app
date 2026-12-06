@@ -169,7 +169,7 @@ function SpotInfo({ spot, onRead }: { spot: Spot | undefined; onRead: Props['onR
 }
 
 /** "Jerusalem in Jesus' Day": a city plan and a temple plan with tappable places (#jerusalem). */
-export default function JerusalemPage({ focusId, onClose, onRead }: Props) {
+export default function JerusalemPage({ focusId, onRead }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [city, setCity] = useState<string | null>(null);
   const [temple, setTemple] = useState<string | null>(null);
@@ -185,13 +185,6 @@ export default function JerusalemPage({ focusId, onClose, onRead }: Props) {
 
   return (
     <div className="periods-page jerusalem-page" ref={ref}>
-      <div className="periods-bar">
-        <button className="bar-back" onClick={onClose}>
-          ‹ Back to reading
-        </button>
-        <span className="bar-title">Jerusalem in Jesus’ Day</span>
-      </div>
-
       <section className="hero people-hero jerusalem-hero">
         <div className="hero-text">
           <h1>Jerusalem in Jesus’ Day</h1>

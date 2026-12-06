@@ -3,6 +3,8 @@ import raw from '../data/lists.json';
 export interface ListItem {
   t: string;
   ref: string; // OSIS
+  /** the whole story around `ref`, for study plans: "John.2.1-11" or "Gen.2.18-3.24" (one book) */
+  story?: string;
   note?: string;
   /** e.g. reign dates */
   meta?: string;

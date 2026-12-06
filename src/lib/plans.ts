@@ -263,3 +263,43 @@ export function stepKind(s: PlanStep): string {
 /** "Mark 1–3 · Luke 2": a day in one line (for reminders and lists). */
 export const dayLabel = (plan: Plan, day: number) =>
   plan.days[day]?.steps.filter((s) => s.k !== 'verse' || plan.days[day].steps.length === 1).map(stepLabel).join(' · ') ?? '';
+
+/** A stretch of verses in one book (a list item's whole story). */
+export interface Passage {
+  book: string;
+  c1: number;
+  v1: number;
+  c2: number;
+  v2: number;
+}
+
+/** "John.2.1-11", "Gen.2.18-3.24" or "Matt.13.33" */
+export function parsePassage(ref: string): Passage | null {
+  const m = ref.match(/^(\w+)\.(\d+)\.(\d+)(?:-(?:(\d+)\.)?(\d+))?$/);
+  if (!m) return null;
+  const c1 = +m[2];
+  const v1 = +m[3];
+  const c2 = m[4] ? +m[4] : c1;
+  return { book: m[1], c1, v1, c2, v2: m[5] ? +m[5] : v1 };
+}
+
+/** "John 2:1–11", "Genesis 2:18–3:24" */
+export function passageLabel(p: Passage): string {
+  const name = getBook(p.book)?.name ?? p.book;
+  if (p.c1 === p.c2) return p.v1 === p.v2 ? `${name} ${p.c1}:${p.v1}` : `${name} ${p.c1}:${p.v1}–${p.v2}`;
+  return `${name} ${p.c1}:${p.v1}–${p.c2}:${p.v2}`;
+}
+
+/** The list item behind a plan step, and the story to read for it. */
+export function stepItem(s: PlanStep | undefined) {
+  if (s?.k !== 'item') return null;
+  const item = allLists().find((x) => x.id === s.list)?.items[s.i];
+  if (!item) return null;
+  return { item, passage: parsePassage(item.story ?? item.ref) };
+}
+
+/** The verses of a passage that fall in one chapter (for highlighting in the reader). */
+export function passageIn(p: Passage | null | undefined, book: string, chapter: number): { from: number; to: number } | null {
+  if (!p || p.book !== book || chapter < p.c1 || chapter > p.c2) return null;
+  return { from: chapter === p.c1 ? p.v1 : 1, to: chapter === p.c2 ? p.v2 : 999 };
+}

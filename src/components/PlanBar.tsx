@@ -4,7 +4,7 @@
  * the next day. "‹ Plan" goes back to the plan's page.
  */
 import type { Plan } from '../data/plans';
-import { daysDone, isTicked, nextDay, setDayDone, stepLabel, type Progress } from '../lib/plans';
+import { daysDone, isTicked, nextDay, passageLabel, setDayDone, stepItem, stepLabel, type Progress } from '../lib/plans';
 
 interface Props {
   plan: Plan;
@@ -25,7 +25,11 @@ export default function PlanBar({ plan, day, step, progress, at, onStep, onNextC
   const s = d.steps[step];
   const dayDone = daysDone(progress).has(day);
   const following = nextDay(plan, progress);
-  const moreChapters = s?.k === 'read' && at.book === s.book && at.chapter >= s.from && at.chapter < s.to;
+  const story = stepItem(s);
+  const p = story?.passage;
+  const moreChapters =
+    (s?.k === 'read' && at.book === s.book && at.chapter >= s.from && at.chapter < s.to) ||
+    (!!p && at.book === p.book && at.chapter >= p.c1 && at.chapter < p.c2);
   const lastStep = step >= d.steps.length - 1;
 
   let primary: { label: string; go: () => void } | null = null;
@@ -49,6 +53,13 @@ export default function PlanBar({ plan, day, step, progress, at, onStep, onNextC
         {d.title ? ` · ${d.title}` : ''}
         {dayDone && <span className="plan-bar-done"> · done ✓</span>}
       </div>
+      {story && (
+        <p className="plan-bar-story">
+          {p && <strong>Read {passageLabel(p)}</strong>}
+          {story.item.place ? ` · ${story.item.place}` : ''}
+          {story.item.note ? ` · ${story.item.note}` : ''}
+        </p>
+      )}
       {d.steps.length > 1 && (
         <div className="plan-bar-steps">
           {d.steps.map((x, i) => (
@@ -67,7 +78,7 @@ export default function PlanBar({ plan, day, step, progress, at, onStep, onNextC
         <button className="btn" onClick={onOpenPlan}>
           ‹ Plan
         </button>
-        {d.steps.length === 1 && (
+        {d.steps.length === 1 && !story && (
           <span className="plan-bar-now">
             {stepLabel(d.steps[0])}
             {s.k === 'read' && s.to > s.from && at.book === s.book && at.chapter >= s.from && at.chapter <= s.to && (
