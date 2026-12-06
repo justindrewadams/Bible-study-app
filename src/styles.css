@@ -9800,3 +9800,42 @@ button.hd-person:hover {
     width: 120px;
   }
 }
+
+/* People and Nations: the search and filters stay at the top while you scroll, like the Periods timeline */
+.people-page .filter-bar,
+.nations-page .filter-bar {
+  position: sticky;
+  top: var(--bar-h);
+  z-index: 4;
+}
+@media (max-width: 860px) {
+  .people-page .filter-bar,
+  .nations-page .filter-bar {
+    margin: 0 -16px;
+    padding: 10px 16px;
+    border-bottom: var(--border);
+  }
+}
+.people-page .filter-bar select {
+  min-width: 150px;
+}
+@media (max-width: 860px) {
+  .people-page .filter-bar select {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  /* "Clear" only shows once something is filtered, so the pinned bar stays short */
+  .people-page .clear-link:disabled,
+  .nations-page .clear-link:disabled {
+    display: none;
+  }
+}
+/* jumping to a nation lands just below the pinned filters */
+.nations-page .period {
+  scroll-margin-top: 92px;
+}
+@media (max-width: 860px) {
+  .nations-page .period {
+    scroll-margin-top: 128px;
+  }
+}
