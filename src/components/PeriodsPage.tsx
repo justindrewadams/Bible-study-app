@@ -51,6 +51,42 @@ export default function PeriodsPage({ focusId, currentId, onRead, onFollowJourne
   );
   const filtering = query.trim() !== '' || era !== 'all';
 
+  // the period you're looking at, lit up on the pinned timeline as you scroll
+  const [inView, setInView] = useState<string | null>(null);
+  useEffect(() => {
+    const page = ref.current;
+    if (!page) return;
+    let frame = 0;
+    const spy = () => {
+      frame = 0;
+      const line = (page.querySelector('.timeline')?.getBoundingClientRect().bottom ?? 0) + 60;
+      const sections = [...page.querySelectorAll<HTMLElement>('.period-list > .period')];
+      if (!sections.length) return setInView(null);
+      const atEnd = page.scrollTop + page.clientHeight >= page.scrollHeight - 4;
+      let at = sections[0];
+      for (const el of sections) if (el.getBoundingClientRect().top <= line) at = el;
+      if (atEnd) at = sections[sections.length - 1];
+      setInView(at.id.replace(/^period-/, ''));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(spy);
+    };
+    spy();
+    page.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      page.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [shown]);
+  // on phones the timeline scrolls sideways: keep the lit period in sight
+  useEffect(() => {
+    const bar = ref.current?.querySelector<HTMLElement>('.timeline');
+    const item = inView ? bar?.querySelector<HTMLElement>(`[data-period="${inView}"]`) : null;
+    if (!bar || !item || bar.scrollWidth <= bar.clientWidth) return;
+    const left = item.offsetLeft - (bar.clientWidth - item.offsetWidth) / 2;
+    bar.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+  }, [inView]);
+
   useEffect(() => {
     const el = focusId ? ref.current?.querySelector(`#period-${focusId}`) : null;
     if (el) el.scrollIntoView({ block: 'start' });
@@ -126,7 +162,9 @@ export default function PeriodsPage({ focusId, currentId, onRead, onFollowJourne
           {PERIODS.map((p) => (
             <button
               key={p.id}
-              className={`tl-item${p.id === currentId ? ' current' : ''}${
+              data-period={p.id}
+              aria-current={p.id === inView ? 'true' : undefined}
+              className={`tl-item${p.id === inView ? ' current' : ''}${
                 shown.includes(p) ? '' : ' dimmed'
               }${p.between ? ' between' : ''}`}
               style={{ '--c': p.color } as React.CSSProperties}
