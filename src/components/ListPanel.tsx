@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import ShareButton from './ShareButton';
+import { shareable } from '../lib/share';
 import type { StudyList } from '../lib/lists';
 import { formatOsis } from '../lib/placeInfo';
 
@@ -30,9 +32,14 @@ export default function ListPanel({ list, index, playing, onGo, onTogglePlay, on
           <span className="lp-kicker">List</span> {list.title}
           {action && <span className="lp-action"> · {action}</span>}
         </div>
-        <button className="icon-btn" onClick={onClose} aria-label="Close list">
-          ✕
-        </button>
+        <span className="panel-tools">
+          {shareable(list.id) && (
+            <ShareButton target={{ k: 'list', id: list.id, title: list.title, item: index, itemName: list.items[index]?.t }} />
+          )}
+          <button className="icon-btn" onClick={onClose} aria-label="Close list">
+            ✕
+          </button>
+        </span>
       </div>
 
       <div className="lp-item">

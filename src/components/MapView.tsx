@@ -111,6 +111,8 @@ export interface MapFocus {
   /** true when the verse names no place and we're showing the last known location */
   inferred: boolean;
   label: string;
+  /** more points to keep in view (Near me: where you are) */
+  also?: { lat: number; lon: number }[];
 }
 
 interface Props {
@@ -134,7 +136,11 @@ interface Props {
   area?: { outlines: [number, number][][]; color: string } | null;
   /** open a place on the Jerusalem page (from the city close-up's labels) */
   onOpenSpot?: (id: string) => void;
+  /** Near me: where you are */
+  you?: { lat: number; lon: number } | null;
 }
+
+const youIcon = L.divIcon({ className: 'you-dot', iconSize: [18, 18], iconAnchor: [9, 9], html: '<div></div>' });
 
 function arrowIcon(angle: number, color: string) {
   // SVG triangle points east; CSS rotation is clockwise, Mercator angle is counter-clockwise.
@@ -291,9 +297,9 @@ function CameraController({
 
   useEffect(() => {
     if (!focus?.places.length) return;
-    const b = L.latLngBounds(focus.places.map((p) => [p.lat, p.lon]));
+    const b = L.latLngBounds([...focus.places, ...(focus.also ?? [])].map((p) => [p.lat, p.lon]));
     move(() => {
-      if (focus.places.length === 1) map.flyTo(b.getCenter(), Math.max(map.getZoom(), 8), { duration: 0.9 });
+      if (focus.places.length === 1 && !focus.also?.length) map.flyTo(b.getCenter(), Math.max(map.getZoom(), 8), { duration: 0.9 });
       else map.flyToBounds(b, { padding: [60, 60], maxZoom: 10, duration: 0.9 });
     });
   }, [focus, map, move]);
@@ -597,6 +603,7 @@ export default function MapView({
   journeyLegs,
   area,
   onOpenSpot,
+  you,
 }: Props) {
   const base = BASE_LAYERS[settings.base];
   const modern = settings.modern !== 'off' ? MODERN_LAYERS[settings.modern] : null;
@@ -663,6 +670,14 @@ export default function MapView({
 
       {measure && (
         <MeasureLayer a={measure.a} b={measure.b} roadPath={roadPath ?? null} roadMiles={roadMiles ?? null} onPlaceInfo={onPlaceInfo} />
+      )}
+
+      {you && (
+        <Marker position={[you.lat, you.lon]} icon={youIcon} zIndexOffset={900} keyboard={false}>
+          <Tooltip direction="top" offset={[0, -8]} permanent className="you-label">
+            You
+          </Tooltip>
+        </Marker>
       )}
 
       <CameraController focus={focus} journey={journey} stopIndex={stopIndex} chapterPlaces={chapterPlaces} />

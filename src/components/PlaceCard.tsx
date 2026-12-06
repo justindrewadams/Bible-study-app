@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import ShareButton from './ShareButton';
 import { BOOKS, getBook } from '../data/books';
 import type { Place } from '../lib/geo';
 import { PLACE_TO_SPOT } from '../data/jerusalem';
@@ -102,9 +103,12 @@ export default function PlaceCard({ place, onClose, onGoToRef, onFollowJourney, 
           <h2 className="pc-name">{place.name}</h2>
           <div className="pc-type">{(details?.types ?? [place.type]).join(' · ')}</div>
         </div>
-        <button className="icon-btn" onClick={onClose} aria-label="Close place info">
-          ✕
-        </button>
+        <span className="pc-tools">
+          {place.index >= 0 && <ShareButton target={{ k: 'place', index: place.index, name: place.name }} />}
+          <button className="icon-btn" onClick={onClose} aria-label="Close place info">
+            ✕
+          </button>
+        </span>
       </header>
 
       <div className="pc-body">

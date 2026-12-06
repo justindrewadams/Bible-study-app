@@ -466,6 +466,29 @@ blocks bible-api.com, api.esv.org, workers.dev, map tiles and Wikipedia; stub th
 
 ## Recently finished (November 2026)
 
+- **Study plans, sharing and Near me (3 Dec 2026, owner's request: "study plans for all use cases… sharing…
+  links that open in the app… Near me"; owner chose "all of them, at my own pace, synced to my account").**
+  - **Plans** (`#plans`, header "Plans"): `data/plans.ts` builds 27 plans from the app's own data (Bible
+    reading, history order, the journeys, the study lists, periods, people, nations, Jerusalem spots, Compare the
+    accounts, word studies), plus "Your own" plans made from your journeys and lists (signed in).
+    Self-paced: a missed day waits. `lib/plans.ts` is the store (device key "plans"; days as a compact bitset; up to
+    30 plans). Signed in, it syncs in the prefs under `plans` (merged with the device's at sign-in; worker checks
+    it; prefs limit raised to 16 000 characters). **Needs the updated `accounts-worker.js` pasted into Cloudflare**
+    to sync (old workers drop it). `PlanBar.tsx` sits under the reader while you work through a day; steps tick as
+    you open them, reading days tick at their last chapter, and looking ahead never ticks a future day.
+  - **Reminders** (`lib/reminders.ts`): in the apps, phone notifications at a time you pick (no Bible wording; up
+    to 60 ahead); on the website, "Add to my calendar" downloads an .ics file instead. Times stay on the device.
+  - **Sharing** (`lib/share.ts`, `ShareButton.tsx`): Share on the verse bar, place/person/nation cards, journeys,
+    lists, periods and plans. App share sheet, else the browser's, else copies the link. Links:
+    `#place/<index>/<name>`, `#person/<slug>`, `#journey/<id>/<stop>`, `#list/<id>/<item>` (handled in App.tsx)
+    plus the existing `#read/`, `#nations/`, `#periods/`, `#jerusalem/`, `#plans/`. Your own journeys and lists
+    aren't shareable this way (lessons do that). Links open in the app once the Apple Team ID and Android
+    fingerprint are in `mobile/app-links.json` (MOBILE.md, "Links that open the app"; `lib/applinks.ts`).
+  - **Near me** (map controls "◎ Near me"; `NearMePanel.tsx`, `lib/location.ts`): the 12 nearest places (places
+    sharing one point collapse to the one the Bible names most), with distance and direction; "You" on the map
+    when you're within 1500 miles of Jerusalem. Location is used on the device only (Privacy page updated).
+  - Phone features need a **new store build** (Capacitor plugins now in `dependencies`; permissions in Info.plist
+    and AndroidManifest). Older builds fall back to the website's versions.
 - **View first, then Edit (1 Dec 2026, owner's request: "a done button that will just show the published content
   and then an edit button").** Pages (`NoteEditor.tsx`: title, date and passage links, then the text; fields,
   notebook picker and Delete only while editing), lessons (`LessonEditor.tsx`), journeys and lists
