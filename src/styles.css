@@ -9839,3 +9839,11 @@ button.hd-person:hover {
     scroll-margin-top: 128px;
   }
 }
+
+/* the period you're looking at on the Periods page: tinted, with its colour along the bottom too */
+.periods-page .tl-item.current {
+  box-shadow:
+    inset 0 6px 0 var(--c),
+    inset 0 -5px 0 var(--c);
+  font-weight: 700;
+}
