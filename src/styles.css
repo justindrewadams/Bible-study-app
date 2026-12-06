@@ -2587,6 +2587,10 @@ body {
 .periods-page {
   --bar-h: 48px;
 }
+/* pages without the pinned bar (Periods, People, Nations…): things that stick, stick to the very top */
+.periods-page:not(:has(> .periods-bar)) {
+  --bar-h: 0px;
+}
 
 .periods-bar {
   position: sticky;
