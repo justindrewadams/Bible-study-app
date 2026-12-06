@@ -316,7 +316,8 @@
     "tag": "evil",
     "lat": 31.8231,
     "lon": 35.2307,
-    "placeIndex": 489
+    "placeIndex": 489,
+    "story": "1Sam.9.1-10.27"
    },
    {
     "t": "David",
@@ -327,7 +328,8 @@
     "tag": "good",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "2Sam.5.1-25"
    },
    {
     "t": "Solomon",
@@ -338,7 +340,8 @@
     "tag": "good",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "1Kgs.3.1-28"
    }
   ],
   "note": "Solomon began well but turned away late in life (1 Kgs 11:4)."
@@ -359,7 +362,8 @@
     "tag": "evil",
     "lat": 32.2136,
     "lon": 35.2819,
-    "placeIndex": 1089
+    "placeIndex": 1089,
+    "story": "1Kgs.12.25-33"
    },
    {
     "t": "2. Nadab",
@@ -370,7 +374,8 @@
     "tag": "evil",
     "lat": 32.2874,
     "lon": 35.3378,
-    "placeIndex": 1194
+    "placeIndex": 1194,
+    "story": "1Kgs.15.25-32"
    },
    {
     "t": "3. Baasha",
@@ -381,7 +386,8 @@
     "tag": "evil",
     "lat": 32.2874,
     "lon": 35.3378,
-    "placeIndex": 1194
+    "placeIndex": 1194,
+    "story": "1Kgs.15.33-16.7"
    },
    {
     "t": "4. Elah",
@@ -392,7 +398,8 @@
     "tag": "evil",
     "lat": 32.2874,
     "lon": 35.3378,
-    "placeIndex": 1194
+    "placeIndex": 1194,
+    "story": "1Kgs.16.8-14"
    },
    {
     "t": "5. Zimri",
@@ -403,7 +410,8 @@
     "tag": "evil",
     "lat": 32.2874,
     "lon": 35.3378,
-    "placeIndex": 1194
+    "placeIndex": 1194,
+    "story": "1Kgs.16.15-20"
    },
    {
     "t": "6. Omri",
@@ -414,7 +422,8 @@
     "tag": "evil",
     "lat": 32.2761,
     "lon": 35.195,
-    "placeIndex": 1044
+    "placeIndex": 1044,
+    "story": "1Kgs.16.21-28"
    },
    {
     "t": "7. Ahab",
@@ -425,7 +434,8 @@
     "tag": "evil",
     "lat": 32.2761,
     "lon": 35.195,
-    "placeIndex": 1044
+    "placeIndex": 1044,
+    "story": "1Kgs.22.1-40"
    },
    {
     "t": "8. Ahaziah",
@@ -436,7 +446,8 @@
     "tag": "evil",
     "lat": 32.2761,
     "lon": 35.195,
-    "placeIndex": 1044
+    "placeIndex": 1044,
+    "story": "2Kgs.1.1-18"
    },
    {
     "t": "9. Joram (Jehoram)",
@@ -447,7 +458,8 @@
     "tag": "evil",
     "lat": 32.2761,
     "lon": 35.195,
-    "placeIndex": 1044
+    "placeIndex": 1044,
+    "story": "2Kgs.3.1-27"
    },
    {
     "t": "10. Jehu",
@@ -458,7 +470,8 @@
     "tag": "evil",
     "lat": 32.2761,
     "lon": 35.195,
-    "placeIndex": 1044
+    "placeIndex": 1044,
+    "story": "2Kgs.9.1-10.36"
    },
    {
     "t": "11. Jehoahaz",
@@ -469,7 +482,8 @@
     "tag": "evil",
     "lat": 32.2761,
     "lon": 35.195,
-    "placeIndex": 1044
+    "placeIndex": 1044,
+    "story": "2Kgs.13.1-9"
    },
    {
     "t": "12. Jehoash (Joash)",
@@ -480,7 +494,8 @@
     "tag": "evil",
     "lat": 32.2761,
     "lon": 35.195,
-    "placeIndex": 1044
+    "placeIndex": 1044,
+    "story": "2Kgs.13.10-25"
    },
    {
     "t": "13. Jeroboam II",
@@ -491,7 +506,8 @@
     "tag": "evil",
     "lat": 32.2761,
     "lon": 35.195,
-    "placeIndex": 1044
+    "placeIndex": 1044,
+    "story": "2Kgs.14.23-29"
    },
    {
     "t": "14. Zechariah",
@@ -502,7 +518,8 @@
     "tag": "evil",
     "lat": 32.2761,
     "lon": 35.195,
-    "placeIndex": 1044
+    "placeIndex": 1044,
+    "story": "2Kgs.15.8-12"
    },
    {
     "t": "15. Shallum",
@@ -513,7 +530,8 @@
     "tag": "evil",
     "lat": 32.2761,
     "lon": 35.195,
-    "placeIndex": 1044
+    "placeIndex": 1044,
+    "story": "2Kgs.15.13-16"
    },
    {
     "t": "16. Menahem",
@@ -524,7 +542,8 @@
     "tag": "evil",
     "lat": 32.2761,
     "lon": 35.195,
-    "placeIndex": 1044
+    "placeIndex": 1044,
+    "story": "2Kgs.15.17-22"
    },
    {
     "t": "17. Pekahiah",
@@ -535,7 +554,8 @@
     "tag": "evil",
     "lat": 32.2761,
     "lon": 35.195,
-    "placeIndex": 1044
+    "placeIndex": 1044,
+    "story": "2Kgs.15.23-26"
    },
    {
     "t": "18. Pekah",
@@ -546,7 +566,8 @@
     "tag": "evil",
     "lat": 32.2761,
     "lon": 35.195,
-    "placeIndex": 1044
+    "placeIndex": 1044,
+    "story": "2Kgs.15.27-31"
    },
    {
     "t": "19. Hoshea",
@@ -557,7 +578,8 @@
     "tag": "evil",
     "lat": 32.2761,
     "lon": 35.195,
-    "placeIndex": 1044
+    "placeIndex": 1044,
+    "story": "2Kgs.17.1-23"
    }
   ],
   "note": "Dates follow Edwin Thiele's chronology; several reigns overlap as co-regencies."
@@ -578,7 +600,8 @@
     "tag": "evil",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "1Kgs.12.1-24"
    },
    {
     "t": "2. Abijah (Abijam)",
@@ -588,7 +611,8 @@
     "tag": "evil",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "1Kgs.15.1-8"
    },
    {
     "t": "3. Asa",
@@ -599,7 +623,8 @@
     "tag": "good",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "1Kgs.15.9-24"
    },
    {
     "t": "4. Jehoshaphat",
@@ -610,7 +635,8 @@
     "tag": "good",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "1Kgs.22.41-50"
    },
    {
     "t": "5. Jehoram",
@@ -621,7 +647,8 @@
     "tag": "evil",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "2Kgs.8.16-24"
    },
    {
     "t": "6. Ahaziah",
@@ -632,7 +659,8 @@
     "tag": "evil",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "2Kgs.8.25-29"
    },
    {
     "t": "7. Athaliah (queen)",
@@ -643,7 +671,8 @@
     "tag": "evil",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "2Kgs.11.1-21"
    },
    {
     "t": "8. Joash",
@@ -654,7 +683,8 @@
     "tag": "good",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "2Kgs.12.1-21"
    },
    {
     "t": "9. Amaziah",
@@ -665,7 +695,8 @@
     "tag": "good",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "2Kgs.14.1-22"
    },
    {
     "t": "10. Uzziah (Azariah)",
@@ -676,7 +707,8 @@
     "tag": "good",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "2Chr.26.1-23"
    },
    {
     "t": "11. Jotham",
@@ -686,7 +718,8 @@
     "tag": "good",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "2Kgs.15.32-38"
    },
    {
     "t": "12. Ahaz",
@@ -697,7 +730,8 @@
     "tag": "evil",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "2Kgs.16.1-20"
    },
    {
     "t": "13. Hezekiah",
@@ -708,7 +742,8 @@
     "tag": "good",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "2Kgs.18.1-19.37"
    },
    {
     "t": "14. Manasseh",
@@ -719,7 +754,8 @@
     "tag": "evil",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "2Kgs.21.1-18"
    },
    {
     "t": "15. Amon",
@@ -729,7 +765,8 @@
     "tag": "evil",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "2Kgs.21.19-26"
    },
    {
     "t": "16. Josiah",
@@ -740,7 +777,8 @@
     "tag": "good",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "2Kgs.22.1-23.30"
    },
    {
     "t": "17. Jehoahaz",
@@ -751,7 +789,8 @@
     "tag": "evil",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "2Kgs.23.31-35"
    },
    {
     "t": "18. Jehoiakim",
@@ -762,7 +801,8 @@
     "tag": "evil",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "2Kgs.23.36-24.7"
    },
    {
     "t": "19. Jehoiachin",
@@ -773,7 +813,8 @@
     "tag": "evil",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "2Kgs.24.8-17"
    },
    {
     "t": "20. Zedekiah",
@@ -784,7 +825,8 @@
     "tag": "evil",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "2Kgs.24.18-25.21"
    }
   ],
   "note": "Dates follow Edwin Thiele's chronology; several reigns overlap as co-regencies. Athaliah was not of David's line."
@@ -804,7 +846,8 @@
     "meta": "c. 740–680 BC · Judah",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "Isa.6.1-13"
    },
    {
     "t": "Jeremiah",
@@ -814,7 +857,8 @@
     "meta": "c. 627–580 BC · Judah",
     "lat": 31.8075,
     "lon": 35.2576,
-    "placeIndex": 69
+    "placeIndex": 69,
+    "story": "Jer.1.1-19"
    },
    {
     "t": "Ezekiel",
@@ -824,7 +868,8 @@
     "meta": "c. 593–571 BC · Exile",
     "lat": 32.1269,
     "lon": 45.2308,
-    "placeIndex": 293
+    "placeIndex": 293,
+    "story": "Ezek.1.1-28"
    },
    {
     "t": "Daniel",
@@ -834,19 +879,22 @@
     "meta": "c. 605–536 BC · Exile",
     "lat": 32.5433,
     "lon": 44.4222,
-    "placeIndex": 158
+    "placeIndex": 158,
+    "story": "Dan.1.1-21"
    },
    {
     "t": "Hosea",
     "ref": "Hos.1.1",
     "note": "His marriage pictures God's love for unfaithful Israel.",
-    "meta": "c. 755–715 BC · Israel"
+    "meta": "c. 755–715 BC · Israel",
+    "story": "Hos.1.1-3.5"
    },
    {
     "t": "Joel",
     "ref": "Joel.1.1",
     "note": "A locust plague and the day of the LORD; the Spirit poured out.",
-    "meta": "Date debated · Judah"
+    "meta": "Date debated · Judah",
+    "story": "Joel.2.12-32"
    },
    {
     "t": "Amos",
@@ -856,7 +904,8 @@
     "meta": "c. 760 BC · Israel",
     "lat": 31.6325,
     "lon": 35.2105,
-    "placeIndex": 1166
+    "placeIndex": 1166,
+    "story": "Amos.5.1-27"
    },
    {
     "t": "Obadiah",
@@ -866,7 +915,8 @@
     "meta": "c. 586 BC? · Edom",
     "lat": 30.7458,
     "lon": 35.6039,
-    "placeIndex": 369
+    "placeIndex": 369,
+    "story": "Obad.1.1-21"
    },
    {
     "t": "Jonah",
@@ -876,7 +926,8 @@
     "meta": "c. 780 BC · Nineveh",
     "lat": 36.3594,
     "lon": 43.1528,
-    "placeIndex": 920
+    "placeIndex": 920,
+    "story": "Jonah.1.1-4.11"
    },
    {
     "t": "Micah",
@@ -886,7 +937,8 @@
     "meta": "c. 735–700 BC · Judah",
     "lat": 31.6334,
     "lon": 34.9166,
-    "placeIndex": 848
+    "placeIndex": 848,
+    "story": "Mic.5.1-15"
    },
    {
     "t": "Nahum",
@@ -896,37 +948,43 @@
     "meta": "c. 650 BC · Nineveh",
     "lat": 36.3594,
     "lon": 43.1528,
-    "placeIndex": 920
+    "placeIndex": 920,
+    "story": "Nah.1.1-15"
    },
    {
     "t": "Habakkuk",
     "ref": "Hab.1.1",
     "note": "\"The righteous shall live by his faith.\"",
-    "meta": "c. 607 BC · Judah"
+    "meta": "c. 607 BC · Judah",
+    "story": "Hab.1.1-2.4"
    },
    {
     "t": "Zephaniah",
     "ref": "Zeph.1.1",
     "note": "The great day of the LORD.",
-    "meta": "c. 630 BC · Judah"
+    "meta": "c. 630 BC · Judah",
+    "story": "Zeph.1.1-18"
    },
    {
     "t": "Haggai",
     "ref": "Hag.1.1",
     "note": "\"Consider your ways\": rebuild the temple.",
-    "meta": "520 BC · Return"
+    "meta": "520 BC · Return",
+    "story": "Hag.1.1-15"
    },
    {
     "t": "Zechariah",
     "ref": "Zech.1.1",
     "note": "Visions of restoration; the coming King on a donkey.",
-    "meta": "c. 520–480 BC · Return"
+    "meta": "c. 520–480 BC · Return",
+    "story": "Zech.9.1-17"
    },
    {
     "t": "Malachi",
     "ref": "Mal.1.1",
     "note": "The last Old Testament prophet; the messenger to come.",
-    "meta": "c. 430 BC · Return"
+    "meta": "c. 430 BC · Return",
+    "story": "Mal.3.1-4.6"
    }
   ]
  },
@@ -1324,7 +1382,8 @@
    {
     "t": "Eve",
     "ref": "Gen.3.20",
-    "note": "The mother of all living; the first promise is given to her offspring (3:15)."
+    "note": "The mother of all living; the first promise is given to her offspring (3:15).",
+    "story": "Gen.2.18-3.24"
    },
    {
     "t": "Sarah",
@@ -1333,7 +1392,8 @@
     "place": "Hebron",
     "lat": 31.5251,
     "lon": 35.1022,
-    "placeIndex": 581
+    "placeIndex": 581,
+    "story": "Gen.18.1-15"
    },
    {
     "t": "Hagar",
@@ -1342,12 +1402,14 @@
     "place": "Shur",
     "lat": 30.4933,
     "lon": 32.9567,
-    "placeIndex": 1111
+    "placeIndex": 1111,
+    "story": "Gen.16.1-16"
    },
    {
     "t": "Rebekah",
     "ref": "Gen.24.15",
-    "note": "Waters Eliezer's camels and becomes Isaac's wife."
+    "note": "Waters Eliezer's camels and becomes Isaac's wife.",
+    "story": "Gen.24.1-67"
    },
    {
     "t": "Leah",
@@ -1356,7 +1418,8 @@
     "place": "Haran",
     "lat": 36.8644,
     "lon": 39.0328,
-    "placeIndex": 554
+    "placeIndex": 554,
+    "story": "Gen.29.15-35"
    },
    {
     "t": "Rachel",
@@ -1365,17 +1428,20 @@
     "place": "Haran",
     "lat": 36.8644,
     "lon": 39.0328,
-    "placeIndex": 554
+    "placeIndex": 554,
+    "story": "Gen.29.1-30"
    },
    {
     "t": "Tamar",
     "ref": "Gen.38.6",
-    "note": "Judah's daughter-in-law; in the line of David and of Jesus (Matt 1:3)."
+    "note": "Judah's daughter-in-law; in the line of David and of Jesus (Matt 1:3).",
+    "story": "Gen.38.1-30"
    },
    {
     "t": "Jochebed",
     "ref": "Exod.6.20",
-    "note": "Moses' mother; hides him in a basket on the Nile (Exod 2:3)."
+    "note": "Moses' mother; hides him in a basket on the Nile (Exod 2:3).",
+    "story": "Exod.2.1-10"
    },
    {
     "t": "Zipporah",
@@ -1384,12 +1450,14 @@
     "place": "Midian",
     "lat": 28.4947,
     "lon": 35.0122,
-    "placeIndex": 820
+    "placeIndex": 820,
+    "story": "Exod.2.15-22"
    },
    {
     "t": "Miriam",
     "ref": "Exod.15.20",
-    "note": "Prophetess; leads the women in song after the Red Sea."
+    "note": "Prophetess; leads the women in song after the Red Sea.",
+    "story": "Exod.15.19-21"
    },
    {
     "t": "Rahab",
@@ -1398,7 +1466,8 @@
     "place": "Jericho",
     "lat": 31.8717,
     "lon": 35.4446,
-    "placeIndex": 659
+    "placeIndex": 659,
+    "story": "Josh.2.1-24"
    },
    {
     "t": "Deborah",
@@ -1407,17 +1476,20 @@
     "place": "Ramah",
     "lat": 31.8543,
     "lon": 35.2316,
-    "placeIndex": 987
+    "placeIndex": 987,
+    "story": "Judg.4.1-24"
    },
    {
     "t": "Jael",
     "ref": "Judg.4.21",
-    "note": "Kills Sisera with a tent peg."
+    "note": "Kills Sisera with a tent peg.",
+    "story": "Judg.4.17-24"
    },
    {
     "t": "Delilah",
     "ref": "Judg.16.4",
-    "note": "Betrays Samson to the Philistines."
+    "note": "Betrays Samson to the Philistines.",
+    "story": "Judg.16.4-31"
    },
    {
     "t": "Naomi",
@@ -1426,7 +1498,8 @@
     "place": "Moab",
     "lat": 31.1806,
     "lon": 35.7014,
-    "placeIndex": 843
+    "placeIndex": 843,
+    "story": "Ruth.1.1-22"
    },
    {
     "t": "Ruth",
@@ -1435,7 +1508,8 @@
     "place": "Bethlehem",
     "lat": 31.7043,
     "lon": 35.2076,
-    "placeIndex": 227
+    "placeIndex": 227,
+    "story": "Ruth.1.1-4.22"
    },
    {
     "t": "Hannah",
@@ -1444,7 +1518,8 @@
     "place": "Shiloh",
     "lat": 32.0557,
     "lon": 35.2895,
-    "placeIndex": 1102
+    "placeIndex": 1102,
+    "story": "1Sam.1.1-2.11"
    },
    {
     "t": "Abigail",
@@ -1453,7 +1528,8 @@
     "place": "Carmel",
     "lat": 31.4229,
     "lon": 35.133,
-    "placeIndex": 285
+    "placeIndex": 285,
+    "story": "1Sam.25.1-42"
    },
    {
     "t": "Bathsheba",
@@ -1462,7 +1538,8 @@
     "place": "Jerusalem",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "2Sam.11.1-27"
    },
    {
     "t": "The Queen of Sheba",
@@ -1471,7 +1548,8 @@
     "place": "Sheba",
     "lat": 15.3483,
     "lon": 44.2064,
-    "placeIndex": 1086
+    "placeIndex": 1086,
+    "story": "1Kgs.10.1-13"
    },
    {
     "t": "Jezebel",
@@ -1480,7 +1558,8 @@
     "place": "Jezreel",
     "lat": 32.5579,
     "lon": 35.328,
-    "placeIndex": 667
+    "placeIndex": 667,
+    "story": "1Kgs.21.1-29"
    },
    {
     "t": "The widow of Zarephath",
@@ -1489,7 +1568,8 @@
     "place": "Zarephath",
     "lat": 33.4642,
     "lon": 35.2951,
-    "placeIndex": 1277
+    "placeIndex": 1277,
+    "story": "1Kgs.17.8-24"
    },
    {
     "t": "The Shunammite woman",
@@ -1498,7 +1578,8 @@
     "place": "Shunem",
     "lat": 32.6056,
     "lon": 35.3343,
-    "placeIndex": 1110
+    "placeIndex": 1110,
+    "story": "2Kgs.4.8-37"
    },
    {
     "t": "Huldah",
@@ -1507,7 +1588,8 @@
     "place": "Jerusalem",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "2Kgs.22.8-20"
    },
    {
     "t": "Esther",
@@ -1516,12 +1598,14 @@
     "place": "Susa",
     "lat": 32.1892,
     "lon": 48.2578,
-    "placeIndex": 1139
+    "placeIndex": 1139,
+    "story": "Esth.4.1-17"
    },
    {
     "t": "Elizabeth",
     "ref": "Luke.1.5",
-    "note": "Mother of John the Baptist."
+    "note": "Mother of John the Baptist.",
+    "story": "Luke.1.5-25"
    },
    {
     "t": "Mary, mother of Jesus",
@@ -1530,7 +1614,8 @@
     "place": "Nazareth",
     "lat": 32.7021,
     "lon": 35.2977,
-    "placeIndex": 901
+    "placeIndex": 901,
+    "story": "Luke.1.26-56"
    },
    {
     "t": "Anna",
@@ -1539,7 +1624,8 @@
     "place": "Jerusalem",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "Luke.2.36-38"
    },
    {
     "t": "The Samaritan woman",
@@ -1548,12 +1634,14 @@
     "place": "Sychar",
     "lat": 32.2178,
     "lon": 35.289,
-    "placeIndex": 1141
+    "placeIndex": 1141,
+    "story": "John.4.1-42"
    },
    {
     "t": "Mary Magdalene",
     "ref": "Luke.8.2",
-    "note": "Freed from seven demons; first to see the risen Lord (John 20:16)."
+    "note": "Freed from seven demons; first to see the risen Lord (John 20:16).",
+    "story": "John.20.1-18"
    },
    {
     "t": "Martha",
@@ -1562,7 +1650,8 @@
     "place": "Bethany",
     "lat": 31.7717,
     "lon": 35.2559,
-    "placeIndex": 194
+    "placeIndex": 194,
+    "story": "Luke.10.38-42"
    },
    {
     "t": "Mary of Bethany",
@@ -1571,7 +1660,8 @@
     "place": "Bethany",
     "lat": 31.7717,
     "lon": 35.2559,
-    "placeIndex": 194
+    "placeIndex": 194,
+    "story": "John.12.1-8"
    },
    {
     "t": "Tabitha (Dorcas)",
@@ -1580,7 +1670,8 @@
     "place": "Joppa",
     "lat": 32.0545,
     "lon": 34.753,
-    "placeIndex": 675
+    "placeIndex": 675,
+    "story": "Acts.9.36-43"
    },
    {
     "t": "Lydia",
@@ -1589,7 +1680,8 @@
     "place": "Philippi",
     "lat": 41.0121,
     "lon": 24.2846,
-    "placeIndex": 959
+    "placeIndex": 959,
+    "story": "Acts.16.11-15"
    },
    {
     "t": "Priscilla",
@@ -1598,7 +1690,8 @@
     "place": "Corinth",
     "lat": 37.9058,
     "lon": 22.8787,
-    "placeIndex": 316
+    "placeIndex": 316,
+    "story": "Acts.18.1-28"
    },
    {
     "t": "Phoebe",
@@ -1607,12 +1700,14 @@
     "place": "Cenchreae",
     "lat": 37.8843,
     "lon": 22.9968,
-    "placeIndex": 289
+    "placeIndex": 289,
+    "story": "Rom.16.1-2"
    },
    {
     "t": "Lois and Eunice",
     "ref": "2Tim.1.5",
-    "note": "Timothy's grandmother and mother, of sincere faith."
+    "note": "Timothy's grandmother and mother, of sincere faith.",
+    "story": "2Tim.1.3-7"
    }
   ]
  },
@@ -1775,7 +1870,8 @@
     "place": "Cana",
     "lat": 32.8222,
     "lon": 35.3027,
-    "placeIndex": 278
+    "placeIndex": 278,
+    "story": "John.2.1-11"
    },
    {
     "t": "Official's son healed",
@@ -1784,7 +1880,8 @@
     "place": "Cana",
     "lat": 32.8222,
     "lon": 35.3027,
-    "placeIndex": 278
+    "placeIndex": 278,
+    "story": "John.4.46-54"
    },
    {
     "t": "Great catch of fish",
@@ -1793,7 +1890,8 @@
     "place": "Gennesaret",
     "lat": 32.8606,
     "lon": 35.5072,
-    "placeIndex": 479
+    "placeIndex": 479,
+    "story": "Luke.5.1-11"
    },
    {
     "t": "Demon cast out in the synagogue",
@@ -1802,7 +1900,8 @@
     "place": "Capernaum",
     "lat": 32.8811,
     "lon": 35.575,
-    "placeIndex": 281
+    "placeIndex": 281,
+    "story": "Mark.1.21-28"
    },
    {
     "t": "Peter's mother-in-law healed",
@@ -1811,12 +1910,14 @@
     "place": "Capernaum",
     "lat": 32.8811,
     "lon": 35.575,
-    "placeIndex": 281
+    "placeIndex": 281,
+    "story": "Mark.1.29-31"
    },
    {
     "t": "A leper cleansed",
     "ref": "Mark.1.41",
-    "note": "\"I will; be clean.\""
+    "note": "\"I will; be clean.\"",
+    "story": "Mark.1.40-45"
    },
    {
     "t": "Paralytic lowered through the roof",
@@ -1825,7 +1926,8 @@
     "place": "Capernaum",
     "lat": 32.8811,
     "lon": 35.575,
-    "placeIndex": 281
+    "placeIndex": 281,
+    "story": "Mark.2.1-12"
    },
    {
     "t": "Man healed at the pool of Bethesda",
@@ -1834,12 +1936,14 @@
     "place": "Bethesda",
     "lat": 31.7814,
     "lon": 35.2358,
-    "placeIndex": 214
+    "placeIndex": 214,
+    "story": "John.5.1-15"
    },
    {
     "t": "Withered hand restored",
     "ref": "Mark.3.5",
-    "note": "On the Sabbath, in the synagogue."
+    "note": "On the Sabbath, in the synagogue.",
+    "story": "Mark.3.1-6"
    },
    {
     "t": "Centurion's servant healed",
@@ -1848,7 +1952,8 @@
     "place": "Capernaum",
     "lat": 32.8811,
     "lon": 35.575,
-    "placeIndex": 281
+    "placeIndex": 281,
+    "story": "Luke.7.1-10"
    },
    {
     "t": "Widow's son raised",
@@ -1857,7 +1962,8 @@
     "place": "Nain",
     "lat": 32.6307,
     "lon": 35.3501,
-    "placeIndex": 898
+    "placeIndex": 898,
+    "story": "Luke.7.11-17"
    },
    {
     "t": "The storm calmed",
@@ -1866,7 +1972,8 @@
     "place": "Sea of Galilee",
     "lat": 32.8189,
     "lon": 35.59,
-    "placeIndex": 1055
+    "placeIndex": 1055,
+    "story": "Mark.4.35-41"
    },
    {
     "t": "Legion cast into the pigs",
@@ -1875,27 +1982,32 @@
     "place": "Region of the Gerasenes",
     "lat": 32.826,
     "lon": 35.65,
-    "placeIndex": null
+    "placeIndex": null,
+    "story": "Mark.5.1-20"
    },
    {
     "t": "Woman with the issue of blood",
     "ref": "Mark.5.29",
-    "note": "Healed by touching his garment."
+    "note": "Healed by touching his garment.",
+    "story": "Mark.5.25-34"
    },
    {
     "t": "Jairus' daughter raised",
     "ref": "Mark.5.42",
-    "note": "\"Talitha cumi\": \"Little girl, arise.\""
+    "note": "\"Talitha cumi\": \"Little girl, arise.\"",
+    "story": "Mark.5.21-43"
    },
    {
     "t": "Two blind men healed",
     "ref": "Matt.9.29",
-    "note": "\"According to your faith be it done to you.\""
+    "note": "\"According to your faith be it done to you.\"",
+    "story": "Matt.9.27-31"
    },
    {
     "t": "Mute demoniac healed",
     "ref": "Matt.9.33",
-    "note": "The crowds marvel."
+    "note": "The crowds marvel.",
+    "story": "Matt.9.32-34"
    },
    {
     "t": "Five thousand fed",
@@ -1904,7 +2016,8 @@
     "place": "Bethsaida",
     "lat": 32.9104,
     "lon": 35.631,
-    "placeIndex": 240
+    "placeIndex": 240,
+    "story": "Mark.6.30-44"
    },
    {
     "t": "Walking on the water",
@@ -1913,7 +2026,8 @@
     "place": "Sea of Galilee",
     "lat": 32.8189,
     "lon": 35.59,
-    "placeIndex": 1055
+    "placeIndex": 1055,
+    "story": "Matt.14.22-33"
    },
    {
     "t": "Syrophoenician woman's daughter",
@@ -1922,7 +2036,8 @@
     "place": "Tyre",
     "lat": 33.2708,
     "lon": 35.1961,
-    "placeIndex": 1208
+    "placeIndex": 1208,
+    "story": "Mark.7.24-30"
    },
    {
     "t": "Deaf and mute man healed",
@@ -1931,12 +2046,14 @@
     "place": "Decapolis",
     "lat": 32.7167,
     "lon": 35.8,
-    "placeIndex": 338
+    "placeIndex": 338,
+    "story": "Mark.7.31-37"
    },
    {
     "t": "Four thousand fed",
     "ref": "Mark.8.8",
-    "note": "Seven loaves; seven baskets left over."
+    "note": "Seven loaves; seven baskets left over.",
+    "story": "Mark.8.1-10"
    },
    {
     "t": "Blind man healed in stages",
@@ -1945,12 +2062,14 @@
     "place": "Bethsaida",
     "lat": 32.9104,
     "lon": 35.631,
-    "placeIndex": 240
+    "placeIndex": 240,
+    "story": "Mark.8.22-26"
    },
    {
     "t": "Boy with an unclean spirit",
     "ref": "Mark.9.25",
-    "note": "\"I believe; help my unbelief!\""
+    "note": "\"I believe; help my unbelief!\"",
+    "story": "Mark.9.14-29"
    },
    {
     "t": "Coin in the fish's mouth",
@@ -1959,7 +2078,8 @@
     "place": "Capernaum",
     "lat": 32.8811,
     "lon": 35.575,
-    "placeIndex": 281
+    "placeIndex": 281,
+    "story": "Matt.17.24-27"
    },
    {
     "t": "Man born blind healed",
@@ -1968,17 +2088,20 @@
     "place": "Siloam",
     "lat": 31.7706,
     "lon": 35.235,
-    "placeIndex": 1116
+    "placeIndex": 1116,
+    "story": "John.9.1-41"
    },
    {
     "t": "Crippled woman healed on the Sabbath",
     "ref": "Luke.13.13",
-    "note": "Bent over eighteen years."
+    "note": "Bent over eighteen years.",
+    "story": "Luke.13.10-17"
    },
    {
     "t": "Man with dropsy healed",
     "ref": "Luke.14.4",
-    "note": "At a Pharisee's house on the Sabbath."
+    "note": "At a Pharisee's house on the Sabbath.",
+    "story": "Luke.14.1-6"
    },
    {
     "t": "Lazarus raised",
@@ -1987,12 +2110,14 @@
     "place": "Bethany",
     "lat": 31.7717,
     "lon": 35.2559,
-    "placeIndex": 194
+    "placeIndex": 194,
+    "story": "John.11.1-44"
    },
    {
     "t": "Ten lepers cleansed",
     "ref": "Luke.17.14",
-    "note": "Only the Samaritan returns to give thanks."
+    "note": "Only the Samaritan returns to give thanks.",
+    "story": "Luke.17.11-19"
    },
    {
     "t": "Blind Bartimaeus",
@@ -2001,17 +2126,20 @@
     "place": "Jericho",
     "lat": 31.8519,
     "lon": 35.4362,
-    "placeIndex": 660
+    "placeIndex": 660,
+    "story": "Mark.10.46-52"
    },
    {
     "t": "Fig tree withered",
     "ref": "Mark.11.21",
-    "note": "\"Have faith in God.\""
+    "note": "\"Have faith in God.\"",
+    "story": "Mark.11.12-25"
    },
    {
     "t": "Malchus' ear healed",
     "ref": "Luke.22.51",
-    "note": "At his arrest."
+    "note": "At his arrest.",
+    "story": "Luke.22.47-53"
    },
    {
     "t": "Second great catch of fish",
@@ -2020,7 +2148,8 @@
     "place": "Tiberias",
     "lat": 32.7736,
     "lon": 35.5442,
-    "placeIndex": 1185
+    "placeIndex": 1185,
+    "story": "John.21.1-14"
    }
   ]
  },
@@ -2034,183 +2163,220 @@
    {
     "t": "Wise and foolish builders",
     "ref": "Matt.7.24",
-    "note": "House on the rock, house on the sand."
+    "note": "House on the rock, house on the sand.",
+    "story": "Matt.7.24-27"
    },
    {
     "t": "New cloth and new wine",
     "ref": "Mark.2.21",
-    "note": "New wine needs new wineskins."
+    "note": "New wine needs new wineskins.",
+    "story": "Mark.2.18-22"
    },
    {
     "t": "Two debtors",
     "ref": "Luke.7.41",
-    "note": "The one forgiven more loves more."
+    "note": "The one forgiven more loves more.",
+    "story": "Luke.7.36-50"
    },
    {
     "t": "The sower (soils)",
     "ref": "Matt.13.3",
-    "note": "The seed is the word of God (Luke 8:11)."
+    "note": "The seed is the word of God (Luke 8:11).",
+    "story": "Matt.13.1-23"
    },
    {
     "t": "Lamp under a basket",
-    "ref": "Mark.4.21"
+    "ref": "Mark.4.21",
+    "story": "Mark.4.21-25"
    },
    {
     "t": "Seed growing secretly",
-    "ref": "Mark.4.26"
+    "ref": "Mark.4.26",
+    "story": "Mark.4.26-29"
    },
    {
     "t": "Weeds among the wheat",
     "ref": "Matt.13.24",
-    "note": "Separated at the harvest."
+    "note": "Separated at the harvest.",
+    "story": "Matt.13.24-30"
    },
    {
     "t": "Mustard seed",
     "ref": "Matt.13.31",
-    "note": "The smallest seed becomes a tree."
+    "note": "The smallest seed becomes a tree.",
+    "story": "Matt.13.31-32"
    },
    {
     "t": "Leaven",
     "ref": "Matt.13.33",
-    "note": "A little leaven leavens the whole lump."
+    "note": "A little leaven leavens the whole lump.",
+    "story": "Matt.13.33"
    },
    {
     "t": "Hidden treasure",
     "ref": "Matt.13.44",
-    "note": "Sells all he has to buy the field."
+    "note": "Sells all he has to buy the field.",
+    "story": "Matt.13.44"
    },
    {
     "t": "Pearl of great price",
-    "ref": "Matt.13.45"
+    "ref": "Matt.13.45",
+    "story": "Matt.13.45-46"
    },
    {
     "t": "The net",
     "ref": "Matt.13.47",
-    "note": "Good and bad fish sorted at the end."
+    "note": "Good and bad fish sorted at the end.",
+    "story": "Matt.13.47-50"
    },
    {
     "t": "Unforgiving servant",
     "ref": "Matt.18.23",
-    "note": "Forgiven much, he refuses to forgive little."
+    "note": "Forgiven much, he refuses to forgive little.",
+    "story": "Matt.18.21-35"
    },
    {
     "t": "Good Samaritan",
     "ref": "Luke.10.30",
-    "note": "\"Who is my neighbor?\""
+    "note": "\"Who is my neighbor?\"",
+    "story": "Luke.10.25-37"
    },
    {
     "t": "Friend at midnight",
     "ref": "Luke.11.5",
-    "note": "Persistence in prayer."
+    "note": "Persistence in prayer.",
+    "story": "Luke.11.5-13"
    },
    {
     "t": "Rich fool",
     "ref": "Luke.12.16",
-    "note": "\"This night your soul is required of you.\""
+    "note": "\"This night your soul is required of you.\"",
+    "story": "Luke.12.13-21"
    },
    {
     "t": "Watchful servants",
     "ref": "Luke.12.35",
-    "note": "Ready for the master's return."
+    "note": "Ready for the master's return.",
+    "story": "Luke.12.35-48"
    },
    {
     "t": "Barren fig tree",
     "ref": "Luke.13.6",
-    "note": "One more year to bear fruit."
+    "note": "One more year to bear fruit.",
+    "story": "Luke.13.6-9"
    },
    {
     "t": "Great banquet",
     "ref": "Luke.14.16",
-    "note": "The invited make excuses."
+    "note": "The invited make excuses.",
+    "story": "Luke.14.15-24"
    },
    {
     "t": "Counting the cost",
     "ref": "Luke.14.28",
-    "note": "The tower builder and the king at war."
+    "note": "The tower builder and the king at war.",
+    "story": "Luke.14.25-33"
    },
    {
     "t": "Lost sheep",
     "ref": "Luke.15.4",
-    "note": "Joy in heaven over one sinner who repents."
+    "note": "Joy in heaven over one sinner who repents.",
+    "story": "Luke.15.1-7"
    },
    {
     "t": "Lost coin",
-    "ref": "Luke.15.8"
+    "ref": "Luke.15.8",
+    "story": "Luke.15.8-10"
    },
    {
     "t": "Prodigal son",
     "ref": "Luke.15.11",
-    "note": "\"This my son was dead, and is alive again.\""
+    "note": "\"This my son was dead, and is alive again.\"",
+    "story": "Luke.15.11-32"
    },
    {
     "t": "Shrewd manager",
     "ref": "Luke.16.1",
-    "note": "\"You cannot serve God and money.\""
+    "note": "\"You cannot serve God and money.\"",
+    "story": "Luke.16.1-13"
    },
    {
     "t": "Rich man and Lazarus",
     "ref": "Luke.16.19",
-    "note": "A great chasm fixed."
+    "note": "A great chasm fixed.",
+    "story": "Luke.16.19-31"
    },
    {
     "t": "Unworthy servants",
     "ref": "Luke.17.7",
-    "note": "\"We have only done our duty.\""
+    "note": "\"We have only done our duty.\"",
+    "story": "Luke.17.7-10"
    },
    {
     "t": "Persistent widow",
     "ref": "Luke.18.2",
-    "note": "Always pray and do not lose heart."
+    "note": "Always pray and do not lose heart.",
+    "story": "Luke.18.1-8"
    },
    {
     "t": "Pharisee and tax collector",
     "ref": "Luke.18.10",
-    "note": "\"God, be merciful to me, a sinner!\""
+    "note": "\"God, be merciful to me, a sinner!\"",
+    "story": "Luke.18.9-14"
    },
    {
     "t": "Laborers in the vineyard",
     "ref": "Matt.20.1",
-    "note": "The last will be first."
+    "note": "The last will be first.",
+    "story": "Matt.20.1-16"
    },
    {
     "t": "Ten minas",
     "ref": "Luke.19.12",
-    "note": "Faithful with a little."
+    "note": "Faithful with a little.",
+    "story": "Luke.19.11-27"
    },
    {
     "t": "Two sons",
     "ref": "Matt.21.28",
-    "note": "Who did the father's will?"
+    "note": "Who did the father's will?",
+    "story": "Matt.21.28-32"
    },
    {
     "t": "Wicked tenants",
     "ref": "Matt.21.33",
-    "note": "The stone the builders rejected."
+    "note": "The stone the builders rejected.",
+    "story": "Matt.21.33-46"
    },
    {
     "t": "Wedding feast",
     "ref": "Matt.22.2",
-    "note": "Many are called, few are chosen."
+    "note": "Many are called, few are chosen.",
+    "story": "Matt.22.1-14"
    },
    {
     "t": "Fig tree's leaves",
     "ref": "Matt.24.32",
-    "note": "Know the signs of the times."
+    "note": "Know the signs of the times.",
+    "story": "Matt.24.32-35"
    },
    {
     "t": "Ten virgins",
     "ref": "Matt.25.1",
-    "note": "Keep your lamps ready."
+    "note": "Keep your lamps ready.",
+    "story": "Matt.25.1-13"
    },
    {
     "t": "Talents",
     "ref": "Matt.25.14",
-    "note": "\"Well done, good and faithful servant.\""
+    "note": "\"Well done, good and faithful servant.\"",
+    "story": "Matt.25.14-30"
    },
    {
     "t": "Sheep and goats",
     "ref": "Matt.25.31",
-    "note": "\"As you did it to one of the least of these…\""
+    "note": "\"As you did it to one of the least of these…\"",
+    "story": "Matt.25.31-46"
    }
   ],
   "note": "Rich man and Lazarus, and the sheep and goats, are not called parables in the text; many lists include them."
@@ -2229,7 +2395,8 @@
     "place": "Capernaum",
     "lat": 32.8811,
     "lon": 35.575,
-    "placeIndex": 281
+    "placeIndex": 281,
+    "story": "John.6.25-40"
    },
    {
     "t": "\"I am the light of the world\"",
@@ -2238,7 +2405,8 @@
     "place": "Jerusalem",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "John.8.12-20"
    },
    {
     "t": "\"Before Abraham was, I am\"",
@@ -2247,7 +2415,8 @@
     "place": "Jerusalem",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "John.8.48-59"
    },
    {
     "t": "\"I am the door of the sheep\"",
@@ -2256,7 +2425,8 @@
     "place": "Jerusalem",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "John.10.1-10"
    },
    {
     "t": "\"I am the good shepherd\"",
@@ -2265,7 +2435,8 @@
     "place": "Jerusalem",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "John.10.11-18"
    },
    {
     "t": "\"I am the resurrection and the life\"",
@@ -2274,7 +2445,8 @@
     "place": "Bethany",
     "lat": 31.7717,
     "lon": 35.2559,
-    "placeIndex": 194
+    "placeIndex": 194,
+    "story": "John.11.17-27"
    },
    {
     "t": "\"I am the way, and the truth, and the life\"",
@@ -2283,7 +2455,8 @@
     "place": "Jerusalem",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "John.14.1-7"
    },
    {
     "t": "\"I am the true vine\"",
@@ -2292,7 +2465,8 @@
     "place": "Jerusalem",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "John.15.1-11"
    }
   ]
  },
@@ -2405,7 +2579,8 @@
     "place": "Jerusalem",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "Acts.2.14-41"
    },
    {
     "t": "The Samaritans",
@@ -2414,12 +2589,14 @@
     "place": "Samaria",
     "lat": 32.2761,
     "lon": 35.195,
-    "placeIndex": 1045
+    "placeIndex": 1045,
+    "story": "Acts.8.4-13"
    },
    {
     "t": "Simon the sorcerer",
     "ref": "Acts.8.13",
-    "note": "Believed and was baptized."
+    "note": "Believed and was baptized.",
+    "story": "Acts.8.9-24"
    },
    {
     "t": "The Ethiopian eunuch",
@@ -2428,7 +2605,8 @@
     "place": "Gaza",
     "lat": 31.504,
     "lon": 34.4644,
-    "placeIndex": 459
+    "placeIndex": 459,
+    "story": "Acts.8.26-40"
    },
    {
     "t": "Saul of Tarsus",
@@ -2437,7 +2615,8 @@
     "place": "Damascus",
     "lat": 33.5111,
     "lon": 36.3064,
-    "placeIndex": 332
+    "placeIndex": 332,
+    "story": "Acts.9.1-19"
    },
    {
     "t": "Cornelius and his household",
@@ -2446,7 +2625,8 @@
     "place": "Caesarea",
     "lat": 32.5,
     "lon": 34.8917,
-    "placeIndex": 273
+    "placeIndex": 273,
+    "story": "Acts.10.1-48"
    },
    {
     "t": "Lydia and her household",
@@ -2455,7 +2635,8 @@
     "place": "Philippi",
     "lat": 41.0121,
     "lon": 24.2846,
-    "placeIndex": 959
+    "placeIndex": 959,
+    "story": "Acts.16.11-15"
    },
    {
     "t": "The Philippian jailer",
@@ -2464,7 +2645,8 @@
     "place": "Philippi",
     "lat": 41.0121,
     "lon": 24.2846,
-    "placeIndex": 959
+    "placeIndex": 959,
+    "story": "Acts.16.25-34"
    },
    {
     "t": "The Corinthians",
@@ -2473,7 +2655,8 @@
     "place": "Corinth",
     "lat": 37.9058,
     "lon": 22.8787,
-    "placeIndex": 316
+    "placeIndex": 316,
+    "story": "Acts.18.1-11"
    },
    {
     "t": "The disciples at Ephesus",
@@ -2482,7 +2665,8 @@
     "place": "Ephesus",
     "lat": 37.9391,
     "lon": 27.3407,
-    "placeIndex": 409
+    "placeIndex": 409,
+    "story": "Acts.19.1-7"
    }
   ]
  },
@@ -2501,7 +2685,8 @@
     "place": "Jordan",
     "lat": 31.7614,
     "lon": 35.5583,
-    "placeIndex": 676
+    "placeIndex": 676,
+    "story": "Matt.3.1-12"
    },
    {
     "t": "Jesus",
@@ -2510,12 +2695,14 @@
     "place": "Bethany",
     "lat": 31.8371,
     "lon": 35.5503,
-    "placeIndex": 195
+    "placeIndex": 195,
+    "story": "Matt.3.13-17"
    },
    {
     "t": "Jesus' disciples in Judea",
     "ref": "John.3.22",
-    "note": "Jesus' disciples baptize more people than John, though Jesus himself does not baptize (4:1-2)."
+    "note": "Jesus' disciples baptize more people than John, though Jesus himself does not baptize (4:1-2).",
+    "story": "John.3.22-4.2"
    },
    {
     "t": "John at Aenon near Salim",
@@ -2524,12 +2711,14 @@
     "place": "Aenon",
     "lat": 32.3815,
     "lon": 35.5282,
-    "placeIndex": 34
+    "placeIndex": 34,
+    "story": "John.3.23-30"
    },
    {
     "t": "The Great Commission",
     "ref": "Matt.28.19",
-    "note": "Jesus sends the apostles to make disciples of all nations, baptizing them; \"whoever believes and is baptized will be saved\" (Mark 16:16)."
+    "note": "Jesus sends the apostles to make disciples of all nations, baptizing them; \"whoever believes and is baptized will be saved\" (Mark 16:16).",
+    "story": "Matt.28.16-20"
    },
    {
     "t": "Pentecost: about 3,000",
@@ -2538,7 +2727,8 @@
     "place": "Jerusalem",
     "lat": 31.7767,
     "lon": 35.2342,
-    "placeIndex": 662
+    "placeIndex": 662,
+    "story": "Acts.2.36-41"
    },
    {
     "t": "Men and women of Samaria",
@@ -2547,12 +2737,14 @@
     "place": "Samaria",
     "lat": 32.2761,
     "lon": 35.195,
-    "placeIndex": 1044
+    "placeIndex": 1044,
+    "story": "Acts.8.4-13"
    },
    {
     "t": "Simon the sorcerer",
     "ref": "Acts.8.13",
-    "note": "Believed and was baptized, then stayed close to Philip."
+    "note": "Believed and was baptized, then stayed close to Philip.",
+    "story": "Acts.8.9-24"
    },
    {
     "t": "The Ethiopian eunuch",
@@ -2561,7 +2753,8 @@
     "place": "Gaza",
     "lat": 31.504,
     "lon": 34.4644,
-    "placeIndex": 459
+    "placeIndex": 459,
+    "story": "Acts.8.26-40"
    },
    {
     "t": "Saul of Tarsus",
@@ -2570,7 +2763,8 @@
     "place": "Damascus",
     "lat": 33.5111,
     "lon": 36.3064,
-    "placeIndex": 332
+    "placeIndex": 332,
+    "story": "Acts.9.1-19"
    },
    {
     "t": "Cornelius and his household",
@@ -2579,7 +2773,8 @@
     "place": "Caesarea",
     "lat": 32.5,
     "lon": 34.8917,
-    "placeIndex": 273
+    "placeIndex": 273,
+    "story": "Acts.10.34-48"
    },
    {
     "t": "Lydia and her household",
@@ -2588,7 +2783,8 @@
     "place": "Philippi",
     "lat": 41.0121,
     "lon": 24.2846,
-    "placeIndex": 959
+    "placeIndex": 959,
+    "story": "Acts.16.11-15"
    },
    {
     "t": "The Philippian jailer and his household",
@@ -2597,7 +2793,8 @@
     "place": "Philippi",
     "lat": 41.0121,
     "lon": 24.2846,
-    "placeIndex": 959
+    "placeIndex": 959,
+    "story": "Acts.16.25-34"
    },
    {
     "t": "Crispus and many Corinthians",
@@ -2606,7 +2803,8 @@
     "place": "Corinth",
     "lat": 37.9058,
     "lon": 22.8787,
-    "placeIndex": 316
+    "placeIndex": 316,
+    "story": "Acts.18.1-11"
    },
    {
     "t": "The twelve disciples at Ephesus",
@@ -2615,7 +2813,8 @@
     "place": "Ephesus",
     "lat": 37.9391,
     "lon": 27.3407,
-    "placeIndex": 409
+    "placeIndex": 409,
+    "story": "Acts.19.1-7"
    }
   ]
  },
@@ -2629,72 +2828,86 @@
    {
     "t": "Abel",
     "ref": "Heb.11.4",
-    "note": "Offered a better sacrifice than Cain (Gen 4:4)."
+    "note": "Offered a better sacrifice than Cain (Gen 4:4).",
+    "story": "Gen.4.1-16"
    },
    {
     "t": "Enoch",
     "ref": "Heb.11.5",
-    "note": "Taken up so that he did not see death (Gen 5:24)."
+    "note": "Taken up so that he did not see death (Gen 5:24).",
+    "story": "Gen.5.18-24"
    },
    {
     "t": "Noah",
     "ref": "Heb.11.7",
-    "note": "Built the ark in reverent fear (Gen 6:22)."
+    "note": "Built the ark in reverent fear (Gen 6:22).",
+    "story": "Gen.6.9-22"
    },
    {
     "t": "Abraham",
     "ref": "Heb.11.8",
-    "note": "Went out, not knowing where he was going (Gen 12:4)."
+    "note": "Went out, not knowing where he was going (Gen 12:4).",
+    "story": "Gen.12.1-9"
    },
    {
     "t": "Sarah",
     "ref": "Heb.11.11",
-    "note": "Received power to conceive (Gen 21:2)."
+    "note": "Received power to conceive (Gen 21:2).",
+    "story": "Gen.21.1-7"
    },
    {
     "t": "Isaac",
     "ref": "Heb.11.20",
-    "note": "Blessed Jacob and Esau (Gen 27)."
+    "note": "Blessed Jacob and Esau (Gen 27).",
+    "story": "Gen.27.1-40"
    },
    {
     "t": "Jacob",
     "ref": "Heb.11.21",
-    "note": "Blessed Joseph's sons (Gen 48)."
+    "note": "Blessed Joseph's sons (Gen 48).",
+    "story": "Gen.48.1-22"
    },
    {
     "t": "Joseph",
     "ref": "Heb.11.22",
-    "note": "Gave directions about his bones (Gen 50:25)."
+    "note": "Gave directions about his bones (Gen 50:25).",
+    "story": "Gen.50.15-26"
    },
    {
     "t": "Moses' parents",
     "ref": "Heb.11.23",
-    "note": "Hid him three months, not afraid of the king's edict (Exod 2:2)."
+    "note": "Hid him three months, not afraid of the king's edict (Exod 2:2).",
+    "story": "Exod.2.1-10"
    },
    {
     "t": "Moses",
     "ref": "Heb.11.24",
-    "note": "Chose mistreatment with God's people over Egypt's treasures."
+    "note": "Chose mistreatment with God's people over Egypt's treasures.",
+    "story": "Exod.2.11-25"
    },
    {
     "t": "Israel at the Red Sea",
     "ref": "Heb.11.29",
-    "note": "Crossed as on dry land (Exod 14:22)."
+    "note": "Crossed as on dry land (Exod 14:22).",
+    "story": "Exod.14.10-31"
    },
    {
     "t": "The walls of Jericho",
     "ref": "Heb.11.30",
-    "note": "Fell after being encircled seven days (Josh 6:20)."
+    "note": "Fell after being encircled seven days (Josh 6:20).",
+    "story": "Josh.6.1-27"
    },
    {
     "t": "Rahab",
     "ref": "Heb.11.31",
-    "note": "Welcomed the spies in peace (Josh 2)."
+    "note": "Welcomed the spies in peace (Josh 2).",
+    "story": "Josh.2.1-24"
    },
    {
     "t": "Gideon, Barak, Samson, Jephthah, David, Samuel and the prophets",
     "ref": "Heb.11.32",
-    "note": "\"Time would fail me to tell…\""
+    "note": "\"Time would fail me to tell…\"",
+    "story": "Heb.11.32-40"
    }
   ]
  },
@@ -3094,7 +3307,8 @@
     "place": "Cana",
     "lat": 32.8222,
     "lon": 35.3027,
-    "placeIndex": 278
+    "placeIndex": 278,
+    "story": "John.2.1-11"
    },
    {
     "t": "2. The official's son healed",
@@ -3103,7 +3317,8 @@
     "place": "Cana",
     "lat": 32.8222,
     "lon": 35.3027,
-    "placeIndex": 278
+    "placeIndex": 278,
+    "story": "John.4.46-54"
    },
    {
     "t": "3. The lame man at Bethesda",
@@ -3112,7 +3327,8 @@
     "place": "Bethesda",
     "lat": 31.7814,
     "lon": 35.2358,
-    "placeIndex": 214
+    "placeIndex": 214,
+    "story": "John.5.1-15"
    },
    {
     "t": "4. Feeding the five thousand",
@@ -3121,7 +3337,8 @@
     "place": "Tiberias",
     "lat": 32.7736,
     "lon": 35.5442,
-    "placeIndex": 1185
+    "placeIndex": 1185,
+    "story": "John.6.1-15"
    },
    {
     "t": "5. Walking on the water",
@@ -3130,7 +3347,8 @@
     "place": "Sea of Galilee",
     "lat": 32.8189,
     "lon": 35.59,
-    "placeIndex": 1055
+    "placeIndex": 1055,
+    "story": "John.6.16-21"
    },
    {
     "t": "6. The man born blind",
@@ -3139,7 +3357,8 @@
     "place": "Siloam",
     "lat": 31.7706,
     "lon": 35.235,
-    "placeIndex": 1116
+    "placeIndex": 1116,
+    "story": "John.9.1-41"
    },
    {
     "t": "7. Lazarus raised",
@@ -3148,7 +3367,8 @@
     "place": "Bethany",
     "lat": 31.7717,
     "lon": 35.2559,
-    "placeIndex": 194
+    "placeIndex": 194,
+    "story": "John.11.1-44"
    }
   ]
  },

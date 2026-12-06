@@ -59,13 +59,14 @@ import { loadNotes, noteMarks as noteMarksIn, pagesMentioning, useNotes, verseNo
 import type { Span } from './lib/refs';
 import PlansPage from './components/PlansPage';
 import PlanBar from './components/PlanBar';
+import PeriodCard from './components/PeriodCard';
 import ShareButton from './components/ShareButton';
 import { listenForAppLinks } from './lib/applinks';
 import NearMePanel, { FAR_MILES } from './components/NearMePanel';
 import type { Here } from './lib/location';
 import { milesBetween } from './lib/distance';
 import type { Plan } from './data/plans';
-import { cleanPlans, findPlan, getPlanProgress, mergePlans, nextDay, setPlanProgress, startPlan, tickStep, usePlanProgress } from './lib/plans';
+import { cleanPlans, findPlan, getPlanProgress, mergePlans, nextDay, passageIn, setPlanProgress, startPlan, stepItem, tickStep, usePlanProgress } from './lib/plans';
 import { listenForReminderTaps, scheduleReminders } from './lib/reminders';
 
 // the sign-in screens load only when someone opens them
@@ -134,6 +135,12 @@ export default function App() {
   // only one info card at a time (place, person, nation, or Hebrew/Greek word study)
   const [wordStudyOpen, setWordStudyOpen] = useState(false);
   const [nationId, setNationId] = useState<string | null>(null);
+  /** the period card, opened from the "Period N of 17" line above the chapter */
+  const [periodCard, setPeriodCard] = useState<string | null>(null);
+  // another card, or another chapter, puts it away
+  useEffect(() => {
+    if (personSlug || nationId || cardPlace) setPeriodCard(null);
+  }, [personSlug, nationId, cardPlace]);
   const [compareSet, setCompareSet] = useState<ParallelSet | null>(null);
   useEffect(() => {
     if (cardPlace) {
@@ -307,6 +314,7 @@ export default function App() {
 
   const book = getBook(loc.book);
   const currentPeriod = periodFor(loc.book, loc.chapter);
+  useEffect(() => setPeriodCard(null), [currentPeriod?.id]);
   const chosenTranslation = findTranslation(translationId);
   const translation = fallbackReason ? findTranslation(FALLBACK_TRANSLATION) : chosenTranslation;
   const journey = allJourneys().find((j) => j.id === journeyId) ?? null;
@@ -473,6 +481,7 @@ export default function App() {
   // ---- Study plans: a step opens its part of the app, and the plan bar under the reader walks you through the day
   const [planRun, setPlanRun] = useState<{ id: string; day: number; step: number } | null>(null);
   const runPlan = planRun ? findPlan(planRun.id) ?? null : null;
+  const planStep = runPlan && planRun ? runPlan.days[planRun.day]?.steps[planRun.step] : undefined;
   const openPlanStep = (plan: Plan, day: number, step: number) => {
     const s = plan.days[day]?.steps[step];
     if (!s) return;
@@ -481,7 +490,9 @@ export default function App() {
     // a reading is ticked once its last chapter is on screen (below); everything else when it opens
     // (looking ahead at a later day doesn't tick it)
     const ahead = day > nextDay(plan, getPlanProgress()[plan.id]);
-    if (!ahead && (s.k !== 'read' || s.from === s.to)) tickStep(plan, day, step);
+    const story = stepItem(s);
+    const longStory = !!story?.passage && story.passage.c2 > story.passage.c1;
+    if (!ahead && (s.k !== 'read' || s.from === s.to) && !longStory) tickStep(plan, day, step);
     const verse = (ref: string) => {
       const r = parseRef(ref);
       goTo(r.book, r.chapter, r.verse);
@@ -501,7 +512,16 @@ export default function App() {
         goToStop(j, s.i);
         setMapVisible(true);
       }
-    } else if (s.k === 'item') openList(s.list, s.i);
+    } else if (s.k === 'item' && story) {
+      // the whole story, highlighted in the reader (no list walkthrough: the plan bar does that job)
+      const { item, passage } = story;
+      setListPlaying(false);
+      if (passage) goTo(passage.book, passage.c1, null);
+      else verse(item.ref);
+      if (item.placeIndex != null) loadPlaces().then((ps) => setPlaceOverride(ps[item.placeIndex!]));
+      else if (item.lat != null && item.lon != null)
+        setPlaceOverride({ index: -1, name: item.place ?? item.t, lat: item.lat, lon: item.lon, type: 'region', confidence: 50 });
+    }
     else if (s.k === 'person') setPersonSlug(s.slug);
     else if (s.k === 'compare') {
       const set = PARALLELS.find((x) => x.id === s.id);
@@ -515,8 +535,10 @@ export default function App() {
   useEffect(() => {
     if (!runPlan || !planRun) return;
     const s = runPlan.days[planRun.day]?.steps[planRun.step];
-    if (s?.k === 'read' && loc.book === s.book && loc.chapter === s.to && planRun.day <= nextDay(runPlan, getPlanProgress()[runPlan.id]))
-      tickStep(runPlan, planRun.day, planRun.step);
+    const p = stepItem(s)?.passage;
+    const atEnd =
+      (s?.k === 'read' && loc.book === s.book && loc.chapter === s.to) || (!!p && loc.book === p.book && loc.chapter === p.c2);
+    if (atEnd && planRun.day <= nextDay(runPlan, getPlanProgress()[runPlan.id])) tickStep(runPlan, planRun.day, planRun.step);
   }, [loc.book, loc.chapter, planRun, runPlan]);
   // reminders follow your progress (in the apps); a tapped reminder opens its plan
   useEffect(() => {
@@ -965,6 +987,16 @@ export default function App() {
           />
         </label>
         <div className="topbar-actions">
+          <button
+            className={`btn${anyPage ? '' : ' active'}`}
+            onClick={() => {
+              setMenuOpen(false);
+              leavePages();
+            }}
+            aria-pressed={!anyPage}
+          >
+            Read
+          </button>
           {NOTES_ENABLED && (
             <button
               className={`btn${notesOpen ? ' active' : ''}`}
@@ -994,7 +1026,7 @@ export default function App() {
             onClick={() => {
               setMenuOpen(false);
               if (periodsOpen) closePeriods();
-              else openPeriods(currentPeriod?.id);
+              else openPeriods();
             }}
             aria-pressed={periodsOpen}
           >
@@ -1416,6 +1448,7 @@ export default function App() {
             error={error}
             geo={geo}
             selectedVerse={selectedVerse}
+            passage={runPlan && !lesson ? passageIn(stepItem(planStep)?.passage, loc.book, loc.chapter) : null}
             onSelectVerse={(v) => {
               setSelectedVerse(v);
               setPlaceOverride(null);
@@ -1445,7 +1478,12 @@ export default function App() {
             onCompare={setCompareSet}
             onPresent={presenting ? undefined : startPresenting}
             period={currentPeriod ?? null}
-            onOpenPeriod={openPeriods}
+            onOpenPeriod={(id) => {
+              setPersonSlug(null);
+              setNationId(null);
+              setCardPlace(null);
+              setPeriodCard(id);
+            }}
             noteMarks={chapterNoteMarks}
             onOpenNotes={(v) => {
               setSelectedVerse(v);
@@ -1543,7 +1581,11 @@ export default function App() {
               onStep={(d, i) => openPlanStep(runPlan, d, i)}
               onNextChapter={nextChapter}
               onOpenPlan={() => (window.location.hash = `plans/${runPlan.id}`)}
-              onClose={() => setPlanRun(null)}
+              onClose={() => {
+                // a journey stop opened by the plan goes with it
+                if (planStep?.k === 'stop') setJourneyId(null);
+                setPlanRun(null);
+              }}
             />
           )}
           {studyList && !lesson && (
@@ -1636,7 +1678,7 @@ export default function App() {
             {measure && (
               <DistancePanel measure={measure} road={road} onChange={setMeasure} onClose={() => setMeasure(null)} />
             )}
-            {journey && (
+            {journey && !(planStep?.k === 'stop' && !lesson) && (
               <JourneyPanel
                 journey={journey}
                 stopIndex={stopIndex}
@@ -1747,6 +1789,17 @@ export default function App() {
           onOpenPage={(id) => {
             setNationId(null);
             openNations(id);
+          }}
+        />
+      )}
+
+      {periodCard && !personSlug && !nationId && !cardPlace && (
+        <PeriodCard
+          id={periodCard}
+          onClose={() => setPeriodCard(null)}
+          onOpenPage={(id) => {
+            setPeriodCard(null);
+            openPeriods(id);
           }}
         />
       )}

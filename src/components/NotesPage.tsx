@@ -91,7 +91,7 @@ const snippet = (body: string) =>
     .trim()
     .slice(0, 120);
 
-export default function NotesPage({ route, onClose, onOpenRef, signedIn, onSignIn, onFollowMine, onStartLesson, translation, esvKey }: Props) {
+export default function NotesPage({ route, onOpenRef, signedIn, onSignIn, onFollowMine, onStartLesson, translation, esvKey }: Props) {
   const [exporting, setExporting] = useState<ExportTarget | null>(null);
   const download = (t: ExportTarget, label = 'Download') => (
     <button className="link-button notes-download small" onClick={() => setExporting(t)}>
@@ -662,12 +662,13 @@ export default function NotesPage({ route, onClose, onOpenRef, signedIn, onSignI
   const atStart = !view && !creating;
   return (
     <div className={`periods-page notes-page${atStart ? ' at-start' : ''}`}>
-      <div className="periods-bar">
-        <button className="bar-back" onClick={atStart || !signedIn ? onClose : () => go('notes')}>
-          {atStart || !signedIn ? '‹ Back to reading' : '‹ My Content'}
-        </button>
-        <span className="bar-title">My Content</span>
-      </div>
+      {!atStart && signedIn && (
+        <div className="periods-bar">
+          <button className="bar-back" onClick={() => go('notes')}>
+            ‹ My Content
+          </button>
+        </div>
+      )}
       <div className="notes-layout">
         {signedIn && sidebar}
         <main className="notes-main">{main}</main>

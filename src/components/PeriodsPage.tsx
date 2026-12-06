@@ -40,7 +40,7 @@ function matches(p: Period, q: string) {
     .every((w) => hay.includes(w));
 }
 
-export default function PeriodsPage({ focusId, currentId, onRead, onFollowJourney, onOpenList, onClose }: Props) {
+export default function PeriodsPage({ focusId, currentId, onRead, onFollowJourney, onOpenList }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [era, setEra] = useState<Era>('all');
@@ -74,13 +74,6 @@ export default function PeriodsPage({ focusId, currentId, onRead, onFollowJourne
 
   return (
     <div className="periods-page" ref={ref}>
-      {/* stays pinned to the top while scrolling */}
-      <div className="periods-bar">
-        <button className="bar-back" onClick={onClose}>
-          ‹ Back to reading
-        </button>
-        <span className="bar-title">Periods of Bible History</span>
-      </div>
       <section className="hero people-hero periods-hero">
         <div className="hero-text">
           <h1>Periods of Bible History</h1>

@@ -23,6 +23,8 @@ interface Props {
   error: string | null;
   geo: ChapterGeo | null;
   selectedVerse: number | null;
+  /** verses to mark as the passage being studied (a study plan's story) */
+  passage?: { from: number; to: number } | null;
   onSelectVerse: (v: number | null) => void;
   onSelectPlace: (verse: number, place: Place) => void;
   /** people named in each verse */
@@ -110,6 +112,7 @@ export default function Reader({
   error,
   geo,
   selectedVerse,
+  passage,
   onSelectVerse,
   onSelectPlace,
   people: chapterPeople,
@@ -147,6 +150,14 @@ export default function Reader({
   useEffect(() => {
     if (selectedVerse == null) containerRef.current?.scrollTo({ top: 0 });
   }, [book, chapter]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // a study plan's story: open at its first verse
+  const passageFrom = passage?.from;
+  useEffect(() => {
+    if (selectedVerse != null || !passageFrom || passageFrom <= 1) return;
+    const el = containerRef.current?.querySelector(`[data-verse="${passageFrom}"]`);
+    el?.scrollIntoView({ block: 'start' });
+  }, [passageFrom, verses]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="reader" ref={containerRef}>
@@ -200,6 +211,7 @@ export default function Reader({
           {verses.map((v) => {
             const places = geo?.byVerse.get(v.verse) ?? [];
             const selected = selectedVerse === v.verse;
+            const inPassage = !!passage && v.verse >= passage.from && v.verse <= passage.to;
             const journeys = selected ? journeysAtVerse(book, chapter, v.verse) : [];
             // several items can share a verse (the fruit of the Spirit): show the open one, not the first
             const lists = (selected ? listsAtVerse(book, chapter, v.verse) : []).map((x) =>
@@ -211,7 +223,7 @@ export default function Reader({
               <Fragment key={v.verse}>
                 <p
                   data-verse={v.verse}
-                  className={`verse${selected ? ' selected' : ''}${places.length ? ' has-places' : ''}`}
+                  className={`verse${selected ? ' selected' : ''}${places.length ? ' has-places' : ''}${inPassage ? ' in-passage' : ''}`}
                   onClick={() => onSelectVerse(selected ? null : v.verse)}
                   role="button"
                   tabIndex={0}

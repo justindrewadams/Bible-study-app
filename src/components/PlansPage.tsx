@@ -38,7 +38,7 @@ const openPlan = (id?: string) => {
   window.location.hash = id ? `plans/${id}` : 'plans';
 };
 
-export default function PlansPage({ route, signedIn, onOpenStep, onClose }: Props) {
+export default function PlansPage({ route, signedIn, onOpenStep }: Props) {
   const id = route.startsWith('#plans/') ? decodeURIComponent(route.slice('#plans/'.length)) : null;
   const progress = usePlanProgress();
   const ref = useRef<HTMLDivElement>(null);
@@ -49,17 +49,14 @@ export default function PlansPage({ route, signedIn, onOpenStep, onClose }: Prop
 
   return (
     <div className="periods-page plans-page" ref={ref}>
-      <div className="periods-bar">
-        <button className="bar-back" onClick={onClose}>
-          ‹ Back to reading
-        </button>
-        {plan ? (
-          <button className="link-button plans-crumb" onClick={() => openPlan()}>
-            All plans
+      {plan && (
+        <div className="periods-bar">
+          <button className="bar-back" onClick={() => openPlan()}>
+            ‹ All plans
           </button>
-        ) : null}
-        <span className="bar-title">{plan ? plan.title : 'Study plans'}</span>
-      </div>
+          <span className="bar-title">{plan.title}</span>
+        </div>
+      )}
       {id && !plan ? (
         <div className="periods-inner">
           <p className="muted">This plan isn’t available. It may have been one of your own journeys or lists that was deleted.</p>

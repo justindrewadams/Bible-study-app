@@ -27,7 +27,7 @@ function matches(n: Nation, q: string) {
     .every((w) => hay.includes(w));
 }
 
-export default function NationsPage({ focusId, onOpenPerson, onShowOnMap, onRead, onClose }: Props) {
+export default function NationsPage({ focusId, onOpenPerson, onShowOnMap, onRead }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [family, setFamily] = useState<FamilyFilter>('all');
@@ -67,13 +67,6 @@ export default function NationsPage({ focusId, onOpenPerson, onShowOnMap, onRead
 
   return (
     <div className="periods-page nations-page" ref={ref}>
-      <div className="periods-bar">
-        <button className="bar-back" onClick={onClose}>
-          ‹ Back to reading
-        </button>
-        <span className="bar-title">Nations of the Bible</span>
-      </div>
-
       <section className="hero people-hero nations-hero">
         <div className="hero-text">
           <h1>Nations of the Bible</h1>
