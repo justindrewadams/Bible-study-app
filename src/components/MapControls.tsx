@@ -10,15 +10,37 @@ interface Props {
   /** Near me is open */
   nearMe?: boolean;
   onToggleNearMe?: () => void;
+  /** every place in the open book is on the map */
+  bookPlaces?: boolean;
+  onToggleBookPlaces?: () => void;
 }
 
-export default function MapControls({ settings, onChange, measuring, onToggleMeasure, nearMe, onToggleNearMe }: Props) {
+export default function MapControls({
+  settings,
+  onChange,
+  measuring,
+  onToggleMeasure,
+  nearMe,
+  onToggleNearMe,
+  bookPlaces,
+  onToggleBookPlaces,
+}: Props) {
   const [open, setOpen] = useState(false);
   const set = <K extends keyof MapSettings>(k: K, v: MapSettings[K]) => onChange({ ...settings, [k]: v });
   const modernOn = settings.modern !== 'off';
 
   return (
     <div className="map-controls">
+      {onToggleBookPlaces && (
+        <button
+          className={`overlay-toggle book-toggle${bookPlaces ? ' on' : ''}`}
+          onClick={onToggleBookPlaces}
+          title="Show every place mentioned in this book on the map"
+          aria-pressed={!!bookPlaces}
+        >
+          <span aria-hidden="true">⌖</span> <span className="wide-only">All in </span>Book
+        </button>
+      )}
       <button
         className={`overlay-toggle${modernOn ? ' on' : ''}`}
         onClick={() => set('modern', modernOn ? 'off' : 'labels')}

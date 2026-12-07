@@ -16,7 +16,7 @@ import {
   translationNotice,
   type Verse,
 } from './lib/bible';
-import { loadChapterGeo, placesForVerse, type ChapterGeo, type Place } from './lib/geo';
+import { loadBookPlaces, loadChapterGeo, placesForVerse, type ChapterGeo, type Place } from './lib/geo';
 import { allJourneys, isMine, JOURNEYS, parseRef, type Journey } from './lib/journeys';
 import { usePersistentState } from './lib/usePersistentState';
 import MapView, { DEFAULT_MAP_SETTINGS, MapErrorBoundary, type MapFocus, type MapSettings } from './components/MapView';
@@ -116,6 +116,20 @@ export default function App() {
   const [playing, setPlaying] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [bookPlacesOpen, setBookPlacesOpen] = useState(false);
+  // the map's "Book" toggle: every place in the open book on the map
+  const [bookOnMap, setBookOnMap] = useState(false);
+  const [bookMapPlaces, setBookMapPlaces] = useState<Place[] | null>(null);
+  useEffect(() => {
+    if (!bookOnMap) {
+      setBookMapPlaces(null);
+      return;
+    }
+    let cancelled = false;
+    loadBookPlaces(loc.book).then((r) => !cancelled && setBookMapPlaces(r.map((x) => x.place)));
+    return () => {
+      cancelled = true;
+    };
+  }, [bookOnMap, loc.book]);
   const [cardPlace, setCardPlace] = useState<Place | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [personSlug, setPersonSlug] = useState<string | null>(null);
@@ -1624,6 +1638,7 @@ export default function App() {
             <MapView
               settings={mapSettings}
               chapterPlaces={geo?.all ?? []}
+              bookPlaces={bookOnMap ? bookMapPlaces : null}
               focus={focus}
               journey={journey}
               stopIndex={stopIndex}
@@ -1650,6 +1665,15 @@ export default function App() {
               onToggleMeasure={() => {
                 setNearMe(null);
                 setMeasure(measure ? null : { a: null, b: null });
+              }}
+              bookPlaces={bookOnMap}
+              onToggleBookPlaces={() => {
+                if (!bookOnMap) {
+                  // let the map frame the whole book rather than the selected verse
+                  setSelectedVerse(null);
+                  setPlaceOverride(null);
+                }
+                setBookOnMap(!bookOnMap);
               }}
               nearMe={!!nearMe}
               onToggleNearMe={() => {

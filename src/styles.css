@@ -5048,6 +5048,14 @@ mark.list-word {
 
 .chapter-head .chapter-title {
   margin-right: auto;
+  white-space: nowrap;
+}
+
+/* with many tools, the buttons wrap onto a second line rather than squeezing the title */
+.chapter-head {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 6px;
 }
 
 .chapter-head .text-prefs {

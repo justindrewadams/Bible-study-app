@@ -118,6 +118,8 @@ export interface MapFocus {
 interface Props {
   settings: MapSettings;
   chapterPlaces: Place[];
+  /** when set, every place in the open book, shown instead of the chapter's (whatever the layer setting) */
+  bookPlaces?: Place[] | null;
   focus: MapFocus | null;
   journey: Journey | null;
   stopIndex: number;
@@ -590,7 +592,8 @@ function JourneyLayer({
 
 export default function MapView({
   settings,
-  chapterPlaces,
+  chapterPlaces: chapterOnly,
+  bookPlaces,
   focus,
   journey,
   stopIndex,
@@ -605,6 +608,7 @@ export default function MapView({
   onOpenSpot,
   you,
 }: Props) {
+  const chapterPlaces = bookPlaces ?? chapterOnly;
   const base = BASE_LAYERS[settings.base];
   const modern = settings.modern !== 'off' ? MODERN_LAYERS[settings.modern] : null;
   const measured = [measure?.a, measure?.b].filter((p): p is Place => !!p);
@@ -648,7 +652,7 @@ export default function MapView({
         />
       )}
       <PlaceAndRegionLabels
-        places={settings.chapterPlaces ? shownPlaces : []}
+        places={settings.chapterPlaces || bookPlaces ? shownPlaces : []}
         showRegions={settings.regions}
         testament={testament}
         avoid={avoid}
