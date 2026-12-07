@@ -84,3 +84,29 @@ export function placesForVerse(
   }
   return { places: [], inferred: true };
 }
+
+export interface BookPlace {
+  place: Place;
+  /** where the book first names it */
+  first: { chapter: number; verse: number };
+  /** how many verses of the book name it */
+  count: number;
+}
+
+/** Every distinct place the book names, in order of first mention. */
+export async function loadBookPlaces(osis: string): Promise<BookPlace[]> {
+  const [places, idx] = await Promise.all([loadPlaces(), loadBookIndex(osis)]);
+  const found = new Map<number, BookPlace>();
+  const chapters = Object.keys(idx).map(Number).sort((a, b) => a - b);
+  for (const ch of chapters) {
+    const verses = Object.keys(idx[String(ch)]).map(Number).sort((a, b) => a - b);
+    for (const v of verses) {
+      for (const i of new Set(idx[String(ch)][String(v)])) {
+        const hit = found.get(i);
+        if (hit) hit.count++;
+        else found.set(i, { place: places[i], first: { chapter: ch, verse: v }, count: 1 });
+      }
+    }
+  }
+  return [...found.values()];
+}

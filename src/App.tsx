@@ -24,6 +24,7 @@ import MapControls from './components/MapControls';
 import Reader from './components/Reader';
 import JourneyPanel, { useJourneyLegs } from './components/JourneyPanel';
 import PlaceCard from './components/PlaceCard';
+import BookPlaces from './components/BookPlaces';
 import { loadPlaces } from './lib/geo';
 import PeriodsPage from './components/PeriodsPage';
 import PeoplePage from './components/PeoplePage';
@@ -114,6 +115,7 @@ export default function App() {
   const [stopIndex, setStopIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [bookPlacesOpen, setBookPlacesOpen] = useState(false);
   const [cardPlace, setCardPlace] = useState<Place | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [personSlug, setPersonSlug] = useState<string | null>(null);
@@ -675,6 +677,7 @@ export default function App() {
     cardPlace ||
     wordStudyOpen ||
     settingsOpen ||
+    bookPlacesOpen ||
     accountStart ||
     verseNotesAtVerse != null
   );
@@ -1383,33 +1386,29 @@ export default function App() {
                   />
                 )}
               </div>
-              {selectedInfo.places.length ? (
-                <div>
-                  {selectedInfo.inferred ? 'No place named here — last mentioned: ' : 'Places: '}
-                  {selectedInfo.places.map((p, i) => (
-                    <button
-                      key={p.index}
-                      className="link"
-                      onClick={() => {
-                        setPlaceOverride(p);
-                        if (p.index >= 0) setCardPlace(p);
-                      }}
-                    >
-                      {p.name}
-                      {i < selectedInfo.places.length - 1 ? ',' : ''}
-                    </button>
-                  ))}
-                  {selectedInfo.inferred && selectedInfo.from && (
-                    <span className="muted">
-                      {' '}
-                      ({selectedInfo.from.chapter !== loc.chapter ? `ch. ${selectedInfo.from.chapter}, ` : ''}v.{' '}
-                      {selectedInfo.from.verse})
-                    </span>
-                  )}
-                </div>
-              ) : (
-                <div className="muted">No places are mentioned in this chapter up to this verse.</div>
-              )}
+              <div className="verse-info-places">
+                {!selectedInfo.inferred && selectedInfo.places.length > 0 && (
+                  <span>
+                    Places:{' '}
+                    {selectedInfo.places.map((p, i) => (
+                      <button
+                        key={p.index}
+                        className="link"
+                        onClick={() => {
+                          setPlaceOverride(p);
+                          if (p.index >= 0) setCardPlace(p);
+                        }}
+                      >
+                        {p.name}
+                        {i < selectedInfo.places.length - 1 ? ',' : ''}
+                      </button>
+                    ))}
+                  </span>
+                )}
+                <button className="word-study-btn" onClick={() => setBookPlacesOpen(true)}>
+                  All places mentioned in {book.name}
+                </button>
+              </div>
               {(chapterPeople.get(selectedVerse) ?? []).length > 0 && (
                 <div className="verse-info-people">
                   People:{' '}
@@ -1823,6 +1822,24 @@ export default function App() {
             setPlaying(false);
             goToStop(j, i);
             if (isNarrow()) setCardPlace(null);
+          }}
+        />
+      )}
+
+      {bookPlacesOpen && (
+        <BookPlaces
+          book={loc.book}
+          bookName={book.name}
+          onClose={() => setBookPlacesOpen(false)}
+          onPlace={(p) => {
+            setBookPlacesOpen(false);
+            setPlaceOverride(p);
+            setCardPlace(p);
+          }}
+          onGo={(chapter, verse, p) => {
+            setBookPlacesOpen(false);
+            goTo(loc.book, chapter, verse);
+            setPlaceOverride(p);
           }}
         />
       )}

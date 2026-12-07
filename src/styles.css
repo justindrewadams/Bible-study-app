@@ -9847,3 +9847,45 @@ button.hd-person:hover {
     inset 0 -5px 0 var(--c);
   font-weight: 700;
 }
+
+/* ---------- All places in the open book ---------- */
+
+.verse-info-places {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.book-places-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.book-places-head h2 {
+  margin: 0;
+}
+
+.book-places-tools {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+
+.book-places-tools input {
+  flex: 1;
+  min-width: 0;
+}
+
+.book-places-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.book-places-list li {
+  padding: 5px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 18%, transparent);
+}
