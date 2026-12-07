@@ -40,6 +40,8 @@ interface Props {
   onCompare: (set: ParallelSet) => void;
   /** start presenting mode (computers only; hidden on phones) */
   onPresent?: () => void;
+  /** open the list of every place the book names */
+  onBookPlaces?: () => void;
   period: Period | null;
   onOpenPeriod: (id: string) => void;
   /** shown above the text (e.g. which part of a chapter, or why another version is shown) */
@@ -124,6 +126,7 @@ export default function Reader({
   onOpenListItem,
   onCompare,
   onPresent,
+  onBookPlaces,
   period,
   onOpenPeriod,
   before,
@@ -168,6 +171,11 @@ export default function Reader({
         <button className="hymns-btn" onClick={() => setHymnsOpen(true)} title="Hymns for this chapter">
           <span aria-hidden="true">♪</span> Hymns
         </button>
+        {onBookPlaces && (
+          <button className="hymns-btn" onClick={onBookPlaces} title={`All places mentioned in ${bookName}`}>
+            <span aria-hidden="true">⌖</span> Places
+          </button>
+        )}
         {onPresent && (
           <button
             className="hymns-btn present-btn"

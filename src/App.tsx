@@ -1476,6 +1476,7 @@ export default function App() {
             onOpenListItem={(l, i) => openList(l.id, i)}
             onCompare={setCompareSet}
             onPresent={presenting ? undefined : startPresenting}
+            onBookPlaces={presenting ? undefined : () => setBookPlacesOpen(true)}
             period={currentPeriod ?? null}
             onOpenPeriod={(id) => {
               setPersonSlug(null);
