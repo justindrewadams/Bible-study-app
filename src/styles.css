@@ -8159,6 +8159,20 @@ button.hd-person:hover {
 .note-text blockquote p:last-child {
   margin-bottom: 0;
 }
+/* text sizes (A− / A+ in the writing box; {+1|words} in the saved note) */
+.ts-m2 {
+  font-size: 0.75em;
+}
+.ts-m1 {
+  font-size: 0.875em;
+}
+.ts-p1 {
+  font-size: 1.25em;
+}
+.ts-p2 {
+  font-size: 1.5em;
+  line-height: 1.35;
+}
 /* outlines: points under points */
 .note-text li > ul,
 .note-text li > ol {
@@ -8263,6 +8277,21 @@ button.hd-person:hover {
   height: 20px;
   margin: 0 4px;
   background: var(--hair);
+}
+.rt-size {
+  font-weight: 700;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+.rt-size small {
+  font-size: 0.8em;
+  margin-left: 1px;
+}
+.rt-size-now {
+  min-width: 22px;
+  text-align: center;
+  font: 600 0.72rem var(--sans);
+  color: var(--muted);
 }
 .rt-u {
   text-decoration: underline;

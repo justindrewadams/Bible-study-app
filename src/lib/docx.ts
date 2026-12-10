@@ -6,6 +6,7 @@
 import type { Block, ExportDoc, Run } from './exportDoc';
 import { readUrl } from './exportDoc';
 import { spanLabel } from './refs';
+import { TEXT_SIZE_SCALE } from './noteFormat';
 
 const esc = (s: string) =>
   s
@@ -31,7 +32,9 @@ class Writer {
   runs(runs: Run[], extra = ''): string {
     return runs
       .map((r) => {
-        const props = `${r.b ? '<w:b/>' : ''}${r.i ? '<w:i/>' : ''}${r.u ? '<w:u w:val="single"/>' : ''}${extra}`;
+        // sizes against the document's normal 11.5pt (w:sz counts half-points)
+        const size = r.size ? `<w:sz w:val="${Math.round(23 * TEXT_SIZE_SCALE[r.size])}"/><w:szCs w:val="${Math.round(23 * TEXT_SIZE_SCALE[r.size])}"/>` : '';
+        const props = `${r.b ? '<w:b/>' : ''}${r.i ? '<w:i/>' : ''}${r.u ? '<w:u w:val="single"/>' : ''}${size}${extra}`;
         const br = r.br ? '<w:r><w:br/></w:r>' : '';
         const t = `<w:t xml:space="preserve">${esc(r.text)}</w:t>`;
         if (r.href) {

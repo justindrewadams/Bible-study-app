@@ -25,6 +25,7 @@ import {
   type ExportDoc,
   type Run,
 } from '../lib/exportDoc';
+import { TEXT_SIZE_SCALE } from '../lib/noteFormat';
 import { noteSpan, useNotes } from '../lib/notes';
 import { spanLabel } from '../lib/refs';
 
@@ -224,6 +225,7 @@ function runs(list: Run[]): ReactNode[] {
     let node: ReactNode = r.text;
     if (r.i) node = <em>{node}</em>;
     if (r.u) node = <u>{node}</u>;
+    if (r.size) node = <span style={{ fontSize: `${TEXT_SIZE_SCALE[r.size]}em` }}>{node}</span>;
     if (r.b) node = <strong>{node}</strong>;
     if (r.href) node = <a href={r.href}>{node}</a>;
     return (
