@@ -7,6 +7,8 @@ import { BOOKS, getBook, type Book } from '../data/books';
 import { NATIONS, type Nation } from '../data/nations';
 import { PERIODS, type Period } from '../data/periods';
 import { SPOTS, type Spot } from '../data/jerusalem';
+import { BIBLE_MAPS, type BibleMap } from '../data/bibleMaps';
+import { PLAN_NAMES } from '../data/mapPlans';
 import type { Hymn } from '../data/hymns';
 import { loadPlaces, type Place } from './geo';
 import { JOURNEYS, type Journey } from './journeys';
@@ -134,6 +136,11 @@ export interface HymnResult {
 export interface SpotResult {
   spot: Spot;
 }
+export interface MapResult {
+  map: BibleMap;
+  /** what matched, when not the title */
+  text?: string;
+}
 
 export interface SearchResults {
   query: string;
@@ -147,6 +154,8 @@ export interface SearchResults {
   hymns: HymnResult[];
   /** places on the "Jerusalem in Jesus' Day" page */
   spots: SpotResult[];
+  /** Bible maps and plans (#maps) */
+  maps: MapResult[];
 }
 
 // ---------------------------------------------------------------- the index (built once)
@@ -232,7 +241,7 @@ export function parseReference(q: string): RefResult[] {
 export function search(index: Index, query: string): SearchResults {
   const nq = norm(query).trim().replace(/\s+/g, ' ');
   const toks = tokens(query);
-  const empty: SearchResults = { query, refs: [], people: [], places: [], journeys: [], lists: [], periods: [], nations: [], hymns: [], spots: [] };
+  const empty: SearchResults = { query, refs: [], people: [], places: [], journeys: [], lists: [], periods: [], nations: [], hymns: [], spots: [], maps: [] };
   if (nq.length < 2 || !toks.length) return empty;
   const textHit = (s: string | undefined) => !!s && hasAll(norm(s), toks);
 
@@ -359,6 +368,11 @@ export function search(index: Index, query: string): SearchResults {
     nations,
     hymns,
     spots: SPOTS.filter((sp) => [sp.name, ...(sp.aka ?? [])].some(textHit)).map((spot) => ({ spot })),
+    maps: BIBLE_MAPS.flatMap((m): MapResult[] => {
+      if (textHit(m.title) || (/^(bible )?maps?$/.test(nq) )) return [{ map: m }];
+      const named = [...(m.areas ?? []).map((a) => a.name), ...(m.routes ?? []).map((r) => r.name), ...(PLAN_NAMES[m.id] ?? [])].find(textHit);
+      return named ? [{ map: m, text: named }] : [];
+    }),
   };
 }
 

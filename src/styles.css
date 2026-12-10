@@ -10222,3 +10222,753 @@ button.hd-person:hover {
 .mine-view-list li.lesson-page-start {
   flex-wrap: wrap;
 }
+
+/* =====================================================================
+   Bible maps (#maps): the maps drawn on the app's map, their panel, the Maps page and its plans
+   ===================================================================== */
+
+/* places on a Bible map */
+.bm-pt {
+  position: relative;
+}
+
+.bm-pt i {
+  position: absolute;
+  inset: 2px;
+  background: #fff;
+  border: 2px solid #111;
+}
+
+.bm-pt.bm-capital i {
+  inset: 0;
+  background: #111;
+  outline: 2px solid #fff;
+}
+
+.bm-pt.bm-mount i {
+  inset: 0;
+  border: 0;
+  background: #6b4f2a;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.bm-pt span {
+  position: absolute;
+  white-space: nowrap;
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 12px;
+  line-height: 1;
+  color: #111;
+  pointer-events: none;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 3px #fff,
+    0 0 5px #fff;
+}
+
+.bm-pt.bm-right span {
+  left: 15px;
+  top: -1px;
+}
+
+.bm-pt.bm-left span {
+  right: 15px;
+  top: -1px;
+}
+
+.bm-pt.bm-top span {
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.bm-pt.bm-bottom span {
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.bm-pt.bm-capital span {
+  font-size: 13px;
+}
+
+.bm-pt.bm-water span,
+.bm-pt.bm-region span {
+  transform: translate(-50%, -50%);
+  left: 0;
+  top: 0;
+  right: auto;
+  bottom: auto;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.bm-pt.bm-water span {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 13px;
+  color: #1f4f7a;
+}
+
+.bm-pt.bm-region span {
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(17, 17, 17, 0.62);
+}
+
+.bm-pt.on i {
+  background: var(--sky);
+  transform: scale(1.35);
+}
+
+.bm-pt.on span {
+  color: #0b3d6b;
+}
+
+.bm-pt.bm-region.on span,
+.bm-pt.bm-water.on span {
+  background: var(--sky);
+  color: #111;
+  text-shadow: none;
+  padding: 2px 4px;
+}
+
+/* names of lands */
+.bm-area-label span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--c) 70%, #000);
+  pointer-events: none;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 4px #fff,
+    0 0 6px rgba(255, 255, 255, 0.95);
+}
+
+.bm-area-label.faint span {
+  font-weight: 700;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.bm-area-label.on span {
+  font-size: 13px;
+}
+
+/* the panel over the map */
+.bible-map-panel {
+  --c: #111;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - 70px);
+}
+
+.bm-kicker {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.bm-body {
+  overflow-y: auto;
+  min-height: 0;
+  margin: 6px -4px 0;
+  padding: 0 4px;
+}
+
+.bm-summary {
+  margin: 0 0 8px;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bm-summary.open {
+  display: block;
+}
+
+.bm-more {
+  float: right;
+}
+
+.bm-key {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.bm-key button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 3px 7px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--hair);
+  cursor: pointer;
+}
+
+.bm-key button:hover {
+  border-color: var(--line);
+}
+
+.bm-key button.on {
+  background: var(--select);
+  border-color: var(--line);
+}
+
+.bm-sw {
+  flex: none;
+  width: 14px;
+  height: 11px;
+  background: color-mix(in srgb, var(--c) 45%, transparent);
+  border: 2px solid var(--c);
+}
+
+.bm-sw.faint {
+  background: color-mix(in srgb, var(--c) 15%, transparent);
+  border-style: dashed;
+}
+
+.bm-sw.route {
+  height: 0;
+  border-width: 2px 0 0;
+  border-top: 4px solid var(--c);
+  background: none;
+}
+
+.bm-sw.route.faint {
+  border-top-style: dashed;
+}
+
+.bm-hint {
+  margin: 0 0 6px;
+}
+
+.bm-picked {
+  border-left: 4px solid var(--sky);
+  padding: 2px 0 2px 10px;
+  margin-bottom: 8px;
+}
+
+.bm-picked-name {
+  font-weight: 800;
+}
+
+.bm-picked p {
+  margin: 2px 0 4px;
+  line-height: 1.4;
+}
+
+.bm-picked-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.bm-caution {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.bm-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 8px;
+}
+
+.bm-ref {
+  font: inherit;
+  font-size: 0.78rem;
+  text-align: left;
+  padding: 3px 7px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--hair);
+  cursor: pointer;
+}
+
+.bm-ref:hover {
+  border-color: var(--line);
+  background: var(--select);
+}
+
+.bm-ref .pc-ref {
+  white-space: nowrap;
+}
+
+.bm-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+
+.bm-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hair);
+}
+
+.bm-nav .btn {
+  padding: 4px 10px;
+}
+
+.bm-profile {
+  margin: 0 0 8px;
+}
+
+.bm-profile svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid var(--hair);
+  background: #eef5fb;
+}
+
+.bm-profile text {
+  font-family: var(--sans);
+  font-size: 8.5px;
+  font-weight: 800;
+  fill: #222;
+}
+
+.bm-profile .bm-prof-note {
+  font-weight: 600;
+  fill: #4a6d8c;
+}
+
+.bm-prof-land {
+  fill: #c9b27c;
+  stroke: #6b4f2a;
+  stroke-width: 1.2;
+}
+
+.bm-prof-sea {
+  stroke: #4a6d8c;
+  stroke-width: 0.8;
+  stroke-dasharray: 3 3;
+}
+
+.bm-prof-water {
+  stroke: #3a86c8;
+  stroke-width: 3;
+}
+
+.bm-profile figcaption {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.maps-toggle .wide-only {
+  display: inline;
+}
+
+@media (max-width: 860px) {
+  .bible-map-panel {
+    max-height: 52%;
+  }
+
+  .bm-kicker {
+    display: none;
+  }
+
+  .bible-map-panel .jp-era {
+    display: block;
+    font-size: 0.74rem;
+  }
+
+  .bm-summary {
+    -webkit-line-clamp: 2;
+    font-size: 0.84rem;
+  }
+
+  .bm-pt span,
+  .bm-area-label span {
+    font-size: 10.5px;
+  }
+
+  .bm-pt.bm-region span {
+    font-size: 9.5px;
+  }
+}
+
+/* the Maps page */
+.maps-hero .hero-text {
+  background: color-mix(in srgb, var(--leaf) 45%, var(--paper));
+}
+
+.bm-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.bm-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--border);
+  cursor: pointer;
+}
+
+.bm-card:hover,
+.bm-card:focus-visible {
+  background: var(--select);
+}
+
+.bm-thumb {
+  aspect-ratio: 160 / 110;
+  background: #efe6cf;
+  border-bottom: var(--border);
+  overflow: hidden;
+}
+
+.bm-thumb.roman {
+  background: #e4ead6;
+}
+
+.bm-thumb svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bm-thumb.plan {
+  background: #f6f1e4;
+  pointer-events: none;
+}
+
+.bm-thumb.plan .jplan {
+  border: 0;
+}
+
+.bm-thumb.plan text {
+  display: none;
+}
+
+.th-pt {
+  fill: #111;
+}
+
+.th-pt.cap {
+  fill: #b03a2e;
+}
+
+.th-region {
+  fill: none;
+  stroke: rgba(17, 17, 17, 0.35);
+  stroke-width: 1;
+}
+
+.th-wall {
+  fill: #e4d6b8;
+  stroke: #6b5a44;
+  stroke-width: 3;
+}
+
+.th-temple {
+  fill: #c9a227;
+  stroke: #111;
+  stroke-width: 1.5;
+}
+
+.th-valley {
+  fill: none;
+  stroke: #b9c9b0;
+  stroke-width: 8;
+}
+
+.bm-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px 10px;
+}
+
+.bm-card-title {
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.bm-card-era {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.bm-card-go {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.bm-back {
+  margin-bottom: 10px;
+}
+
+.bm-plan-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.bm-plan-head h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.bm-plan-summary {
+  max-width: 60em;
+  line-height: 1.5;
+}
+
+.bm-refs.page {
+  margin-top: 14px;
+}
+
+.bm-refs.page .bm-ref {
+  font-size: 0.85rem;
+}
+
+/* extra plan drawing */
+.j-veil.wide {
+  stroke-width: 5;
+}
+
+.j-pointer {
+  stroke: #7a6a52;
+  stroke-width: 1;
+}
+
+.j-altar.bronze {
+  fill: #b08d57;
+}
+
+.j-label.light {
+  fill: #fff;
+}
+
+.j-wing {
+  fill: none;
+  stroke: #c9a227;
+  stroke-width: 3;
+}
+
+.j-tunnel {
+  fill: none;
+  stroke: #3a86c8;
+  stroke-width: 3;
+  stroke-dasharray: 5 3;
+}
+
+.j-broad {
+  fill: none;
+  stroke: #6b5a44;
+  stroke-width: 11;
+  opacity: 0.55;
+}
+
+.j-terrace {
+  stroke: #6b5a44;
+  stroke-width: 3;
+}
+
+.j-district.strong {
+  fill: rgba(201, 162, 39, 0.22);
+}
+
+.jh.on .j-tunnel,
+.jh.on .j-broad,
+.jh.on .j-terrace,
+.jh.on .j-wing {
+  stroke: #1f5fbf;
+}
+
+.jh.on .j-pointer {
+  stroke: #1f5fbf;
+  stroke-width: 2;
+}
+
+@media (prefers-color-scheme: dark) {
+  .bm-thumb {
+    background: #3a3426;
+  }
+
+  .bm-thumb.plan {
+    background: #f6f1e4;
+  }
+
+  .bm-thumb.roman {
+    background: #33392a;
+  }
+
+  .th-pt {
+    fill: #f2f2f2;
+  }
+
+  .th-region {
+    stroke: rgba(255, 255, 255, 0.4);
+  }
+}
+
+/* Bible maps: compact panel, de-cluttered names */
+.bm-pt span.bm-hide,
+.bm-area-label span.bm-hide {
+  visibility: hidden;
+}
+
+.bible-map-panel {
+  width: min(360px, calc(100% - 20px));
+}
+
+.bm-summary {
+  -webkit-line-clamp: 2;
+}
+
+.bm-details {
+  border-top: 1px solid var(--hair);
+  padding-top: 8px;
+}
+
+.bm-details-btn {
+  display: block;
+  margin: 0 0 6px;
+  text-align: left;
+}
+
+.bible-map-panel .jp-head .jp-title {
+  line-height: 1.2;
+}
+
+@media (min-width: 861px) {
+  .bm-key button {
+    font-size: 0.76rem;
+    padding: 2px 6px;
+  }
+}
+
+@media (max-width: 860px) {
+  .bible-map-active .layout {
+    grid-template-rows: 50vh 1fr;
+  }
+
+  .bible-map-active.map-hidden .layout {
+    grid-template-rows: 1fr;
+  }
+
+  .bible-map-panel {
+    max-height: 58%;
+  }
+
+  /* the key: one row that scrolls sideways */
+  .bible-map-panel .bm-key {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .bible-map-panel .bm-key button {
+    white-space: nowrap;
+  }
+
+  .bible-map-panel .bm-nav {
+    padding-top: 6px;
+  }
+}
+
+/* "Maps" joined the header tabs: tighter tabs (and two slightly narrower menus at 1440) keep one row
+   (re-measure if the header changes) */
+@media (min-width: 1440px) and (max-width: 1599px) {
+  .topbar .topbar-actions > .btn.btn {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .topbar .nav select:first-of-type {
+    width: 124px;
+  }
+  .topbar .translation {
+    width: 90px;
+  }
+  .topbar .list-select {
+    width: 88px;
+  }
+}
+@media (min-width: 1600px) and (max-width: 1797px) {
+  .topbar .topbar-actions > .btn.btn {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+}
+@media (min-width: 1600px) and (max-width: 1719px) {
+  .topbar .translation {
+    width: 104px;
+  }
+}
+@media (min-width: 1800px) and (max-width: 1919px) {
+  .topbar .topbar-actions > .btn.btn {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+
+@media (max-width: 860px) {
+  /* phones: the map gets most of the room; the description waits behind "Key verses… and more" */
+  .bible-map-active .layout {
+    grid-template-rows: 56vh 1fr;
+  }
+
+  .bible-map-panel .bm-summary:not(.open) {
+    display: none;
+  }
+
+  .bible-map-panel .jp-title {
+    white-space: normal;
+  }
+
+  /* the Maps page plans: a little smaller than the Jerusalem page's, so labels don't collide */
+  .bm-plan .j-small {
+    font-size: 14px;
+  }
+
+  .bm-plan .j-label {
+    font-size: 16px;
+  }
+}

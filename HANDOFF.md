@@ -466,6 +466,32 @@ blocks bible-api.com, api.esv.org, workers.dev, map tiles and Wikipedia; stub th
 
 ## Recently finished (November 2026)
 
+- **Bible maps (10 Dec 2026, owner's request: "the maps that would be in the back of a Bible").** A **Maps** tab in the
+  header (and a "▦ Maps" button on the map, beside All in Book) opens `#maps`: cards with small drawings, in three
+  groups. 16 maps are drawn **on the app's own map** beside the reading (patriarchs and the Fertile Crescent, the
+  Exodus, the twelve tribes, the united and divided kingdoms, Assyria, Babylon, Persia, Palestine in Jesus' day,
+  the ministry of Jesus, Paul's three journeys on one map, the voyage to Rome, the Roman Empire and the churches of
+  the letters (DARE base map), the seven churches, Bible lands and today's countries (modern overlay on), and the
+  land's physical regions (physical base, with a west–east elevation profile)). Three are **plans** on the Maps page
+  (`#maps/<id>`): the tabernacle, Solomon's temple, Jerusalem in Old Testament times; "Jerusalem in New Testament
+  times" opens the existing Jerusalem page. Data: `src/data/bibleMaps.ts` (areas, routes, points, view, refs, links;
+  a route can follow a journey's stops with `journey: 'paul1'`), plan spots `src/data/mapPlans.ts`, drawings
+  `components/MapPlans.tsx` (reuse `Hot`/`SpotInfo` from `JerusalemPage.tsx`). Map layer `components/BibleMapLayer.tsx`
+  (frames the map clear of the panel, whichever side gives the closer view; hides names that would overlap, by
+  priority: picked > capitals > lands > towns > seas/regions). Panel `components/BibleMapPanel.tsx`: key (tap to
+  show a land), tap a place for its note, verse and place card, "Key verses, journeys and more" (folded away so the
+  map has room), Prev/Next through the maps. While a map is open the app's own region names and chapter places are
+  hidden and its base/modern layer is used **without changing the saved map settings** (`shownMapSettings` /
+  `changeMapSettings` in `App.tsx`; a layer you change yourself wins). Following a journey or list, measuring or Near
+  me closes the map. Share links: `#maps/<id>`. Site search has a "Bible maps" section (titles, lands, routes, plan
+  spots). Outlines are hand-drawn and approximate (cautions shown where routes/borders are debated). The header
+  tabs are tighter at 1440–1919px so "Maps" fits one row (re-measured; also with "Show map" on pages).
+- **Lessons: Done really saves (10 Dec 2026, owner's report).** A step that wasn't filled in was dropped silently
+  while the status said "Saved". Now the status reads "Unsaved changes" until everything is saved; Done saves and,
+  if a step is unfinished, opens it and says what it needs (`missing()` in `LessonEditor.tsx`). Saves are queued so
+  they never overlap (an autosave in flight during Done used to look like a change from another device), and each
+  save sends the latest edits.
+
 - **Whole stories in list plans, quieter plan screen, standalone pages (6 Dec 2026, owner's requests: "show the
   range of verses to fully get the stories… not just single verses"; "when a verse is highlighted, it pulls up the
   plan and the list walkthroughs which is unnecessary and busy"; Periods "should default to the top and not give

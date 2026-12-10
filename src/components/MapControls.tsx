@@ -13,6 +13,9 @@ interface Props {
   /** every place in the open book is on the map */
   bookPlaces?: boolean;
   onToggleBookPlaces?: () => void;
+  /** the Maps page (Bible maps); on while one is shown */
+  onOpenMaps?: () => void;
+  bibleMapOpen?: boolean;
 }
 
 export default function MapControls({
@@ -24,6 +27,8 @@ export default function MapControls({
   onToggleNearMe,
   bookPlaces,
   onToggleBookPlaces,
+  onOpenMaps,
+  bibleMapOpen,
 }: Props) {
   const [open, setOpen] = useState(false);
   const set = <K extends keyof MapSettings>(k: K, v: MapSettings[K]) => onChange({ ...settings, [k]: v });
@@ -31,6 +36,15 @@ export default function MapControls({
 
   return (
     <div className="map-controls">
+      {onOpenMaps && (
+        <button
+          className={`overlay-toggle maps-toggle${bibleMapOpen ? ' on' : ''}`}
+          onClick={onOpenMaps}
+          title="Bible maps: the patriarchs, the Exodus, the tribes, the kingdoms, empires, Paul’s journeys and more"
+        >
+          <span aria-hidden="true">▦</span> Maps
+        </button>
+      )}
       {onToggleBookPlaces && (
         <button
           className={`overlay-toggle book-toggle${bookPlaces ? ' on' : ''}`}

@@ -1,6 +1,6 @@
 /**
  * Sharing a link to something in the app: a verse, a place, a person, a nation, a period, a journey, a list,
- * a Jerusalem spot or a study plan. In the iPhone and Android apps this opens the phone's own share sheet;
+ * a Jerusalem spot, a study plan or a Bible map. In the iPhone and Android apps this opens the phone's own share sheet;
  * in a browser that has one (most phones), the browser's; otherwise the link is copied.
  *
  * Links are ordinary ancientpathfinder.com addresses ("https://ancientpathfinder.com/#person/paul_2479"), so they
@@ -21,7 +21,8 @@ export type ShareTarget =
   | { k: 'journey'; id: string; title: string; stop?: number; stopName?: string }
   | { k: 'list'; id: string; title: string; item?: number; itemName?: string }
   | { k: 'spot'; id: string; name: string }
-  | { k: 'plan'; id: string; title: string };
+  | { k: 'plan'; id: string; title: string }
+  | { k: 'map'; id: string; title: string };
 
 const slug = (s: string) =>
   s
@@ -52,6 +53,8 @@ export function shareRoute(t: ShareTarget): string {
       return `jerusalem/${t.id}`;
     case 'plan':
       return `plans/${t.id}`;
+    case 'map':
+      return `maps/${t.id}`;
   }
 }
 
@@ -68,6 +71,8 @@ export function shareTitle(t: ShareTarget): string {
       return t.itemName ? `${t.itemName} · ${t.title}` : t.title;
     case 'plan':
       return `${t.title} (study plan)`;
+    case 'map':
+      return `${t.title} (Bible map)`;
     case 'place':
     case 'person':
     case 'nation':

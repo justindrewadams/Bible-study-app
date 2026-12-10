@@ -10,7 +10,7 @@ interface Props {
 }
 
 /** A tappable area of a plan. */
-function Hot({ id, sel, onPick, children, label }: { id: string; sel: string | null; onPick: (id: string) => void; children: ReactNode; label: string }) {
+export function Hot({ id, sel, onPick, children, label }: { id: string; sel: string | null; onPick: (id: string) => void; children: ReactNode; label: string }) {
   return (
     <g
       className={`jh${sel === id ? ' on' : ''}`}
@@ -141,7 +141,7 @@ function TemplePlan({ sel, onPick }: { sel: string | null; onPick: (id: string) 
   );
 }
 
-function SpotInfo({ spot, onRead }: { spot: Spot | undefined; onRead: Props['onRead'] }) {
+export function SpotInfo({ spot, onRead }: { spot: Pick<Spot, 'name' | 'text' | 'refs'> | undefined; onRead: Props['onRead'] }) {
   if (!spot) return <p className="muted jinfo-empty">Tap a place on the plan to see what happened there.</p>;
   return (
     <div className="jinfo">

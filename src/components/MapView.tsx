@@ -17,6 +17,8 @@ import { REGIONS } from '../data/regions';
 import { formatDistance, milesBetween } from '../lib/distance';
 import { midpointAlong } from '../lib/roads';
 import CityPlanLayer, { CITY_BOUNDS, CITY_MAX_ZOOM } from './CityPlanLayer';
+import BibleMapLayer from './BibleMapLayer';
+import type { BibleMap } from '../data/bibleMaps';
 
 export type BaseLayerId = 'terrain' | 'physical' | 'satellite' | 'roman';
 export type ModernOverlay = 'off' | 'labels' | 'full';
@@ -140,6 +142,10 @@ interface Props {
   onOpenSpot?: (id: string) => void;
   /** Near me: where you are */
   you?: { lat: number; lon: number } | null;
+  /** a Bible map drawn over the map (from the Maps page), and what is picked on it */
+  bibleMap?: BibleMap | null;
+  bibleMapFocus?: string | null;
+  onBibleMapPick?: (name: string) => void;
 }
 
 const youIcon = L.divIcon({ className: 'you-dot', iconSize: [18, 18], iconAnchor: [9, 9], html: '<div></div>' });
@@ -615,6 +621,9 @@ export default function MapView({
   area,
   onOpenSpot,
   you,
+  bibleMap,
+  bibleMapFocus,
+  onBibleMapPick,
 }: Props) {
   const chapterPlaces = bookPlaces ?? chapterOnly;
   const base = BASE_LAYERS[settings.base];
@@ -695,6 +704,7 @@ export default function MapView({
       <CameraController focus={focus} journey={journey} stopIndex={stopIndex} chapterPlaces={chapterPlaces} />
       {/* after the camera controller, so a territory's view wins over the pin's */}
       {area && <AreaLayer outlines={area.outlines} color={area.color} />}
+      {bibleMap && <BibleMapLayer map={bibleMap} focus={bibleMapFocus ?? null} onPick={(n) => onBibleMapPick?.(n)} />}
     </MapContainer>
   );
 }

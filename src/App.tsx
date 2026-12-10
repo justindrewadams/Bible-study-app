@@ -70,6 +70,9 @@ import { milesBetween } from './lib/distance';
 import type { Plan } from './data/plans';
 import { cleanPlans, findPlan, getPlanProgress, mergePlans, nextDay, passageIn, setPlanProgress, startPlan, stepItem, tickStep, usePlanProgress } from './lib/plans';
 import { listenForReminderTaps, scheduleReminders } from './lib/reminders';
+import MapsPage from './components/MapsPage';
+import BibleMapPanel from './components/BibleMapPanel';
+import { bibleMapById, type MapLink } from './data/bibleMaps';
 
 // the sign-in screens load only when someone opens them
 const AccountPanel = lazyPart(() => import('./components/AccountPanel'));
@@ -132,6 +135,12 @@ export default function App() {
     };
   }, [bookOnMap, loc.book]);
   const [cardPlace, setCardPlace] = useState<Place | null>(null);
+  /** a Bible map shown on the map (from the Maps page), and the land, route or place picked on it */
+  const [bibleMapId, setBibleMapId] = useState<string | null>(null);
+  const [bibleMapFocus, setBibleMapFocus] = useState<string | null>(null);
+  const bibleMap = bibleMapById(bibleMapId) ?? null;
+  /** layer settings the open map asked for and you have since changed yourself (yours win) */
+  const [overrideDropped, setOverrideDropped] = useState<string[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [personSlug, setPersonSlug] = useState<string | null>(null);
   const [chapterPeople, setChapterPeople] = useState<Map<number, PersonEntry[]>>(new Map());
@@ -299,7 +308,10 @@ export default function App() {
   const privacyOpen = hash.startsWith('#privacy');
   const notesOpen = NOTES_ENABLED && hash.startsWith('#notes');
   const plansOpen = hash.startsWith('#plans');
-  const pageOpen = periodsOpen || peopleOpen || nationsOpen || jerusalemOpen || privacyOpen || notesOpen || plansOpen;
+  // "#maps" is the Maps page, "#maps/<id>" one of its plans (a map drawn on the big map opens there instead)
+  const mapsFocus = hash.startsWith('#maps/') ? hash.slice(6) : null;
+  const mapsOpen = hash.startsWith('#maps') && (!mapsFocus || bibleMapById(mapsFocus)?.kind === 'plan');
+  const pageOpen = periodsOpen || peopleOpen || nationsOpen || jerusalemOpen || privacyOpen || notesOpen || plansOpen || mapsOpen;
   const spotFocus = jerusalemOpen ? (hash.split('/')[1] ?? null) : null;
   /** the Jerusalem page, at a place on its plans */
   const openSpot = (id?: string) => {
@@ -495,6 +507,61 @@ export default function App() {
     else setListId(null);
   };
 
+  // ---- Bible maps (the Maps page): a map is drawn over the app's map beside the reading
+  const showBibleMap = (id: string) => {
+    if (!bibleMapById(id)) return;
+    leavePages();
+    setMapVisible(true);
+    setPlaying(false);
+    setJourneyId(null);
+    setListPlaying(false);
+    setListId(null);
+    setMeasure(null);
+    setNearMe(null);
+    setBookOnMap(false);
+    setPlaceOverride(null);
+    setBibleMapFocus(null);
+    setBibleMapId(id);
+  };
+  /** Opens a map from anywhere: drawn on the map, or (a plan) on the Maps page. */
+  const openBibleMap = (id: string) => {
+    const m = bibleMapById(id);
+    if (!m) return;
+    if (m.kind === 'map') showBibleMap(id);
+    else if (m.kind === 'plan') window.location.hash = `maps/${id}`;
+    else openSpot();
+  };
+  const followMapLink = (l: MapLink) => {
+    if (l.k === 'map') return openBibleMap(l.id);
+    if (l.k === 'jerusalem') return openSpot(l.id || undefined);
+    leavePages();
+    setBibleMapId(null);
+    setMapVisible(true);
+    if (l.k === 'list') openList(l.id);
+    else {
+      const j = allJourneys().find((x) => x.id === l.id);
+      if (j) {
+        setPlaying(false);
+        goToStop(j, 0);
+      }
+    }
+  };
+  // following a journey, a list, measuring or Near me puts the map away
+  useEffect(() => {
+    if (journeyId || listId || measure || nearMe) setBibleMapId(null);
+  }, [journeyId, listId, measure, nearMe]);
+  useEffect(() => {
+    setBibleMapFocus(null);
+    setOverrideDropped([]);
+  }, [bibleMapId]);
+  // "#maps/<id>" for a map drawn on the big map (a shared link): open it there
+  useEffect(() => {
+    if (!mapsFocus || bibleMapById(mapsFocus)?.kind !== 'map') return;
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+    setHash('');
+    showBibleMap(mapsFocus);
+  }, [hash]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // ---- Study plans: a step opens its part of the app, and the plan bar under the reader walks you through the day
   const [planRun, setPlanRun] = useState<{ id: string; day: number; step: number } | null>(null);
   const runPlan = planRun ? findPlan(planRun.id) ?? null : null;
@@ -614,6 +681,25 @@ export default function App() {
     const t = setTimeout(() => goToStop(journey, stopIndex + 1), 3200);
     return () => clearTimeout(t);
   }, [playing, journey, stopIndex, goToStop]);
+
+  // while a Bible map is open, the map shows its own names (and the base map that suits it); your settings are kept
+  const shownMapSettings: MapSettings = useMemo(() => {
+    if (!bibleMap) return mapSettings;
+    const o: Partial<MapSettings> = { regions: false, chapterPlaces: false };
+    if (bibleMap.base) o.base = bibleMap.base;
+    if (bibleMap.modern) {
+      o.modern = 'labels';
+      o.modernOpacity = Math.max(mapSettings.modernOpacity, 0.85);
+    }
+    for (const k of overrideDropped) delete o[k as keyof MapSettings];
+    return { ...mapSettings, ...o };
+  }, [bibleMap, mapSettings, overrideDropped]);
+  const changeMapSettings = (next: MapSettings) => {
+    const changed = (Object.keys(next) as (keyof MapSettings)[]).filter((k) => next[k] !== shownMapSettings[k]);
+    if (!changed.length) return;
+    setOverrideDropped((d) => [...d, ...changed]);
+    setMapSettings({ ...mapSettings, ...Object.fromEntries(changed.map((k) => [k, next[k]])) });
+  };
 
   const focus: MapFocus | null = useMemo(() => {
     // Near me: the nearest places (and you, when you're in the lands of the Bible) until a verse is picked
@@ -839,7 +925,7 @@ export default function App() {
   }, [followIdx, loc.book, loc.chapter, selectedVerse, journey, studyList, presenting, anyPage]);
 
   return (
-    <div className={`app${presenting ? ' presenting' : ''}${mapVisible ? '' : ' map-hidden'}${journey ? ' journey-active' : ''}${measure || nearMe ? ' measuring' : ''}`}>
+    <div className={`app${presenting ? ' presenting' : ''}${mapVisible ? '' : ' map-hidden'}${journey ? ' journey-active' : ''}${bibleMap && mapVisible ? ' bible-map-active' : ''}${measure || nearMe ? ' measuring' : ''}`}>
       <header className="topbar">
         <button className="brand" title="Ancient Pathfinder: back to reading" onClick={() => anyPage && leavePages()}>
           <picture className="brand-logo">
@@ -918,6 +1004,7 @@ export default function App() {
           onOpenPeriod={openPeriods}
           onOpenNation={openNations}
           onOpenSpot={openSpot}
+          onOpenMap={openBibleMap}
         />
         <button
           className={`menu-btn${menuOpen ? ' open' : ''}`}
@@ -1091,6 +1178,17 @@ export default function App() {
             Nations
           </button>
           <button
+            className={`btn${mapsOpen ? ' active' : ''}`}
+            onClick={() => {
+              setMenuOpen(false);
+              if (mapsOpen) closePeriods();
+              else window.location.hash = 'maps';
+            }}
+            aria-pressed={mapsOpen}
+          >
+            Maps
+          </button>
+          <button
             className="btn"
             onClick={() => {
               setMenuOpen(false);
@@ -1204,6 +1302,21 @@ export default function App() {
 
       {plansOpen && (
         <PlansPage route={hash} signedIn={account.status === 'signed-in'} onOpenStep={openPlanStep} onClose={closePeriods} />
+      )}
+
+      {mapsOpen && (
+        <MapsPage
+          focusId={mapsFocus}
+          onShowMap={showBibleMap}
+          onOpenPlan={(id) => (window.location.hash = id ? `maps/${id}` : 'maps')}
+          onLink={followMapLink}
+          onRead={(b, c, v) =>
+            peekVerse(b, c, v, () => {
+              goTo(b, c, v);
+              closePeriods();
+            })
+          }
+        />
       )}
 
       {privacyOpen && <PrivacyPage onClose={closePeriods} />}
@@ -1661,7 +1774,10 @@ export default function App() {
           <section className="map-pane">
             <MapErrorBoundary>
             <MapView
-              settings={mapSettings}
+              settings={shownMapSettings}
+              bibleMap={bibleMap}
+              bibleMapFocus={bibleMapFocus}
+              onBibleMapPick={(n) => setBibleMapFocus(bibleMapFocus === n ? null : n)}
               chapterPlaces={geo?.all ?? []}
               bookPlaces={bookOnMap ? bookMapPlaces : null}
               focus={focus}
@@ -1684,8 +1800,10 @@ export default function App() {
             />
             </MapErrorBoundary>
             <MapControls
-              settings={mapSettings}
-              onChange={setMapSettings}
+              settings={shownMapSettings}
+              onChange={changeMapSettings}
+              bibleMapOpen={!!bibleMap}
+              onOpenMaps={() => (window.location.hash = 'maps')}
               measuring={!!measure}
               onToggleMeasure={() => {
                 setNearMe(null);
@@ -1722,6 +1840,22 @@ export default function App() {
                   setCardPlace(p);
                 }}
                 onClose={() => setNearMe(null)}
+              />
+            )}
+            {bibleMap && !journey && (
+              <BibleMapPanel
+                map={bibleMap}
+                focus={bibleMapFocus}
+                onFocus={setBibleMapFocus}
+                onRead={(ref) => {
+                  const [b, c, v] = ref.split('.');
+                  peekVerse(b, Number(c), Number(v), () => goTo(b, Number(c), Number(v)));
+                }}
+                onLink={followMapLink}
+                onPlace={(p) => setCardPlace(p)}
+                onOpenMap={openBibleMap}
+                onAll={() => (window.location.hash = 'maps')}
+                onClose={() => setBibleMapId(null)}
               />
             )}
             {measure && (
@@ -2071,7 +2205,9 @@ export default function App() {
                 <strong>Periods of Bible history</strong> follow the outline arranged by Bob and Sandra Waldron. Summaries
                 in this app are original. The Gospel parallels (Compare the accounts), the Jerusalem and temple plans (and the
                 city close-up on the map), the Passion Week walking routes and the Herod's dynasty chart were compiled and drawn for this app, after Scripture, Josephus and the
-                Mishnah. Fonts: Figtree and EB Garamond (SIL Open Font License).
+                Mishnah. The Bible maps (their outlines, routes and descriptions) and the tabernacle, Solomon's temple and Old
+                Testament Jerusalem plans were drawn for this app after Scripture; the borders are approximate. Fonts: Figtree and
+                EB Garamond (SIL Open Font License).
               </p>
               {ACCOUNTS_ENABLED && (
                 <p>

@@ -21,6 +21,7 @@ export interface SearchActions {
   onOpenPeriod: (id: string) => void;
   onOpenNation: (id: string) => void;
   onOpenSpot: (id: string) => void;
+  onOpenMap: (id: string) => void;
 }
 
 interface Props extends SearchActions {
@@ -225,7 +226,7 @@ export default function SiteSearch(props: Props) {
 
   const r = results;
   const total = r
-    ? r.refs.length + r.people.length + r.places.length + r.journeys.length + r.lists.length + r.periods.length + r.nations.length + r.hymns.length + r.spots.length
+    ? r.refs.length + r.people.length + r.places.length + r.journeys.length + r.lists.length + r.periods.length + r.nations.length + r.hymns.length + r.spots.length + r.maps.length
     : 0;
   const showPanel = open && q.length >= 2;
   const verseHits = verses && verses.query === q ? verses.hits : [];
@@ -458,6 +459,20 @@ export default function SiteSearch(props: Props) {
                       sub={spot.plan === 'temple' ? 'On the temple plan' : 'On the city plan'}
                       text={<Snip text={spot.text} query={q} />}
                       onClick={pick(() => props.onOpenSpot(spot.id))}
+                    />
+                  ))
+                }
+              </Section>
+
+              <Section title="Bible maps" count={r.maps.length} initial={3}>
+                {(n) =>
+                  r.maps.slice(0, n).map(({ map: m, text }) => (
+                    <Row
+                      key={m.id}
+                      title={m.title}
+                      sub={m.kind === 'plan' ? 'A plan on the Maps page' : m.era}
+                      text={text ? <Snip text={`On this map: ${text}`} query={q} /> : undefined}
+                      onClick={pick(() => props.onOpenMap(m.id))}
                     />
                   ))
                 }
