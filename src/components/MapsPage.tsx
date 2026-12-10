@@ -1,18 +1,49 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BIBLE_MAPS, MAP_SECTIONS, bibleMapById, type BibleMap, type LatLon, type MapLink } from '../data/bibleMaps';
 import { mapBounds, routePath } from '../lib/bibleMaps';
 import { formatOsis } from '../lib/placeInfo';
 import { SpotInfo } from './JerusalemPage';
+import { PLAN_NAMES } from '../data/mapPlans';
 import { PLAN_DRAWINGS, PLAN_SPOTS } from './MapPlans';
 import ShareButton from './ShareButton';
 
 interface Props {
   /** a plan to show (from #maps/<id>) */
   focusId: string | null;
-  onShowMap: (id: string) => void;
+  /** opens a map on the big map, with a place on it picked (one found by the search) */
+  onShowMap: (id: string, focus?: string) => void;
   onOpenPlan: (id: string | null) => void;
   onLink: (l: MapLink) => void;
   onRead: (book: string, chapter: number, verse: number) => void;
+}
+
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+interface Hit {
+  m: BibleMap;
+  /** places, lands and routes on the map whose names match */
+  names: string[];
+}
+
+/** Maps whose title, era or description matches, or that show a matching place, land or route. */
+function searchMaps(q: string): Hit[] {
+  const words = fold(q).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const all = (t: string) => words.every((w) => fold(t).includes(w));
+  const hits: Hit[] = [];
+  for (const m of BIBLE_MAPS) {
+    const names = [
+      ...(m.points ?? []).map((p) => p.name),
+      ...(m.areas ?? []).map((a) => a.name),
+      ...(m.routes ?? []).map((r) => r.name),
+      ...(PLAN_NAMES[m.id] ?? []),
+    ];
+    const matched = [...new Set(names.filter(all))];
+    if (matched.length || all(`${m.title} ${m.era} ${m.summary}`)) hits.push({ m, names: matched });
+  }
+  // a map named for it first, then maps that show it, then those that only mention it
+  const rank = (h: Hit) => (all(h.m.title) ? 0 : h.names.length ? 1 : 2);
+  return hits.sort((a, b) => rank(a) - rank(b));
 }
 
 /** A small drawing of a map for its card: the lands, routes and places, without tiles. */
@@ -65,6 +96,28 @@ function Thumb({ m }: { m: BibleMap }) {
           })}
       </svg>
     </div>
+  );
+}
+
+function Card({ m, names, onOpen }: { m: BibleMap; names?: string[]; onOpen: (m: BibleMap, focus?: string) => void }) {
+  const shown = names?.slice(0, 3) ?? [];
+  return (
+    <button className="bm-card" onClick={() => onOpen(m, m.kind === 'map' ? names?.[0] : undefined)}>
+      <Thumb m={m} />
+      <span className="bm-card-text">
+        <span className="bm-card-title">{m.title}</span>
+        <span className="bm-card-era">{m.era}</span>
+        {shown.length > 0 && (
+          <span className="bm-card-shows">
+            Shows {shown.join(', ')}
+            {names!.length > shown.length ? ` and ${names!.length - shown.length} more` : ''}
+          </span>
+        )}
+        <span className="bm-card-go">
+          {m.kind === 'map' ? 'Show on the map ›' : m.kind === 'plan' ? 'Open the plan ›' : 'Open the page ›'}
+        </span>
+      </span>
+    </button>
   );
 }
 
@@ -127,8 +180,12 @@ export default function MapsPage({ focusId, onShowMap, onOpenPlan, onLink, onRea
     ref.current?.scrollTo({ top: 0 });
   }, [focusId]);
 
-  const open = (m: BibleMap) => {
-    if (m.kind === 'map') onShowMap(m.id);
+  const [query, setQuery] = useState('');
+  const hits = useMemo(() => searchMaps(query), [query]);
+  const searching = query.trim().length > 0;
+
+  const open = (m: BibleMap, focus?: string) => {
+    if (m.kind === 'map') onShowMap(m.id, focus);
     else if (m.kind === 'plan') onOpenPlan(m.id);
     else if (m.links?.[0]) onLink(m.links[0]);
   };
@@ -152,27 +209,53 @@ export default function MapsPage({ focusId, onShowMap, onOpenPlan, onLink, onRea
         {showPlan ? (
           <PlanView m={showPlan} onRead={onRead} onLink={onLink} onBack={() => onOpenPlan(null)} />
         ) : (
-          MAP_SECTIONS.map((sec) => (
-            <section key={sec.id} className="jsection">
-              <h2>{sec.title}</h2>
-              <ul className="bm-grid">
-                {BIBLE_MAPS.filter((m) => m.section === sec.id).map((m) => (
-                  <li key={m.id}>
-                    <button className="bm-card" onClick={() => open(m)}>
-                      <Thumb m={m} />
-                      <span className="bm-card-text">
-                        <span className="bm-card-title">{m.title}</span>
-                        <span className="bm-card-era">{m.era}</span>
-                        <span className="bm-card-go">
-                          {m.kind === 'map' ? 'Show on the map ›' : m.kind === 'plan' ? 'Open the plan ›' : 'Open the page ›'}
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))
+          <>
+            <div className="filter-bar bm-search" role="search">
+              <label className="search-box">
+                <input
+                  type="search"
+                  placeholder="Search maps or a place…"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  aria-label="Search the maps"
+                />
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+                  <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
+                  <path d="M15.5 15.5 21 21" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                </svg>
+              </label>
+              <button className="clear-link" disabled={!searching} onClick={() => setQuery('')}>
+                Clear
+              </button>
+            </div>
+            {searching ? (
+              <section className="jsection">
+                <p className="result-count">
+                  {hits.length ? `${hits.length} ${hits.length === 1 ? 'map' : 'maps'}` : 'No map shows that. Try another name or spelling.'}
+                </p>
+                <ul className="bm-grid">
+                  {hits.map((h) => (
+                    <li key={h.m.id}>
+                      <Card m={h.m} names={h.names} onOpen={open} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : (
+              MAP_SECTIONS.map((sec) => (
+                <section key={sec.id} className="jsection">
+                  <h2>{sec.title}</h2>
+                  <ul className="bm-grid">
+                    {BIBLE_MAPS.filter((m) => m.section === sec.id).map((m) => (
+                      <li key={m.id}>
+                        <Card m={m} onOpen={open} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))
+            )}
+          </>
         )}
         {!showPlan && (
           <p className="muted small periods-foot">

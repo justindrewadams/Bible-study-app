@@ -10738,6 +10738,15 @@ button.hd-person:hover {
   color: var(--muted);
 }
 
+.bm-card-shows {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.maps-page .bm-search {
+  margin-bottom: 4px;
+}
+
 .bm-card-go {
   margin-top: 4px;
   font-size: 0.8rem;

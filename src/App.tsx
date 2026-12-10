@@ -508,8 +508,11 @@ export default function App() {
   };
 
   // ---- Bible maps (the Maps page): a map is drawn over the app's map beside the reading
-  const showBibleMap = (id: string) => {
+  /** a place to pick once a map opens (a place found by the Maps page's search) */
+  const bibleMapPending = useRef<string | null>(null);
+  const showBibleMap = (id: string, focus?: string) => {
     if (!bibleMapById(id)) return;
+    bibleMapPending.current = focus ?? null;
     leavePages();
     setMapVisible(true);
     setPlaying(false);
@@ -520,7 +523,7 @@ export default function App() {
     setNearMe(null);
     setBookOnMap(false);
     setPlaceOverride(null);
-    setBibleMapFocus(null);
+    setBibleMapFocus(focus ?? null);
     setBibleMapId(id);
   };
   /** Opens a map from anywhere: drawn on the map, or (a plan) on the Maps page. */
@@ -551,7 +554,8 @@ export default function App() {
     if (journeyId || listId || measure || nearMe) setBibleMapId(null);
   }, [journeyId, listId, measure, nearMe]);
   useEffect(() => {
-    setBibleMapFocus(null);
+    setBibleMapFocus(bibleMapPending.current);
+    bibleMapPending.current = null;
     setOverrideDropped([]);
   }, [bibleMapId]);
   // "#maps/<id>" for a map drawn on the big map (a shared link): open it there
