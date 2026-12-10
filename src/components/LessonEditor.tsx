@@ -11,7 +11,7 @@ import { PERIODS } from '../data/periods';
 import { allJourneys, JOURNEYS } from '../lib/journeys';
 import { allLists, LISTS } from '../lib/lists';
 import { findLicensedCopies, publicDomainText, type LicensedCopy } from '../lib/licenseGuard';
-import { shareLesson, shareUrl, unshareLesson, useShares } from '../lib/lessons';
+import { lessonPages, shareLesson, shareUrl, unshareLesson, useShares } from '../lib/lessons';
 import { deleteNote, NoteConflict, saveNote, useNotes, type LessonStep, type Note } from '../lib/notes';
 import { loadPeople, type PersonEntry } from '../lib/people';
 import { parsePassages, spanFromOsis, spanLabel, spanToOsis, type Span } from '../lib/refs';
@@ -100,6 +100,8 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
   const [title, setTitle] = useState(note.title ?? '');
   const [summary, setSummary] = useState(note.summary ?? '');
   const [steps, setSteps] = useState<Step[]>(() => withKeys(note.steps));
+  /** 'pages': the lesson shows a page (slide) at a time; page breaks group its steps */
+  const [layout, setLayout] = useState<'pages' | undefined>(note.layout === 'pages' ? 'pages' : undefined);
   const [open, setOpen] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
   const [status, setStatus] = useState<'saved' | 'unsaved' | 'saving' | 'blocked' | 'conflict' | 'error'>('saved');
@@ -128,7 +130,7 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
     const clean = steps.filter(complete).map(({ k: _k, refText: _r, ...s }) => s); // eslint-disable-line @typescript-eslint/no-unused-vars
     try {
       dirty.current = false;
-      const saved = await saveNote({ id: note.id, version, kind: 'lesson', notebookId: null, title: title.trim(), summary, steps: clean, body: '' });
+      const saved = await saveNote({ id: note.id, version, kind: 'lesson', notebookId: null, title: title.trim(), summary, steps: clean, layout, body: '' });
       setVersion(saved.version);
       setStatus('saved');
       setError(null);
@@ -144,13 +146,13 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
       }
       return false;
     }
-  }, [steps, summary, title, version, note.id]);
+  }, [steps, summary, title, layout, version, note.id]);
 
   useEffect(() => {
     if (!dirty.current || status === 'conflict') return;
     const t = setTimeout(save, 1500);
     return () => clearTimeout(t);
-  }, [steps, summary, title]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [steps, summary, title, layout]); // eslint-disable-line react-hooks/exhaustive-deps
   const saveRef = useRef(save);
   saveRef.current = save;
   useEffect(() => () => void saveRef.current(), []);
@@ -240,12 +242,15 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
         <h3 className="mine-h">
           {shown.length} step{shown.length === 1 ? '' : 's'}
         </h3>
+        {layout === 'pages' && <p className="small muted">Shown as {lessonPages(shown).length} pages, one at a time.</p>}
         <ol className="mine-view-list">
           {shown.map((s, i) => {
             const kind = STEP_KINDS.find((x) => x.type === s.type)?.label;
             const sub = s.title && s.type === 'passage' && s.ref ? `${kind} · ${labelOf(s.ref)}` : kind;
+            const pages = layout === 'pages' ? lessonPages(shown) : null;
+            const startsPage = pages ? pages.findIndex((pg) => pg[0] === i) : -1;
             return (
-              <li key={s.k}>
+              <li key={s.k} className={startsPage >= 0 ? 'lesson-page-start' : undefined} data-page={startsPage >= 0 ? `Page ${startsPage + 1}` : undefined}>
                 <span className="mine-num">{i + 1}</span>
                 <span className="mine-view-text">
                   <span className="mine-view-title">{s.title || stepSummary(s)}</span>
@@ -290,6 +295,31 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
         rows={2}
         aria-label="Description"
       />
+      <div className="lesson-layout" role="radiogroup" aria-label="How the lesson is shown">
+        <span className="small muted">Show as</span>
+        {(
+          [
+            [undefined, 'One scrolling page', 'Every step on one long page'],
+            ['pages', 'Pages (slides)', 'A page at a time; presenting slides across to the next page'],
+          ] as const
+        ).map(([v, label, hint]) => (
+          <button
+            key={label}
+            type="button"
+            role="radio"
+            aria-checked={layout === v}
+            className={`lesson-layout-opt${layout === v ? ' on' : ''}`}
+            title={hint}
+            onClick={() => {
+              if (layout === v) return;
+              touch();
+              setLayout(v);
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       <div className="mine-actions">
         <button type="button" className="btn primary" disabled={!steps.some(complete)} onClick={async () => (await save()) && onStart(note.id)}>
           ▶ Start lesson
@@ -309,9 +339,29 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
           {incomplete === 1 ? 'One step isn’t' : `${incomplete} steps aren’t`} saved yet: finish filling it in.
         </p>
       )}
+      {layout === 'pages' && steps.length > 1 && !steps.some((s, i) => i > 0 && s.pageBreak) && (
+        <p className="small muted">No page breaks yet, so each step is its own page. Use “+ New page here” to group steps.</p>
+      )}
       <ol className="mine-stops">
         {steps.map((s, i) => (
           <li key={s.k} className={`${open === s.k ? 'open' : ''}${complete(s) ? '' : ' incomplete'}`}>
+            {layout === 'pages' &&
+              (i === 0 ? (
+                <div className="lesson-break on first">Page 1</div>
+              ) : s.pageBreak ? (
+                <div className="lesson-break on">
+                  <span>Page {lessonPages(steps).findIndex((pg) => pg[0] === i) + 1}</span>
+                  <button type="button" className="link-button small" onClick={() => setStep(s.k, { pageBreak: undefined })} aria-label={`Join step ${i + 1} to the page before`}>
+                    Join to the page before
+                  </button>
+                </div>
+              ) : (
+                <div className="lesson-break">
+                  <button type="button" className="link-button small" onClick={() => setStep(s.k, { pageBreak: true })} aria-label={`Start a new page at step ${i + 1}`}>
+                    + New page here
+                  </button>
+                </div>
+              ))}
             <div className="mine-row">
               <span className="mine-num">{i + 1}</span>
               <button type="button" className="mine-row-main" onClick={() => setOpen(open === s.k ? null : s.k)} aria-expanded={open === s.k}>
@@ -391,6 +441,7 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
                 setTitle(conflict.title ?? '');
                 setSummary(conflict.summary ?? '');
                 setSteps(withKeys(conflict.steps));
+                setLayout(conflict.layout === 'pages' ? 'pages' : undefined);
                 dirty.current = false;
                 setStatus('saved');
                 setConflict(null);

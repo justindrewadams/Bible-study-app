@@ -4,6 +4,10 @@
  * or a clicker (while presenting) move from one step to the next; on a computer a list of the steps sits at
  * the side.
  *
+ * A lesson set to "Pages" (layout 'pages') shows a page at a time instead, like slides: its steps are grouped
+ * by the page breaks its author added (one step per page when there are none), and moving on slides across
+ * to the next page. ‹ › buttons, the arrow keys, a swipe or a clicker (while presenting) turn the pages.
+ *
  * Bible text: passages show in the translation being read. For the licensed translations the page keeps to
  * the same limits as the reader: at most 500 verses on the page, and for the ESV never half of a book.
  * Passages past that show as a reference with a "Read" button.
@@ -27,7 +31,7 @@ import {
 } from '../lib/bible';
 import { spanParts, spanVerseCount, type PassageVerse } from '../lib/exportDoc';
 import { allJourneys, legPath, type Journey } from '../lib/journeys';
-import { stepTargetId, type OpenLesson } from '../lib/lessons';
+import { lessonPages, pageOfStep, stepTargetId, type OpenLesson } from '../lib/lessons';
 import { allLists } from '../lib/lists';
 import type { LessonStep } from '../lib/notes';
 import { bioParts, formatYear, loadPeople, loadPerson } from '../lib/people';
@@ -669,22 +673,91 @@ export default function LessonPage(props: Props) {
   const settling = useRef(0);
   const usedLicensed = codes.has(nice(translation)) && isLicensed(translation);
 
+  // ---- pages (slides)
+  const paged = lesson.layout === 'pages';
+  const pages = useMemo(() => lessonPages(lesson.steps), [lesson.steps]);
+  const page = paged ? pageOfStep(pages, current) : 0;
+  /** the page sliding out, kept full height until the slide ends (other pages are folded away) */
+  const [leaving, setLeaving] = useState<number | null>(null);
+  const shownPage = useRef(page);
+  useEffect(() => {
+    if (!paged || shownPage.current === page) return;
+    setLeaving(shownPage.current);
+    shownPage.current = page;
+    const t = setTimeout(() => setLeaving(null), 520);
+    return () => clearTimeout(t);
+  }, [page, paged]);
+  const trackRef = useRef<HTMLDivElement>(null);
+  /** to page p (and, if given, one of its steps further down) */
+  const goPage = (p: number, step?: number) => {
+    const q = Math.max(0, Math.min(pages.length - 1, p));
+    const first = pages[q]?.[0];
+    if (first == null) return;
+    onIndex(first);
+    // the top of the new page, if you had scrolled down the old one
+    const pg = pageRef.current;
+    const wrap = trackRef.current;
+    if (pg && wrap) {
+      const top = wrap.getBoundingClientRect().top - pg.getBoundingClientRect().top + pg.scrollTop - 70;
+      if (pg.scrollTop > top) pg.scrollTo({ top, behavior: 'smooth' });
+    }
+    if (step != null && step !== first)
+      setTimeout(() => pageRef.current?.querySelector<HTMLElement>(`#ls-step-${step}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 480);
+  };
+
   const goStep = (i: number, smooth = true) => {
+    if (paged) return goPage(pageOfStep(pages, i), i);
     const el = pageRef.current?.querySelector<HTMLElement>(`#ls-step-${i}`);
     el?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+  };
+
+  // pages, not presenting: the arrow keys turn them too (presenting has its own keys)
+  useEffect(() => {
+    if (!paged || props.presenting || !props.shown) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+      const t = e.target;
+      if (t instanceof Element && t.closest('input, select, textarea, [contenteditable="true"], .leaflet-container')) return;
+      e.preventDefault();
+      goPage(page + (e.key === 'ArrowRight' ? 1 : -1));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // a swipe across a page turns it
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touch.current = e.touches.length === 1 && !(e.target as Element).closest('.leaflet-container') ? { x: t.clientX, y: t.clientY } : null;
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const from = touch.current;
+    touch.current = null;
+    const t = e.changedTouches[0];
+    if (!from || !t) return;
+    const dx = t.clientX - from.x;
+    if (Math.abs(dx) > 70 && Math.abs(t.clientY - from.y) < 50) goPage(page + (dx < 0 ? 1 : -1));
   };
 
   // presenting: the arrow keys or a clicker move through a journey's stops, then on to the next step
   useEffect(() => {
     if (!jump.n) return;
-    const s = lesson.steps[current];
+    // on a page, the journey on it (if any) is stepped through first
+    const at = paged ? pages[page]?.find((k) => !!journeyFor(lesson.steps[k], lesson)) ?? current : current;
+    const s = lesson.steps[at];
     const j = s && journeyFor(s, lesson);
     if (j) {
-      const next = stopAt(current) + jump.d;
+      const next = stopAt(at) + jump.d;
       if (next >= 0 && next < j.stops.length) {
-        setStop(current, next);
+        setStop(at, next);
         return;
       }
+    }
+    if (paged) {
+      const p = Math.max(0, Math.min(pages.length - 1, page + jump.d));
+      if (p !== page) goPage(p);
+      return;
     }
     const i = Math.max(0, Math.min(lesson.steps.length - 1, current + jump.d));
     if (i === current) return;
@@ -703,6 +776,14 @@ export default function LessonPage(props: Props) {
     const page = pageRef.current;
     if (!page) return;
     let raf = 0;
+    if (paged) {
+      // the page shown says which step is current; scrolling only remembers where you were
+      const keep = () => {
+        if (page.clientHeight) lastTop.current = page.scrollTop;
+      };
+      page.addEventListener('scroll', keep, { passive: true });
+      return () => page.removeEventListener('scroll', keep);
+    }
     const onScroll = () => {
       if (page.clientHeight) lastTop.current = page.scrollTop;
       cancelAnimationFrame(raf);
@@ -725,7 +806,25 @@ export default function LessonPage(props: Props) {
       page.removeEventListener('scroll', onScroll);
       cancelAnimationFrame(raf);
     };
-  }, [onIndex, lesson.steps.length]);
+  }, [onIndex, lesson.steps.length, paged]);
+
+  const renderStep = (s: LessonStep, i: number) => (
+    <section key={i} id={`ls-step-${i}`} className={`ls-step ls-${s.type}${i === current && props.presenting && !paged ? ' current' : ''}`}>
+      <header className="ls-step-head">
+        <span className="ls-num">{i + 1}</span>
+        <div>
+          <h2>{heading(s, lesson)}</h2>
+          <span className="ls-kind">
+            {STEP_KINDS.find((k) => k.type === s.type)?.label}
+            {s.title && s.type === 'passage' && s.ref ? ` · ${stepSummary(s)}` : ''}
+          </span>
+        </div>
+      </header>
+      <div className="ls-step-body">
+        <StepBody step={s} i={i} lesson={lesson} store={store} at={stopAt(i)} setAt={(k) => setStop(i, k)} props={props} />
+      </div>
+    </section>
+  );
 
   return (
     <div className="periods-page lesson-page" ref={pageRef} aria-label={`Lesson: ${lesson.title || 'Lesson'}`}>
@@ -756,40 +855,78 @@ export default function LessonPage(props: Props) {
       </section>
 
       <div className="ls-layout">
-        <nav className="ls-outline" aria-label="Steps">
+        <nav className="ls-outline" aria-label={paged ? 'Pages' : 'Steps'}>
           <p className="ls-outline-head">
-            {lesson.steps.length} step{lesson.steps.length === 1 ? '' : 's'}
+            {paged
+              ? `${pages.length} page${pages.length === 1 ? '' : 's'}`
+              : `${lesson.steps.length} step${lesson.steps.length === 1 ? '' : 's'}`}
           </p>
-          <ol>
-            {lesson.steps.map((s, i) => (
-              <li key={i} className={i === current ? 'current' : undefined}>
-                <button onClick={() => goStep(i)}>
-                  <span className="ls-outline-num">{i + 1}</span>
-                  <span>{heading(s, lesson)}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
+          {paged ? (
+            <ol>
+              {pages.map((pg, p) => (
+                <li key={p} className={p === page ? 'current' : undefined}>
+                  <span className="ls-outline-page">Page {p + 1}</span>
+                  {pg.map((i) => (
+                    <button key={i} onClick={() => goStep(i)}>
+                      <span className="ls-outline-num">{i + 1}</span>
+                      <span>{heading(lesson.steps[i], lesson)}</span>
+                    </button>
+                  ))}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <ol>
+              {lesson.steps.map((s, i) => (
+                <li key={i} className={i === current ? 'current' : undefined}>
+                  <button onClick={() => goStep(i)}>
+                    <span className="ls-outline-num">{i + 1}</span>
+                    <span>{heading(s, lesson)}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
         </nav>
 
         <div className="ls-steps">
-          {lesson.steps.map((s, i) => (
-            <section key={i} id={`ls-step-${i}`} className={`ls-step ls-${s.type}${i === current && props.presenting ? ' current' : ''}`}>
-              <header className="ls-step-head">
-                <span className="ls-num">{i + 1}</span>
-                <div>
-                  <h2>{heading(s, lesson)}</h2>
-                  <span className="ls-kind">
-                    {STEP_KINDS.find((k) => k.type === s.type)?.label}
-                    {s.title && s.type === 'passage' && s.ref ? ` · ${stepSummary(s)}` : ''}
-                  </span>
+          {paged ? (
+            <>
+              <div className="ls-pages" ref={trackRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+                <div className="ls-track" style={{ transform: `translateX(${-page * 100}%)` }}>
+                  {pages.map((pg, p) => (
+                    <div
+                      key={p}
+                      className={`ls-page${p === page ? ' current' : ''}${p !== page && p !== leaving ? ' parked' : ''}${p === page && props.presenting ? ' presenting' : ''}`}
+                      role="group"
+                      aria-roledescription="page"
+                      aria-label={`Page ${p + 1} of ${pages.length}`}
+                      aria-hidden={p !== page}
+                      // pages out of view can't be reached by Tab
+                      {...(p !== page ? { inert: '' } : {})}
+                    >
+                      {pg.map((i) => renderStep(lesson.steps[i], i))}
+                    </div>
+                  ))}
                 </div>
-              </header>
-              <div className="ls-step-body">
-                <StepBody step={s} i={i} lesson={lesson} store={store} at={stopAt(i)} setAt={(k) => setStop(i, k)} props={props} />
               </div>
-            </section>
-          ))}
+              {pages.length > 1 && (
+                <nav className="ls-pager" aria-label="Pages">
+                  <button className="btn" onClick={() => goPage(page - 1)} disabled={page === 0}>
+                    ‹ Previous page
+                  </button>
+                  <span className="ls-pager-at" aria-live="polite">
+                    Page {page + 1} of {pages.length}
+                  </span>
+                  <button className="btn primary" onClick={() => goPage(page + 1)} disabled={page === pages.length - 1}>
+                    Next page ›
+                  </button>
+                </nav>
+              )}
+            </>
+          ) : (
+            lesson.steps.map((s, i) => renderStep(s, i))
+          )}
           {!lesson.steps.length && <p className="muted">This lesson has no steps yet.</p>}
 
           <footer className="ls-foot">

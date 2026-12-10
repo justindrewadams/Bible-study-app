@@ -44,7 +44,7 @@ import { loadChapterPeople, loadPeople, type PersonEntry } from './lib/people';
 import ListPanel from './components/ListPanel';
 import { allLists, LISTS, LIST_GROUPS, type StudyList } from './lib/lists';
 import { copyBuiltIn, myId, noteIdOf } from './lib/mine';
-import { closeSharedLesson, loadShares, loadSharedLesson, saveSharedCopy, type OpenLesson } from './lib/lessons';
+import { closeSharedLesson, lessonPages, loadShares, loadSharedLesson, pageOfStep, saveSharedCopy, type OpenLesson } from './lib/lessons';
 import type { LessonStep } from './lib/notes';
 import { spanFromOsis } from './lib/refs';
 import { periodFor } from './data/periods';
@@ -806,7 +806,9 @@ export default function App() {
   }, [presenting, stopPresenting]);
 
   const presentLabel = lessonView && lesson
-    ? `${lesson.title || 'Lesson'} · step ${lessonIndex + 1} of ${lesson.steps.length}`
+    ? lesson.layout === 'pages'
+      ? `${lesson.title || 'Lesson'} · page ${pageOfStep(lessonPages(lesson.steps), lessonIndex) + 1} of ${lessonPages(lesson.steps).length}`
+      : `${lesson.title || 'Lesson'} · step ${lessonIndex + 1} of ${lesson.steps.length}`
     : journey
     ? `${journey.title} · stop ${stopIndex + 1} of ${journey.stops.length}`
     : studyList
@@ -1221,7 +1223,7 @@ export default function App() {
               const n = notesStore.notes.find((x) => x.id === nid);
               if (!n) return;
               closePeriods();
-              startLesson({ kind: 'mine', id: n.id, title: n.title ?? '', summary: n.summary ?? '', steps: n.steps ?? [], author: null });
+              startLesson({ kind: 'mine', id: n.id, title: n.title ?? '', summary: n.summary ?? '', steps: n.steps ?? [], author: null, layout: n.layout });
             }}
             onFollowMine={(kind, nid) => {
               closePeriods();

@@ -81,6 +81,7 @@ export const LESSON_ROUTES: Record<string, Route> = {
       title: string;
       summary: string;
       steps: { type: string; source?: string; id?: string }[];
+      layout?: 'pages';
     };
     // the sharer's own journeys and lists that the lesson uses
     const mineIds = [...new Set(lesson.steps.filter((x) => (x.type === 'journey' || x.type === 'list') && x.source === 'mine').map((x) => x.id!))].slice(0, 30);
@@ -98,7 +99,7 @@ export const LESSON_ROUTES: Record<string, Route> = {
       const u = await db.prepare('SELECT display_name, username FROM users WHERE id = ?').bind(share.user_id).first<{ display_name: string | null; username: string }>();
       author = u?.display_name || u?.username || null;
     }
-    return { id, title: lesson.title, summary: lesson.summary, steps: lesson.steps, author, updatedAt: note.updated_at, extras };
+    return { id, title: lesson.title, summary: lesson.summary, steps: lesson.steps, layout: lesson.layout, author, updatedAt: note.updated_at, extras };
   },
 
   /** "Report this lesson": tells the administrators by email (no account needed; bot check required). */

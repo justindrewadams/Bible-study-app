@@ -53,6 +53,8 @@ export interface LessonStep {
   pageType?: 'person' | 'nation' | 'period' | 'jerusalem';
   label?: string;
   url?: string;
+  /** a lesson shown as pages: this step starts a new page (ignored on the first step) */
+  pageBreak?: boolean;
 }
 
 export interface Note {
@@ -75,6 +77,8 @@ export interface Note {
   summary?: string;
   /** the built-in journey or list this is a copy of */
   from?: string;
+  /** lessons: 'pages' shows them a page (slide) at a time; otherwise one scrolling page */
+  layout?: 'pages';
   stops?: MyStop[];
   items?: MyStop[];
   steps?: LessonStep[];
@@ -163,7 +167,7 @@ export async function saveNote(d: NoteDraft): Promise<Note> {
       : d.kind === 'page'
         ? { title: d.title ?? '', date: d.date, passages: d.passages ?? [], body: d.body }
         : d.kind === 'lesson'
-          ? { title: d.title ?? '', summary: d.summary ?? '', steps: d.steps ?? [], body: '' }
+          ? { title: d.title ?? '', summary: d.summary ?? '', steps: d.steps ?? [], ...(d.layout === 'pages' ? { layout: 'pages' } : {}), body: '' }
           : {
             title: d.title ?? '',
             color: d.color,
