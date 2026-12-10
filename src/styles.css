@@ -8264,6 +8264,10 @@ button.hd-person:hover {
   margin: 0 4px;
   background: var(--hair);
 }
+.rt-u {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .rt-h1 {
   font-weight: 800;
   font-size: 1.05rem;

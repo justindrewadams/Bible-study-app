@@ -87,7 +87,7 @@ const snippet = (body: string) =>
   body
     // a live verse shows as its reference: "[[John 3:16 | ESV]]" → "John 3:16 (ESV)"
     .replace(/^\s*\[\[\s*([^|\]\n]+?)\s*\|\s*([A-Za-z0-9-]+)\s*\]\]\s*$/gm, '$1 ($2)')
-    .replace(/[*_#>]+/g, '')
+    .replace(/[*_#>]+|\+\+/g, '')
     .replace(/^\s*(?:[-•]|\d+[.)])\s+/gm, '')
     .replace(/\s+/g, ' ')
     .trim()

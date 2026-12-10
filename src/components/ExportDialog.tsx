@@ -223,6 +223,7 @@ function runs(list: Run[]): ReactNode[] {
   return list.map((r, i) => {
     let node: ReactNode = r.text;
     if (r.i) node = <em>{node}</em>;
+    if (r.u) node = <u>{node}</u>;
     if (r.b) node = <strong>{node}</strong>;
     if (r.href) node = <a href={r.href}>{node}</a>;
     return (

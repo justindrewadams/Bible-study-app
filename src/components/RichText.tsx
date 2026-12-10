@@ -9,6 +9,7 @@ import { EditorContent, NodeViewWrapper, ReactNodeViewRenderer, useEditor, type 
 import StarterKit from '@tiptap/starter-kit';
 import { Extension, Node } from '@tiptap/core';
 import Placeholder from '@tiptap/extension-placeholder';
+import Underline from '@tiptap/extension-underline';
 import { useEffect, useImperativeHandle, useRef, forwardRef } from 'react';
 import { fromDoc, MAX_LIST_DEPTH, toDoc, type PMNode } from '../lib/noteFormat';
 import LiveVerse from './LiveVerse';
@@ -139,6 +140,7 @@ function Tools({ editor, end }: { editor: Editor; end?: React.ReactNode }) {
     <div className="rt-tools" role="toolbar" aria-label="Formatting">
       {btn(<strong>B</strong>, 'Bold', editor.isActive('bold'), () => c().toggleBold().run())}
       {btn(<em>I</em>, 'Italic', editor.isActive('italic'), () => c().toggleItalic().run())}
+      {btn(<span className="rt-u">U</span>, 'Underline', editor.isActive('underline'), () => c().toggleUnderline().run())}
       <span className="rt-sep" aria-hidden />
       {btn(<span className="rt-h1">H</span>, 'Heading', editor.isActive('heading', { level: 1 }), () => c().toggleHeading({ level: 1 }).run())}
       {btn(<span className="rt-h2">H</span>, 'Subheading', editor.isActive('heading', { level: 2 }), () => c().toggleHeading({ level: 2 }).run())}
@@ -208,6 +210,8 @@ const RichText = forwardRef<RichTextHandle, Props>(function RichText({ value, on
         horizontalRule: false,
       }),
       Placeholder.configure({ placeholder: placeholder ?? '' }),
+      // Ctrl/⌘+U as well as the button; saved as ++words++
+      Underline,
       OutlineKeys,
       LiveVerseNode,
     ],
@@ -218,7 +222,7 @@ const RichText = forwardRef<RichTextHandle, Props>(function RichText({ value, on
       handlePaste: (_view, event) => {
         const data = event.clipboardData;
         const text = data?.getData('text/plain') ?? '';
-        if (!edRef.current || data?.getData('text/html') || !/^(#{1,3}\s|\s*[-*•]\s|\s*\d{1,3}[.)]\s|>|\[\[)|\*\*[^*\n]+\*\*/m.test(text)) return false;
+        if (!edRef.current || data?.getData('text/html') || !/^(#{1,3}\s|\s*[-*•]\s|\s*\d{1,3}[.)]\s|>|\[\[)|\*\*[^*\n]+\*\*|\+\+[^+\n]+\+\+/m.test(text)) return false;
         edRef.current.chain().focus().insertContent(toDoc(text).content ?? []).run();
         return true;
       },

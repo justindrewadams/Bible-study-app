@@ -1,6 +1,6 @@
 /**
  * Notes are saved as plain text with a few simple marks (see NoteText.tsx):
- *   **bold**   *italic*   # Heading   ## Smaller heading   - bullet   1. numbered   > quote
+ *   **bold**   *italic*   ++underline++   # Heading   ## Smaller heading   - bullet   1. numbered   > quote
  *   "  - sub-point" (two spaces per level: an outline)   [[John 3:16-17 | ESV]] (a live verse, below)
  * The writing box (RichText.tsx) shows them formatted instead, so nobody types or sees the marks. These two
  * functions turn the saved text into the writing box's document and back. Nothing about how notes are
@@ -81,10 +81,10 @@ export const liveVerseText = (v: LiveVerseRef) => `[[${v.ref} | ${v.code}]]`;
 
 // ------------------------------------------------------------------------------- saved text → document
 
-type Mark = 'bold' | 'italic';
+type Mark = 'bold' | 'italic' | 'underline';
 
-/** bold, italic (with * or _), the same rules the note view uses */
-const INLINE = /\*\*(.+?)\*\*|(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])|(?<![_\w])_(?!\s)(.+?)(?<!\s)_(?![_\w])/g;
+/** bold, italic (with * or _), underline (++words++), the same rules the note view uses */
+const INLINE = /\*\*(.+?)\*\*|(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])|(?<![_\w])_(?!\s)(.+?)(?<!\s)_(?![_\w])|(?<![+\w])\+\+(?!\s)(.+?)(?<!\s)\+\+(?![+\w])/g;
 
 function inlineNodes(text: string, marks: Mark[] = []): PMNode[] {
   const out: PMNode[] = [];
@@ -96,6 +96,7 @@ function inlineNodes(text: string, marks: Mark[] = []): PMNode[] {
   for (const m of text.matchAll(new RegExp(INLINE.source, 'g'))) {
     push(text.slice(last, m.index));
     if (m[1] != null) out.push(...inlineNodes(m[1], marks.includes('bold') ? marks : [...marks, 'bold']));
+    else if (m[4] != null) out.push(...inlineNodes(m[4], marks.includes('underline') ? marks : [...marks, 'underline']));
     else out.push(...inlineNodes(m[2] ?? m[3], marks.includes('italic') ? marks : [...marks, 'italic']));
     last = m.index! + m[0].length;
   }
@@ -170,18 +171,19 @@ export function toDoc(text: string): PMNode {
 /** one run of text with its marks, ready to write out */
 function inlineText(nodes: PMNode[] | undefined): string {
   // merge neighbours with the same marks, so "**a****b**" never happens
-  const runs: { text: string; b: boolean; i: boolean }[] = [];
+  const runs: { text: string; b: boolean; i: boolean; u: boolean }[] = [];
   for (const n of nodes ?? []) {
     if (n.type === 'hardBreak') {
-      runs.push({ text: '\n', b: false, i: false });
+      runs.push({ text: '\n', b: false, i: false, u: false });
       continue;
     }
     if (n.type !== 'text' || !n.text) continue;
     const b = !!n.marks?.some((m) => m.type === 'bold');
     const i = !!n.marks?.some((m) => m.type === 'italic');
+    const u = !!n.marks?.some((m) => m.type === 'underline');
     const prev = runs[runs.length - 1];
-    if (prev && prev.b === b && prev.i === i && prev.text !== '\n') prev.text += n.text;
-    else runs.push({ text: n.text, b, i });
+    if (prev && prev.b === b && prev.i === i && prev.u === u && prev.text !== '\n') prev.text += n.text;
+    else runs.push({ text: n.text, b, i, u });
   }
   // spaces stay outside the marks (the note view needs "*word*", not "* word*")
   const wrapIn = (text: string, mark: string) => {
@@ -202,6 +204,17 @@ function inlineText(nodes: PMNode[] | undefined): string {
     return out;
   };
   // a bold stretch is written once, with any italic inside it marked with _
+  const boldItalic = (rs: typeof runs) => {
+    let out = '';
+    for (let k = 0; k < rs.length; ) {
+      const group: typeof runs = [];
+      const b = rs[k].b;
+      while (k < rs.length && rs[k].b === b) group.push(rs[k++]);
+      out += b ? wrapIn(italics(group, '_'), '**') : italics(group, '*');
+    }
+    return out;
+  };
+  // an underlined stretch is written once, outside any bold or italic in it: ++**word**++
   let out = '';
   for (let k = 0; k < runs.length; ) {
     if (runs[k].text === '\n') {
@@ -209,15 +222,10 @@ function inlineText(nodes: PMNode[] | undefined): string {
       k++;
       continue;
     }
-    if (!runs[k].b) {
-      const group: typeof runs = [];
-      while (k < runs.length && !runs[k].b && runs[k].text !== '\n') group.push(runs[k++]);
-      out += italics(group, '*');
-      continue;
-    }
     const group: typeof runs = [];
-    while (k < runs.length && runs[k].b && runs[k].text !== '\n') group.push(runs[k++]);
-    out += wrapIn(italics(group, '_'), '**');
+    const u = runs[k].u;
+    while (k < runs.length && runs[k].u === u && runs[k].text !== '\n') group.push(runs[k++]);
+    out += u ? wrapIn(boldItalic(group), '++') : boldItalic(group);
   }
   return out;
 }

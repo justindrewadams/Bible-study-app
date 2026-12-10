@@ -31,7 +31,7 @@ class Writer {
   runs(runs: Run[], extra = ''): string {
     return runs
       .map((r) => {
-        const props = `${r.b ? '<w:b/>' : ''}${r.i ? '<w:i/>' : ''}${extra}`;
+        const props = `${r.b ? '<w:b/>' : ''}${r.i ? '<w:i/>' : ''}${r.u ? '<w:u w:val="single"/>' : ''}${extra}`;
         const br = r.br ? '<w:r><w:br/></w:r>' : '';
         const t = `<w:t xml:space="preserve">${esc(r.text)}</w:t>`;
         if (r.href) {
