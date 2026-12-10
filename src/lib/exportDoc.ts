@@ -29,13 +29,17 @@ import {
 import { allJourneys } from './journeys';
 import { allLists } from './lists';
 import { byPosition, noteSpan, notebooksOf, pagesIn, type Note, type MyStop, type LessonStep } from './notes';
-import { listLine, liveVerseLine, outline, type ListLine, type OutlineList } from './noteFormat';
+import { listLine, liveVerseLine, outline, textSizeLevel, type ListLine, type OutlineList } from './noteFormat';
 import { bookIndex, findRefs, spanFromOsis, spanLabel, spanToOsis, type Span } from './refs';
 
 export interface Run {
   text: string;
   b?: boolean;
   i?: boolean;
+  /** underlined (++words++ in a note) */
+  u?: boolean;
+  /** a text size step, -2…+2 ({+1|words} in a note) */
+  size?: number;
   href?: string;
   /** a line break before this run */
   br?: boolean;
@@ -83,10 +87,10 @@ export const readUrl = (s: Span) => `${siteUrl()}#read/${spanToOsis(s)}`;
 
 // ------------------------------------------------------------------------------- note formatting
 
-/** **bold**, *italic*, _italic_, and verse references turned into links. */
+/** **bold**, *italic*, _italic_, ++underline++, {+1|text sizes}, and verse references turned into links. */
 export function inlineRuns(text: string, base: Omit<Run, 'text'> = {}): Run[] {
   const out: Run[] = [];
-  const re = /\*\*(.+?)\*\*|(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])|(?<![_\w])_(?!\s)(.+?)(?<!\s)_(?![_\w])/g;
+  const re = /\*\*(.+?)\*\*|(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])|(?<![_\w])_(?!\s)(.+?)(?<!\s)_(?![_\w])|(?<![+\w])\+\+(?!\s)(.+?)(?<!\s)\+\+(?![+\w])|\{([+-][12])\|([^{}\n]+?)\}/g;
   let last = 0;
   let m: RegExpExecArray | null;
   const plain = (s: string) => {
@@ -101,6 +105,8 @@ export function inlineRuns(text: string, base: Omit<Run, 'text'> = {}): Run[] {
   while ((m = re.exec(text))) {
     if (m.index > last) plain(text.slice(last, m.index));
     if (m[1] != null) out.push(...inlineRuns(m[1], { ...base, b: true }));
+    else if (m[4] != null) out.push(...inlineRuns(m[4], { ...base, u: true }));
+    else if (m[5] != null) out.push(...inlineRuns(m[6], { ...base, size: textSizeLevel(Number(m[5])) }));
     else out.push(...inlineRuns(m[2] ?? m[3], { ...base, i: true }));
     last = m.index + m[0].length;
   }

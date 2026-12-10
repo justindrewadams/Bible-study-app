@@ -1,6 +1,6 @@
 /**
  * Notes are saved as plain text with a few simple marks (see NoteText.tsx):
- *   **bold**   *italic*   # Heading   ## Smaller heading   - bullet   1. numbered   > quote
+ *   **bold**   *italic*   ++underline++   {+1|larger} / {-1|smaller} (sizes -2…+2)   # Heading   ## Smaller heading   - bullet   1. numbered   > quote
  *   "  - sub-point" (two spaces per level: an outline)   [[John 3:16-17 | ESV]] (a live verse, below)
  * The writing box (RichText.tsx) shows them formatted instead, so nobody types or sees the marks. These two
  * functions turn the saved text into the writing box's document and back. Nothing about how notes are
@@ -12,7 +12,7 @@ export interface PMNode {
   attrs?: Record<string, unknown>;
   content?: PMNode[];
   text?: string;
-  marks?: { type: string }[];
+  marks?: { type: string; attrs?: Record<string, unknown> }[];
 }
 
 // ------------------------------------------------------------------------------- shared with every reader
@@ -79,23 +79,39 @@ export function liveVerseLine(line: string): LiveVerseRef | null {
 }
 export const liveVerseText = (v: LiveVerseRef) => `[[${v.ref} | ${v.code}]]`;
 
+/**
+ * Text sizes: five steps, normal in the middle. A size is saved as {-2|…}, {-1|…}, {+1|…} or {+2|…}; how big each
+ * step looks is set once, in styles.css (.ts-m2 … .ts-p2) and TEXT_SIZE_SCALE for downloads.
+ */
+export const TEXT_SIZE_MIN = -2;
+export const TEXT_SIZE_MAX = 2;
+export const textSizeLevel = (n: number) => (Number.isFinite(n) ? Math.max(TEXT_SIZE_MIN, Math.min(TEXT_SIZE_MAX, Math.round(n))) : 0);
+/** each step's size against normal text */
+export const TEXT_SIZE_SCALE: Record<number, number> = { [-2]: 0.75, [-1]: 0.875, 0: 1, 1: 1.25, 2: 1.5 };
+/** the class that draws a size step ("ts-p1") */
+export const textSizeClass = (n: number) => `ts-${n < 0 ? 'm' : 'p'}${Math.abs(n)}`;
+
 // ------------------------------------------------------------------------------- saved text → document
 
-type Mark = 'bold' | 'italic';
+type Mark = 'bold' | 'italic' | 'underline' | { size: number };
+const markNode = (m: Mark) => (typeof m === 'string' ? { type: m } : { type: 'textSize', attrs: { level: m.size } });
 
-/** bold, italic (with * or _), the same rules the note view uses */
-const INLINE = /\*\*(.+?)\*\*|(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])|(?<![_\w])_(?!\s)(.+?)(?<!\s)_(?![_\w])/g;
+/** bold, italic (with * or _), underline (++words++), text size ({+1|words}), the same rules the note view uses */
+const INLINE = /\*\*(.+?)\*\*|(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])|(?<![_\w])_(?!\s)(.+?)(?<!\s)_(?![_\w])|(?<![+\w])\+\+(?!\s)(.+?)(?<!\s)\+\+(?![+\w])|\{([+-][12])\|([^{}\n]+?)\}/g;
 
 function inlineNodes(text: string, marks: Mark[] = []): PMNode[] {
   const out: PMNode[] = [];
   const push = (t: string) => {
     if (!t) return;
-    out.push(marks.length ? { type: 'text', text: t, marks: marks.map((m) => ({ type: m })) } : { type: 'text', text: t });
+    out.push(marks.length ? { type: 'text', text: t, marks: marks.map(markNode) } : { type: 'text', text: t });
   };
   let last = 0;
   for (const m of text.matchAll(new RegExp(INLINE.source, 'g'))) {
     push(text.slice(last, m.index));
     if (m[1] != null) out.push(...inlineNodes(m[1], marks.includes('bold') ? marks : [...marks, 'bold']));
+    else if (m[4] != null) out.push(...inlineNodes(m[4], marks.includes('underline') ? marks : [...marks, 'underline']));
+    // the innermost size wins: {+1|a {+2|b}} isn't written, but read sensibly
+    else if (m[5] != null) out.push(...inlineNodes(m[6], [...marks.filter((x) => typeof x === 'string'), { size: Number(m[5]) }]));
     else out.push(...inlineNodes(m[2] ?? m[3], marks.includes('italic') ? marks : [...marks, 'italic']));
     last = m.index! + m[0].length;
   }
@@ -170,23 +186,25 @@ export function toDoc(text: string): PMNode {
 /** one run of text with its marks, ready to write out */
 function inlineText(nodes: PMNode[] | undefined): string {
   // merge neighbours with the same marks, so "**a****b**" never happens
-  const runs: { text: string; b: boolean; i: boolean }[] = [];
+  const runs: { text: string; b: boolean; i: boolean; u: boolean; s: number }[] = [];
   for (const n of nodes ?? []) {
     if (n.type === 'hardBreak') {
-      runs.push({ text: '\n', b: false, i: false });
+      runs.push({ text: '\n', b: false, i: false, u: false, s: 0 });
       continue;
     }
     if (n.type !== 'text' || !n.text) continue;
     const b = !!n.marks?.some((m) => m.type === 'bold');
     const i = !!n.marks?.some((m) => m.type === 'italic');
+    const u = !!n.marks?.some((m) => m.type === 'underline');
+    const s = textSizeLevel(Number(n.marks?.find((m) => m.type === 'textSize')?.attrs?.level ?? 0));
     const prev = runs[runs.length - 1];
-    if (prev && prev.b === b && prev.i === i && prev.text !== '\n') prev.text += n.text;
-    else runs.push({ text: n.text, b, i });
+    if (prev && prev.b === b && prev.i === i && prev.u === u && prev.s === s && prev.text !== '\n') prev.text += n.text;
+    else runs.push({ text: n.text, b, i, u, s });
   }
   // spaces stay outside the marks (the note view needs "*word*", not "* word*")
-  const wrapIn = (text: string, mark: string) => {
+  const wrapIn = (text: string, mark: string, close = mark) => {
     const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(text)!;
-    return m[2] ? `${m[1]}${mark}${m[2]}${mark}${m[3]}` : text;
+    return m[2] ? `${m[1]}${mark}${m[2]}${close}${m[3]}` : text;
   };
   const italics = (rs: typeof runs, mark: string) => {
     let out = '';
@@ -202,6 +220,28 @@ function inlineText(nodes: PMNode[] | undefined): string {
     return out;
   };
   // a bold stretch is written once, with any italic inside it marked with _
+  const boldItalic = (rs: typeof runs) => {
+    let out = '';
+    for (let k = 0; k < rs.length; ) {
+      const group: typeof runs = [];
+      const b = rs[k].b;
+      while (k < rs.length && rs[k].b === b) group.push(rs[k++]);
+      out += b ? wrapIn(italics(group, '_'), '**') : italics(group, '*');
+    }
+    return out;
+  };
+  // an underlined stretch is written once, outside any bold or italic in it: ++**word**++
+  const underlined = (rs: typeof runs) => {
+    let out = '';
+    for (let k = 0; k < rs.length; ) {
+      const group: typeof runs = [];
+      const u = rs[k].u;
+      while (k < rs.length && rs[k].u === u) group.push(rs[k++]);
+      out += u ? wrapIn(boldItalic(group), '++') : boldItalic(group);
+    }
+    return out;
+  };
+  // a stretch in one size is written once, outside everything else: {+1|++**word**++}
   let out = '';
   for (let k = 0; k < runs.length; ) {
     if (runs[k].text === '\n') {
@@ -209,15 +249,10 @@ function inlineText(nodes: PMNode[] | undefined): string {
       k++;
       continue;
     }
-    if (!runs[k].b) {
-      const group: typeof runs = [];
-      while (k < runs.length && !runs[k].b && runs[k].text !== '\n') group.push(runs[k++]);
-      out += italics(group, '*');
-      continue;
-    }
     const group: typeof runs = [];
-    while (k < runs.length && runs[k].b && runs[k].text !== '\n') group.push(runs[k++]);
-    out += wrapIn(italics(group, '_'), '**');
+    const s = runs[k].s;
+    while (k < runs.length && runs[k].s === s && runs[k].text !== '\n') group.push(runs[k++]);
+    out += s ? wrapIn(underlined(group), `{${s > 0 ? '+' : ''}${s}|`, '}') : underlined(group);
   }
   return out;
 }

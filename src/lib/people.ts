@@ -106,7 +106,9 @@ export function bioParts(text: string): ({ text: string } | { text: string; ref:
   for (const m of text.matchAll(re)) {
     if (m.index! > last) out.push({ text: text.slice(last, m.index) });
     const ref = /#([1-3]?[A-Za-z]+\.\d+\.\d+)/.exec(m[2])?.[1];
-    out.push(ref ? { text: m[1], ref } : { text: m[1] });
+    // a passage within one chapter ("John 3:1-21") keeps its last verse: "John.3.1-21"
+    const to = /:\d+\s*[-–]\s*(\d+)\s*$/.exec(m[1])?.[1];
+    out.push(ref ? { text: m[1], ref: to && Number(to) > Number(ref.split('.')[2]) ? `${ref}-${to}` : ref } : { text: m[1] });
     last = m.index! + m[0].length;
   }
   if (last < text.length) out.push({ text: text.slice(last) });

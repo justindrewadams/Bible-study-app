@@ -3,12 +3,12 @@
  *
  * The formatting is kept as plain text (a small Markdown subset), and drawn here as React elements, never
  * as HTML, so nothing typed into a note can run as code:
- *   **bold**   *italic*   # Heading   ## Smaller heading   - bullet   1. numbered   > quote
+ *   **bold**   *italic*   ++underline++   {+1|larger} / {-1|smaller}   # Heading   ## Smaller heading   - bullet   1. numbered   > quote
  *   "  - sub-point" (an outline: two spaces per level)   [[John 3:16 | ESV]] (a live verse, fetched when shown)
  */
 import { Fragment, type ReactNode } from 'react';
 import { findRefs, spanLabel, type Span } from '../lib/refs';
-import { listLine, liveVerseLine, outline, type ListLine, type OutlineList } from '../lib/noteFormat';
+import { listLine, liveVerseLine, outline, textSizeClass, textSizeLevel, type ListLine, type OutlineList } from '../lib/noteFormat';
 import LiveVerse from './LiveVerse';
 
 interface Props {
@@ -18,9 +18,9 @@ interface Props {
 }
 
 function inline(text: string, onOpenRef: (s: Span) => void, key = ''): ReactNode[] {
-  // bold first, then italic, then verse links inside plain text
+  // bold first, then italic and underline, then verse links inside plain text
   const out: ReactNode[] = [];
-  const re = /\*\*(.+?)\*\*|(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])|(?<![_\w])_(?!\s)(.+?)(?<!\s)_(?![_\w])/g;
+  const re = /\*\*(.+?)\*\*|(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])|(?<![_\w])_(?!\s)(.+?)(?<!\s)_(?![_\w])|(?<![+\w])\+\+(?!\s)(.+?)(?<!\s)\+\+(?![+\w])|\{([+-][12])\|([^{}\n]+?)\}/g;
   let last = 0;
   let m: RegExpExecArray | null;
   let i = 0;
@@ -49,6 +49,13 @@ function inline(text: string, onOpenRef: (s: Span) => void, key = ''): ReactNode
   while ((m = re.exec(text))) {
     if (m.index > last) plain(text.slice(last, m.index));
     if (m[1] != null) out.push(<strong key={`${key}b${i++}`}>{inline(m[1], onOpenRef, `${key}b${i}`)}</strong>);
+    else if (m[4] != null) out.push(<u key={`${key}u${i++}`}>{inline(m[4], onOpenRef, `${key}u${i}`)}</u>);
+    else if (m[5] != null)
+      out.push(
+        <span key={`${key}s${i++}`} className={textSizeClass(textSizeLevel(Number(m[5])))}>
+          {inline(m[6], onOpenRef, `${key}s${i}`)}
+        </span>,
+      );
     else out.push(<em key={`${key}i${i++}`}>{inline(m[2] ?? m[3], onOpenRef, `${key}i${i}`)}</em>);
     last = m.index + m[0].length;
   }

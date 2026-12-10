@@ -39,6 +39,8 @@ interface NoteData {
   stops?: Record<string, unknown>[];
   items?: Record<string, unknown>[];
   steps?: Record<string, unknown>[];
+  /** lessons: one scrolling page, or pages shown one at a time (slides) */
+  layout?: 'pages';
 }
 
 const STEP_TYPES = new Set(['passage', 'note', 'place', 'journey', 'list', 'page', 'link']);
@@ -56,6 +58,8 @@ function readStep(raw: unknown): Record<string, unknown> {
   const note = cleanBody(typeof r.note === 'string' ? r.note : '');
   if (note.length > STEP_NOTE_MAX) throw new HttpError(400, `A step's notes can be up to ${STEP_NOTE_MAX.toLocaleString()} characters.`);
   const out: Record<string, unknown> = { type, note };
+  // lessons shown as pages: this step starts a new page
+  if (r.pageBreak === true) out.pageBreak = true;
   const title = cleanText(str(r, 'title', 300), 120);
   if (title) out.title = title;
   const ref = str(r, 'ref', 40);
@@ -179,7 +183,7 @@ function readNote(kind: string, raw: unknown): NoteData {
     const summary = cleanBody(typeof n.summary === 'string' ? n.summary : '').slice(0, 2000);
     const list = Array.isArray(n.steps) ? n.steps : [];
     if (list.length > MAX_STEPS) throw new HttpError(400, `Up to ${MAX_STEPS} steps.`);
-    return { title, summary, steps: list.map(readStep), body: '' };
+    return { title, summary, steps: list.map(readStep), ...(n.layout === 'pages' ? { layout: 'pages' as const } : {}), body: '' };
   }
   if (kind === 'journey' || kind === 'list') {
     const title = cleanText(str(n, 'title', 400), 120) || (kind === 'journey' ? 'My journey' : 'My list');

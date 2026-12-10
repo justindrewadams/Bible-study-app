@@ -69,13 +69,34 @@ export interface OpenLesson {
   summary: string;
   steps: LessonStep[];
   author: string | null;
+  /** 'pages': shown a page (slide) at a time */
+  layout?: 'pages';
 }
+
+/**
+ * A lesson's pages, as lists of step indexes. Steps marked `pageBreak` start a new page; a lesson with no breaks
+ * at all gets one step per page.
+ */
+export function lessonPages(steps: LessonStep[]): number[][] {
+  if (!steps.length) return [];
+  if (!steps.some((s, i) => i > 0 && s.pageBreak)) return steps.map((_, i) => [i]);
+  const pages: number[][] = [];
+  steps.forEach((s, i) => {
+    if (i === 0 || s.pageBreak) pages.push([i]);
+    else pages[pages.length - 1].push(i);
+  });
+  return pages;
+}
+
+/** which page a step is on */
+export const pageOfStep = (pages: number[][], step: number) => Math.max(0, pages.findIndex((p) => p.includes(step)));
 
 interface SharedAnswer {
   id: string;
   title: string;
   summary: string;
   steps: LessonStep[];
+  layout?: 'pages';
   author: string | null;
   extras: (Note & { id: string; kind: 'journey' | 'list' })[];
 }
@@ -100,7 +121,7 @@ export async function loadSharedLesson(shareId: string): Promise<OpenLesson> {
   }
   setSharedJourneys(journeys);
   setSharedLists(lists);
-  return { kind: 'shared', id: r.id, title: r.title, summary: r.summary, steps: r.steps, author: r.author };
+  return { kind: 'shared', id: r.id, title: r.title, summary: r.summary, steps: r.steps, author: r.author, layout: r.layout === 'pages' ? 'pages' : undefined };
 }
 
 export function closeSharedLesson() {
@@ -133,5 +154,5 @@ export async function saveSharedCopy(): Promise<Note> {
     newIds.set(x.id, n.id);
   }
   const steps = r.steps.map((s) => (s.source === 'mine' && s.id && newIds.has(s.id) ? { ...s, id: newIds.get(s.id)! } : s));
-  return saveNote({ kind: 'lesson', notebookId: null, title: `${r.title} (copy)`, summary: r.summary, steps, body: '' });
+  return saveNote({ kind: 'lesson', notebookId: null, title: `${r.title} (copy)`, summary: r.summary, steps, ...(r.layout === 'pages' ? { layout: 'pages' as const } : {}), body: '' });
 }

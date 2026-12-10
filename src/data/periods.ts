@@ -255,7 +255,7 @@ const RAW: Omit<Period, 'n'>[] = [
   },
   {
     id: 'judah-alone',
-    lists: ['kings-judah', 'prophets'],
+    lists: ['kings-judah', 'prophets', 'habakkuk-woes'],
     name: 'Judah Alone',
     dates: '722 – 586 BC',
     color: '#b8860b',

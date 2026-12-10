@@ -8159,6 +8159,20 @@ button.hd-person:hover {
 .note-text blockquote p:last-child {
   margin-bottom: 0;
 }
+/* text sizes (A− / A+ in the writing box; {+1|words} in the saved note) */
+.ts-m2 {
+  font-size: 0.75em;
+}
+.ts-m1 {
+  font-size: 0.875em;
+}
+.ts-p1 {
+  font-size: 1.25em;
+}
+.ts-p2 {
+  font-size: 1.5em;
+  line-height: 1.35;
+}
 /* outlines: points under points */
 .note-text li > ul,
 .note-text li > ol {
@@ -8263,6 +8277,25 @@ button.hd-person:hover {
   height: 20px;
   margin: 0 4px;
   background: var(--hair);
+}
+.rt-size {
+  font-weight: 700;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+.rt-size small {
+  font-size: 0.8em;
+  margin-left: 1px;
+}
+.rt-size-now {
+  min-width: 22px;
+  text-align: center;
+  font: 600 0.72rem var(--sans);
+  color: var(--muted);
+}
+.rt-u {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .rt-h1 {
   font-weight: 800;
@@ -9980,4 +10013,212 @@ button.hd-person:hover {
 .book-places-list li {
   padding: 5px 0;
   border-bottom: 1px solid color-mix(in srgb, var(--line) 18%, transparent);
+}
+
+/* =========================================================================================
+   A verse in a pop-up, from a person, place, nation or other page (components/VersePeek.tsx)
+   ========================================================================================= */
+/* above the cards and pages it is opened from */
+.verse-peek-backdrop {
+  z-index: 3200;
+}
+.modal.verse-peek {
+  width: min(520px, 100%);
+  /* a long passage scrolls inside; the title and "Go to chapter" stay in view */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.verse-peek-text {
+  overflow-y: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.verse-peek-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.verse-peek-head h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+.verse-peek-close {
+  margin-left: auto;
+  align-self: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 700 1.4rem/1 var(--sans);
+  cursor: pointer;
+}
+.verse-peek-close:hover {
+  background: color-mix(in srgb, var(--ink) 8%, var(--paper));
+}
+.verse-peek-text p {
+  margin: 0 0 0.6em;
+}
+.verse-peek-text > p:first-child {
+  font: 1.12rem/1.65 var(--serif);
+}
+.verse-peek-text sup {
+  font: 600 0.65em var(--sans);
+  color: var(--muted);
+  margin-right: 0.2em;
+}
+.verse-peek-around {
+  color: var(--muted);
+}
+.verse-peek-notice {
+  font: 0.72rem/1.4 var(--sans);
+  color: var(--muted);
+  margin: 0 0 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hair);
+}
+.verse-peek-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* =========================================================================================
+   Lessons shown as pages (slides): components/LessonPage.tsx, set in LessonEditor.tsx
+   ========================================================================================= */
+.ls-pages {
+  overflow: hidden;
+  /* room for the page's own outline when a step is focused */
+  padding: 2px;
+  margin: -2px;
+}
+.ls-track {
+  display: flex;
+  align-items: flex-start;
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ls-track {
+    transition: none;
+  }
+}
+.ls-page {
+  flex: 0 0 100%;
+  min-width: 0;
+  min-height: 50vh;
+}
+/* pages out of view fold away, so the lesson is only as tall as the page shown */
+.ls-page.parked {
+  height: 0;
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.ls-page > .ls-step:last-child {
+  margin-bottom: 0;
+}
+.ls-pager {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 24px 0 0;
+  padding: 10px 0;
+  background: var(--paper);
+  border-top: 1px solid var(--hair);
+}
+.ls-pager-at {
+  font: 700 0.9rem var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.ls-outline-page {
+  display: block;
+  margin: 10px 0 2px 10px;
+  font: 800 0.68rem var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.ls-outline li:first-child > .ls-outline-page {
+  margin-top: 0;
+}
+.ls-outline li.current > .ls-outline-page {
+  color: #1971c2;
+}
+.ls-outline li.current > button {
+  border-left-color: #1971c2;
+  color: var(--ink);
+}
+
+/* the editor: how a lesson is shown, and its page breaks */
+.lesson-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+.lesson-layout-opt {
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 5px 10px;
+  font: 600 0.85rem var(--sans);
+  cursor: pointer;
+}
+.lesson-layout-opt.on {
+  background: var(--select);
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+.lesson-break {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 6px;
+  font: 800 0.7rem var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.lesson-break.on {
+  color: #1971c2;
+  border-top: 2px solid #1971c2;
+  padding-top: 6px;
+}
+.lesson-break.on.first {
+  border-top: 0;
+  padding-top: 0;
+}
+.lesson-break .link-button {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.lesson-break:not(.on) {
+  justify-content: center;
+  opacity: 0.75;
+}
+.lesson-break:not(.on):hover,
+.lesson-break:not(.on):focus-within {
+  opacity: 1;
+}
+.mine-view-list li.lesson-page-start::before {
+  content: attr(data-page);
+  display: block;
+  width: 100%;
+  margin: 8px 0 2px;
+  font: 800 0.68rem var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #1971c2;
+}
+.mine-view-list li.lesson-page-start {
+  flex-wrap: wrap;
 }

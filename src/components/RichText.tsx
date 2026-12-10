@@ -7,10 +7,11 @@
  */
 import { EditorContent, NodeViewWrapper, ReactNodeViewRenderer, useEditor, type Editor, type NodeViewProps } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import { Extension, Node } from '@tiptap/core';
+import { Extension, Mark, Node } from '@tiptap/core';
 import Placeholder from '@tiptap/extension-placeholder';
+import Underline from '@tiptap/extension-underline';
 import { useEffect, useImperativeHandle, useRef, forwardRef } from 'react';
-import { fromDoc, MAX_LIST_DEPTH, toDoc, type PMNode } from '../lib/noteFormat';
+import { fromDoc, MAX_LIST_DEPTH, TEXT_SIZE_MAX, TEXT_SIZE_MIN, textSizeClass, textSizeLevel, toDoc, type PMNode } from '../lib/noteFormat';
 import LiveVerse from './LiveVerse';
 
 export interface RichTextHandle {
@@ -63,6 +64,38 @@ const OutlineKeys = Extension.create({
     };
   },
 });
+
+/** Text size: five steps (-2…+2), normal being no mark at all. Saved as {+1|words} (lib/noteFormat.ts). */
+const TextSize = Mark.create({
+  name: 'textSize',
+  addAttributes() {
+    return {
+      level: {
+        default: 1,
+        parseHTML: (el) => textSizeLevel(Number(el.getAttribute('data-size'))),
+      },
+    };
+  },
+  parseHTML() {
+    return [{ tag: 'span[data-size]' }];
+  },
+  renderHTML({ mark }) {
+    const level = textSizeLevel(Number(mark.attrs.level));
+    return ['span', { 'data-size': String(level), class: textSizeClass(level) }, 0];
+  },
+});
+
+/** the size step where the selection starts (or that typing would use), 0 for normal */
+function sizeAt(editor: Editor): number {
+  return textSizeLevel(Number(editor.getAttributes('textSize').level ?? 0));
+}
+
+/** one size step bigger or smaller, for the whole selection (or for what is typed next) */
+function stepSize(editor: Editor, by: 1 | -1) {
+  const next = textSizeLevel(sizeAt(editor) + by);
+  const c = editor.chain().focus();
+  (next === 0 ? c.unsetMark('textSize') : c.setMark('textSize', { level: next })).run();
+}
 
 /** "[[John 3:16 | ESV]]": a verse whose wording is fetched when shown, never saved (LiveVerse.tsx) */
 function LiveVerseView({ node, deleteNode, selected }: NodeViewProps) {
@@ -118,6 +151,9 @@ function shape(n: PMNode): string {
   return `${n.type}${level}${marks ? `[${marks}]` : ''}${n.text ?? ''}(${(n.content ?? []).map(shape).join(',')})`;
 }
 
+/** what the size between the − and + buttons says */
+const SIZE_NAMES: Record<number, string> = { [-2]: 'XS', [-1]: 'S', 0: 'M', 1: 'L', 2: 'XL' };
+
 function Tools({ editor, end }: { editor: Editor; end?: React.ReactNode }) {
   const btn = (label: React.ReactNode, title: string, on: boolean, run: () => void, disabled?: boolean) => (
     <button
@@ -139,6 +175,29 @@ function Tools({ editor, end }: { editor: Editor; end?: React.ReactNode }) {
     <div className="rt-tools" role="toolbar" aria-label="Formatting">
       {btn(<strong>B</strong>, 'Bold', editor.isActive('bold'), () => c().toggleBold().run())}
       {btn(<em>I</em>, 'Italic', editor.isActive('italic'), () => c().toggleItalic().run())}
+      {btn(<span className="rt-u">U</span>, 'Underline', editor.isActive('underline'), () => c().toggleUnderline().run())}
+      <span className="rt-sep" aria-hidden />
+      {btn(
+        <span className="rt-size">
+          A<small>−</small>
+        </span>,
+        'Smaller text',
+        false,
+        () => stepSize(editor, -1),
+        sizeAt(editor) <= TEXT_SIZE_MIN,
+      )}
+      <span className="rt-size-now" aria-live="polite" title="Text size">
+        {SIZE_NAMES[sizeAt(editor)]}
+      </span>
+      {btn(
+        <span className="rt-size">
+          A<small>+</small>
+        </span>,
+        'Larger text',
+        false,
+        () => stepSize(editor, 1),
+        sizeAt(editor) >= TEXT_SIZE_MAX,
+      )}
       <span className="rt-sep" aria-hidden />
       {btn(<span className="rt-h1">H</span>, 'Heading', editor.isActive('heading', { level: 1 }), () => c().toggleHeading({ level: 1 }).run())}
       {btn(<span className="rt-h2">H</span>, 'Subheading', editor.isActive('heading', { level: 2 }), () => c().toggleHeading({ level: 2 }).run())}
@@ -208,6 +267,9 @@ const RichText = forwardRef<RichTextHandle, Props>(function RichText({ value, on
         horizontalRule: false,
       }),
       Placeholder.configure({ placeholder: placeholder ?? '' }),
+      // Ctrl/⌘+U as well as the button; saved as ++words++
+      Underline,
+      TextSize,
       OutlineKeys,
       LiveVerseNode,
     ],
@@ -218,7 +280,7 @@ const RichText = forwardRef<RichTextHandle, Props>(function RichText({ value, on
       handlePaste: (_view, event) => {
         const data = event.clipboardData;
         const text = data?.getData('text/plain') ?? '';
-        if (!edRef.current || data?.getData('text/html') || !/^(#{1,3}\s|\s*[-*•]\s|\s*\d{1,3}[.)]\s|>|\[\[)|\*\*[^*\n]+\*\*/m.test(text)) return false;
+        if (!edRef.current || data?.getData('text/html') || !/^(#{1,3}\s|\s*[-*•]\s|\s*\d{1,3}[.)]\s|>|\[\[)|\*\*[^*\n]+\*\*|\+\+[^+\n]+\+\+|\{[+-][12]\|/m.test(text)) return false;
         edRef.current.chain().focus().insertContent(toDoc(text).content ?? []).run();
         return true;
       },
