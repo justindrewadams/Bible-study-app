@@ -3533,6 +3533,16 @@ body {
   right: 22px;
 }
 
+/* a grouped square lists all its places, one under another, centred on the square */
+.place-dot span.stack {
+  top: 50%;
+  transform: translateY(-50%);
+  line-height: 14px;
+}
+.place-dot span.stack.left {
+  text-align: right;
+}
+
 /* the name label is tappable too (it's part of the marker, so taps reach the same handler) */
 .place-dot span {
   pointer-events: auto;
@@ -8149,6 +8159,49 @@ button.hd-person:hover {
 .note-text blockquote p:last-child {
   margin-bottom: 0;
 }
+/* outlines: points under points */
+.note-text li > ul,
+.note-text li > ol {
+  margin: 0.3em 0 0;
+}
+.note-text ul ul {
+  list-style-type: circle;
+}
+.note-text ul ul ul {
+  list-style-type: square;
+}
+.note-text ol ol {
+  list-style-type: lower-alpha;
+}
+.note-text ol ol ol {
+  list-style-type: lower-roman;
+}
+.note-text li > p {
+  margin: 0;
+}
+/* a live verse: the wording is fetched each time the note is shown (components/LiveVerse.tsx) */
+.note-text .live-verse p {
+  margin: 0 0 0.3em;
+}
+.live-verse-num {
+  font: 600 0.7em var(--sans);
+  color: var(--muted);
+  margin-right: 0.2em;
+}
+.live-verse-ref {
+  font: 600 0.88rem/1.4 var(--sans);
+}
+.live-verse-msg {
+  font: 0.92rem/1.5 var(--sans);
+  color: var(--muted);
+}
+.live-verse-notice {
+  font: 0.72rem/1.4 var(--sans);
+  color: var(--muted);
+}
+.note-text .live-verse > :last-child {
+  margin-bottom: 0;
+}
 .note-text > :last-child {
   margin-bottom: 0;
 }
@@ -8196,6 +8249,11 @@ button.hd-person:hover {
 .rt-tools > button:hover {
   background: color-mix(in srgb, var(--ink) 8%, var(--paper));
 }
+.rt-tools > button:disabled {
+  opacity: 0.35;
+  cursor: default;
+  background: none;
+}
 .rt-tools > button.on {
   background: var(--select);
   box-shadow: inset 0 -2px 0 var(--ink);
@@ -8242,6 +8300,28 @@ button.hd-person:hover {
 }
 .rt-loading.small {
   min-height: 134px;
+}
+/* a live verse inside the writing box: one block, with a × to take it out */
+.rt-live-verse {
+  position: relative;
+}
+.rt-live-verse.is-selected .live-verse {
+  outline: 2px solid var(--sky);
+}
+.rt-live-verse-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 700 1.1rem/1 var(--sans);
+  cursor: pointer;
+}
+.rt-live-verse-remove:hover {
+  color: var(--ink);
 }
 .rt-area p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);

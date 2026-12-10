@@ -29,6 +29,7 @@ import {
 import { allJourneys } from './journeys';
 import { allLists } from './lists';
 import { byPosition, noteSpan, notebooksOf, pagesIn, type Note, type MyStop, type LessonStep } from './notes';
+import { listLine, liveVerseLine, outline, type ListLine, type OutlineList } from './noteFormat';
 import { bookIndex, findRefs, spanFromOsis, spanLabel, spanToOsis, type Span } from './refs';
 
 export interface Run {
@@ -46,10 +47,16 @@ export interface PassageVerse {
   text: string;
 }
 
+/** a list point, with any points under it (an outline) */
+export interface ListItem {
+  runs: Run[];
+  children: Extract<Block, { t: 'list' }>[];
+}
+
 export type Block =
   | { t: 'h'; level: 1 | 2 | 3; runs: Run[] }
   | { t: 'p'; runs: Run[]; muted?: boolean }
-  | { t: 'list'; ordered: boolean; items: Run[][] }
+  | { t: 'list'; ordered: boolean; items: ListItem[] }
   | { t: 'quote'; runs: Run[] }
   | {
       t: 'passage';
@@ -108,40 +115,51 @@ const joinLines = (lines: string[]): Run[] =>
     return runs;
   });
 
-/** A note's writing (the same small Markdown subset as NoteText) as blocks; "#" headings become `top`. */
+const listBlock = (l: OutlineList): Extract<Block, { t: 'list' }> => ({
+  t: 'list',
+  ordered: l.ordered,
+  items: l.items.map((it) => ({ runs: inlineRuns(it.text), children: it.children.map(listBlock) })),
+});
+
+/**
+ * A note's writing (the same small Markdown subset as NoteText) as blocks; "#" headings become `top`. A live
+ * verse becomes a passage, so it carries the wording a download may hold (see the top of this file).
+ */
 export function noteBlocks(text: string, top: 2 | 3 = 2): Block[] {
   const blocks: Block[] = [];
   let para: string[] = [];
-  let list: { ordered: boolean; items: string[] } | null = null;
+  let list: ListLine[] = [];
   let quote: string[] = [];
   const flush = () => {
     if (para.length) blocks.push({ t: 'p', runs: joinLines(para) });
-    if (list) blocks.push({ t: 'list', ordered: list.ordered, items: list.items.map((l) => inlineRuns(l)) });
+    for (const l of outline(list)) blocks.push(listBlock(l));
     if (quote.length) blocks.push({ t: 'quote', runs: joinLines(quote) });
     para = [];
-    list = null;
+    list = [];
     quote = [];
   };
   for (const raw of text.split('\n')) {
     const line = raw.replace(/\s+$/, '');
     let m: RegExpExecArray | null;
+    let li: ListLine | null;
+    let lv: ReturnType<typeof liveVerseLine>;
     if (!line.trim()) flush();
-    else if ((m = /^(#{1,3})\s+(.*)$/.exec(line))) {
+    else if ((lv = liveVerseLine(line))) {
+      flush();
+      const sp = findRefs(lv.ref)[0];
+      if (sp) blocks.push({ t: 'passage', span: { osis: sp.osis, chapter: sp.chapter, verse: sp.verse, toChapter: sp.toChapter, toVerse: sp.toVerse } });
+      else blocks.push({ t: 'p', runs: [{ text: lv.ref }] });
+    } else if ((m = /^(#{1,3})\s+(.*)$/.exec(line))) {
       flush();
       blocks.push({ t: 'h', level: m[1].length === 1 ? top : 3, runs: inlineRuns(m[2]) });
-    } else if ((m = /^\s*[-*•]\s+(.*)$/.exec(line))) {
-      if (para.length || quote.length || (list && list.ordered)) flush();
-      list ??= { ordered: false, items: [] };
-      list.items.push(m[1]);
-    } else if ((m = /^\s*\d{1,3}[.)]\s+(.*)$/.exec(line))) {
-      if (para.length || quote.length || (list && !list.ordered)) flush();
-      list ??= { ordered: true, items: [] };
-      list.items.push(m[1]);
+    } else if ((li = listLine(line))) {
+      if (para.length || quote.length) flush();
+      list.push(li);
     } else if ((m = /^>\s?(.*)$/.exec(line))) {
-      if (para.length || list) flush();
+      if (para.length || list.length) flush();
       quote.push(m[1]);
     } else {
-      if (list || quote.length) flush();
+      if (list.length || quote.length) flush();
       para.push(line);
     }
   }

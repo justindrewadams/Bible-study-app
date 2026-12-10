@@ -5,12 +5,13 @@
  *
  * Built on Tiptap (MIT licence), loaded only when someone opens a note to write.
  */
-import { EditorContent, useEditor, type Editor } from '@tiptap/react';
+import { EditorContent, NodeViewWrapper, ReactNodeViewRenderer, useEditor, type Editor, type NodeViewProps } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import { Extension } from '@tiptap/core';
+import { Extension, Node } from '@tiptap/core';
 import Placeholder from '@tiptap/extension-placeholder';
 import { useEffect, useImperativeHandle, useRef, forwardRef } from 'react';
-import { fromDoc, toDoc, type PMNode } from '../lib/noteFormat';
+import { fromDoc, MAX_LIST_DEPTH, toDoc, type PMNode } from '../lib/noteFormat';
+import LiveVerse from './LiveVerse';
 
 export interface RichTextHandle {
   /** puts saved-format text (e.g. a quoted verse) where the cursor is */
@@ -29,11 +30,83 @@ interface Props {
   toolsEnd?: React.ReactNode;
 }
 
-/** Tab stays a way to leave the box (notes keep one list level, so it doesn't indent lists). */
-const NoTabIndent = Extension.create({
-  name: 'noTabIndent',
+/** how many lists the cursor is inside (0: not in a list) */
+function listDepth(editor: Editor): number {
+  const { $from } = editor.state.selection;
+  let n = 0;
+  for (let d = $from.depth; d > 0; d--) {
+    const name = $from.node(d).type.name;
+    if (name === 'bulletList' || name === 'orderedList') n++;
+  }
+  return n;
+}
+
+/** a point can move one level in, under the point above it, down to the outline's deepest level */
+const canIndent = (editor: Editor) => listDepth(editor) > 0 && listDepth(editor) <= MAX_LIST_DEPTH && editor.can().sinkListItem('listItem');
+const canOutdent = (editor: Editor) => listDepth(editor) > 0 && editor.can().liftListItem('listItem');
+
+/**
+ * Outlines: in a list, Tab moves the point in a level and Shift-Tab moves it back out. Anywhere else (and on
+ * the first point of a list, which has nothing to go under), Tab stays a way to leave the box.
+ */
+const OutlineKeys = Extension.create({
+  name: 'outlineKeys',
+  priority: 1000,
   addKeyboardShortcuts() {
-    return { Tab: () => false, 'Shift-Tab': () => false };
+    return {
+      Tab: () => {
+        if (canIndent(this.editor)) return this.editor.commands.sinkListItem('listItem');
+        // already at the deepest level: stay put (the list's own Tab would go one deeper)
+        return listDepth(this.editor) > MAX_LIST_DEPTH;
+      },
+      'Shift-Tab': () => listDepth(this.editor) > 0 && this.editor.commands.liftListItem('listItem'),
+    };
+  },
+});
+
+/** "[[John 3:16 | ESV]]": a verse whose wording is fetched when shown, never saved (LiveVerse.tsx) */
+function LiveVerseView({ node, deleteNode, selected }: NodeViewProps) {
+  return (
+    <NodeViewWrapper className={`rt-live-verse${selected ? ' is-selected' : ''}`} data-drag-handle>
+      <LiveVerse refText={String(node.attrs.ref)} code={String(node.attrs.code)} />
+      <button
+        type="button"
+        className="rt-live-verse-remove"
+        title="Remove this verse"
+        aria-label="Remove this verse"
+        contentEditable={false}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={deleteNode}
+      >
+        ×
+      </button>
+    </NodeViewWrapper>
+  );
+}
+
+const LiveVerseNode = Node.create({
+  name: 'liveVerse',
+  group: 'block',
+  atom: true,
+  selectable: true,
+  draggable: true,
+  addAttributes() {
+    return { ref: { default: '' }, code: { default: '' } };
+  },
+  parseHTML() {
+    return [
+      {
+        tag: 'div[data-live-verse]',
+        getAttrs: (el) => ({ ref: (el as HTMLElement).getAttribute('data-ref') ?? '', code: (el as HTMLElement).getAttribute('data-code') ?? '' }),
+      },
+    ];
+  },
+  renderHTML({ node }) {
+    // copied out of the box: the reference only, never the wording
+    return ['div', { 'data-live-verse': '', 'data-ref': node.attrs.ref, 'data-code': node.attrs.code }, `${node.attrs.ref} (${node.attrs.code})`];
+  },
+  addNodeView() {
+    return ReactNodeViewRenderer(LiveVerseView);
   },
 });
 
@@ -41,17 +114,19 @@ const NoTabIndent = Extension.create({
 function shape(n: PMNode): string {
   const level = n.type === 'heading' ? `${n.attrs?.level}` : '';
   const marks = (n.marks ?? []).map((m) => m.type).sort().join('+');
+  if (n.type === 'liveVerse') return `liveVerse[${n.attrs?.ref}|${n.attrs?.code}]`;
   return `${n.type}${level}${marks ? `[${marks}]` : ''}${n.text ?? ''}(${(n.content ?? []).map(shape).join(',')})`;
 }
 
 function Tools({ editor, end }: { editor: Editor; end?: React.ReactNode }) {
-  const btn = (label: React.ReactNode, title: string, on: boolean, run: () => void) => (
+  const btn = (label: React.ReactNode, title: string, on: boolean, run: () => void, disabled?: boolean) => (
     <button
       type="button"
       className={on ? 'on' : undefined}
       title={title}
       aria-label={title}
-      aria-pressed={on}
+      aria-pressed={disabled === undefined ? on : undefined}
+      disabled={disabled}
       // keep the cursor in the text while clicking
       onMouseDown={(e) => e.preventDefault()}
       onClick={run}
@@ -89,6 +164,26 @@ function Tools({ editor, end }: { editor: Editor; end?: React.ReactNode }) {
         editor.isActive('orderedList'),
         () => c().toggleOrderedList().run(),
       )}
+      {btn(
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+          <path d="M4 5h16M11 10h9M11 14h9M4 19h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          <path d="M4 9l3.5 3L4 15z" fill="currentColor" />
+        </svg>,
+        'Indent (move the point in a level, Tab)',
+        false,
+        () => c().sinkListItem('listItem').run(),
+        !canIndent(editor),
+      )}
+      {btn(
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+          <path d="M4 5h16M11 10h9M11 14h9M4 19h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          <path d="M7.5 9L4 12l3.5 3z" fill="currentColor" />
+        </svg>,
+        'Outdent (move the point back out, Shift+Tab)',
+        false,
+        () => c().liftListItem('listItem').run(),
+        !canOutdent(editor),
+      )}
       {btn(<span className="rt-quote">❝</span>, 'Quote', editor.isActive('blockquote'), () => c().toggleBlockquote().run())}
       {end && <span className="rt-end">{end}</span>}
     </div>
@@ -113,7 +208,8 @@ const RichText = forwardRef<RichTextHandle, Props>(function RichText({ value, on
         horizontalRule: false,
       }),
       Placeholder.configure({ placeholder: placeholder ?? '' }),
-      NoTabIndent,
+      OutlineKeys,
+      LiveVerseNode,
     ],
     content: toDoc(value),
     editorProps: {
@@ -122,7 +218,7 @@ const RichText = forwardRef<RichTextHandle, Props>(function RichText({ value, on
       handlePaste: (_view, event) => {
         const data = event.clipboardData;
         const text = data?.getData('text/plain') ?? '';
-        if (!edRef.current || data?.getData('text/html') || !/^(#{1,3}\s|\s*[-*•]\s|\s*\d{1,3}[.)]\s|>)|\*\*[^*\n]+\*\*/m.test(text)) return false;
+        if (!edRef.current || data?.getData('text/html') || !/^(#{1,3}\s|\s*[-*•]\s|\s*\d{1,3}[.)]\s|>|\[\[)|\*\*[^*\n]+\*\*/m.test(text)) return false;
         edRef.current.chain().focus().insertContent(toDoc(text).content ?? []).run();
         return true;
       },
@@ -152,7 +248,12 @@ const RichText = forwardRef<RichTextHandle, Props>(function RichText({ value, on
     () => ({
       insert: (text: string) => {
         if (!editor) return;
-        editor.chain().focus().insertContent(toDoc(text).content ?? []).run();
+        const content = toDoc(text).content ?? [];
+        // in a list or a quote, a verse goes after it (notes can't keep a verse inside a list point)
+        const { $from } = editor.state.selection;
+        const inside = $from.depth > 1 && ['bulletList', 'orderedList', 'blockquote'].includes($from.node(1).type.name);
+        if (inside) editor.chain().focus().insertContentAt($from.after(1), content).run();
+        else editor.chain().focus().insertContent(content).run();
       },
       focus: () => editor?.commands.focus(),
     }),

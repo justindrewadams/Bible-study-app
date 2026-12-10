@@ -122,6 +122,18 @@ export function findTranslation(id: string): Translation {
   return [...BIBLE_API_TRANSLATIONS, ...OPEN_TRANSLATIONS, ...APIBIBLE_TRANSLATIONS, ESV_TRANSLATION].find((t) => t.id === id) ?? ESV_TRANSLATION;
 }
 
+/**
+ * Every translation a note's live verse can show, by its code ("ESV", "NKJV", "kjv"…; any letter case). The ESV
+ * comes through the relay (or a reader's own key), the API.Bible ones only once that is turned on.
+ */
+export function noteTranslations(): Translation[] {
+  return [ESV_TRANSLATION, ...APIBIBLE_TRANSLATIONS, ...BIBLE_API_TRANSLATIONS, ...OPEN_TRANSLATIONS];
+}
+export function translationByCode(code: string): Translation | null {
+  const c = code.trim().toLowerCase();
+  return noteTranslations().find((t) => t.code.toLowerCase() === c) ?? null;
+}
+
 const counts = verseCounts as Record<string, number[]>;
 
 export function versesInChapter(osis: string, chapter: number): number {

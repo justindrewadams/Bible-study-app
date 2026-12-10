@@ -322,14 +322,19 @@ const escapeHtml = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 const placeLabelWidth = (t: string) => t.length * 6.6 + 6;
 const regionLabelWidth = (t: string) => t.length * 10.5;
 
-const dotIcon = (label: string | null, count = 1) =>
+/** a stacked list of names beside a grouped square: line height in pixels */
+const STACK_LINE = 14;
+
+const dotIcon = (label: { lines: string[]; left: boolean } | null, count = 1) =>
   L.divIcon({
     className: `place-dot${count > 1 ? ' cluster' : ''}`,
     iconSize: count > 1 ? [18, 18] : [12, 12],
     iconAnchor: count > 1 ? [9, 9] : [6, 6],
-    // a leading "<" means the label sits on the left of the square
+    // several places: every name, one under another, centred on the square
     html: `<div>${count > 1 ? count : ''}</div>${
-      label ? `<span class="${label.startsWith('<') ? 'left' : ''}">${escapeHtml(label.replace(/^</, ''))}</span>` : ''
+      label
+        ? `<span class="${[label.left ? 'left' : '', label.lines.length > 1 ? 'stack' : ''].join(' ').trim()}">${label.lines.map(escapeHtml).join('<br>')}</span>`
+        : ''
     }`,
   });
 
@@ -375,17 +380,20 @@ function PlaceAndRegionLabels({
     // every square is an obstacle first, so labels don't cover other squares
     const squares = groups.map((g) => ({ x1: g.at.x - 9, y1: g.at.y - 9, x2: g.at.x + 9, y2: g.at.y + 9 }));
     taken.push(...squares);
-    const labels = new Map<number, string>(); // group index -> label text
+    const labels = new Map<number, { lines: string[]; left: boolean }>(); // group index -> its label
     groups.forEach((g, i) => {
-      const text = g.members.length > 1 ? `${g.members[0].name} +${g.members.length - 1}` : g.members[0].name;
-      const w = placeLabelWidth(text);
-      const right = { x1: g.at.x + 11, y1: g.at.y - 8, x2: g.at.x + 11 + w, y2: g.at.y + 8 };
-      const left = { x1: g.at.x - 11 - w, y1: g.at.y - 8, x2: g.at.x - 11, y2: g.at.y + 8 };
+      // a group lists every place's name, stacked; one place has a single line
+      const lines = [...new Set(g.members.map((m) => m.name))];
+      const w = Math.max(...lines.map(placeLabelWidth));
+      const half = lines.length > 1 ? (lines.length * STACK_LINE) / 2 : 8;
+      const gap = g.members.length > 1 ? 14 : 11;
+      const right = { x1: g.at.x + gap, y1: g.at.y - half, x2: g.at.x + gap + w, y2: g.at.y + half };
+      const left = { x1: g.at.x - gap - w, y1: g.at.y - half, x2: g.at.x - gap, y2: g.at.y + half };
       const fits = (box: Box) => !taken.some((b) => b !== squares[i] && overlaps(box, b));
       const box = fits(right) ? right : fits(left) ? left : null;
       if (!box) return;
       taken.push(box);
-      labels.set(i, (box === left ? '<' : '') + text);
+      labels.set(i, { lines, left: box === left });
     });
     const names = new Set(places.map((p) => p.name.toLowerCase()));
     const regions = !showRegions
@@ -436,7 +444,7 @@ function PlaceAndRegionLabels({
                   : onPlaceInfo(first),
             }}
           >
-            {(!label || many) && (
+            {!label && (
               <Tooltip direction="top" offset={[0, -8]} className="place-tip">
                 {many ? `${g.members.map((m) => m.name).join(', ')} (tap to zoom in)` : first.name}
               </Tooltip>

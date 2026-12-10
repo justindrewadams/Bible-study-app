@@ -249,7 +249,12 @@ function DocBlock({ b }: { b: Block }) {
       return (
         <L>
           {b.items.map((it, i) => (
-            <li key={i}>{runs(it)}</li>
+            <li key={i}>
+              {runs(it.runs)}
+              {it.children.map((c, j) => (
+                <DocBlock key={j} b={c} />
+              ))}
+            </li>
           ))}
         </L>
       );
