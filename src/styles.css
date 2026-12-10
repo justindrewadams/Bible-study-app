@@ -10972,3 +10972,35 @@ button.hd-person:hover {
     font-size: 16px;
   }
 }
+
+/* a numbered place (the seven churches, in the order of the letters) */
+.bm-pt.bm-numbered b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #8e2443;
+  color: #fff;
+  border: 2px solid #111;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.bm-pt.bm-numbered span {
+  top: 4px;
+}
+
+.bm-pt.bm-numbered.bm-right span {
+  left: 26px;
+}
+
+.bm-pt.bm-numbered.bm-left span {
+  right: 26px;
+}
+
+.bm-pt.bm-numbered.on b {
+  background: var(--sky);
+  color: #111;
+}

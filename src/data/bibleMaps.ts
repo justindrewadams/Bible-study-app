@@ -44,6 +44,8 @@ export interface MapPoint {
   kind?: 'capital' | 'city' | 'mount' | 'water' | 'region';
   /** the name to look up in the place data, when it differs ('' = not a Bible place) */
   place?: string;
+  /** a number shown in place of the dot (e.g. the order of the seven churches) */
+  num?: number;
   /** which side of the dot the name goes */
   side?: 'right' | 'left' | 'top' | 'bottom';
 }
@@ -828,17 +830,16 @@ export const BIBLE_MAPS: BibleMap[] = [
     kind: 'map',
     era: 'About AD 95',
     summary:
-      'Exiled on Patmos, John wrote to seven churches in the province of Asia. They lie in order along a loop of Roman road, the way a messenger landing at Ephesus would have carried the letter: north to Smyrna and Pergamum, then southeast through Thyatira, Sardis and Philadelphia to Laodicea.',
-    routes: [{ name: 'The order of the letters', color: '#8e2443', path: [[37.31, 26.55], [37.9391, 27.3407], [38.42, 27.14], [39.12, 27.18], [38.92, 27.84], [38.49, 28.04], [38.35, 28.52], [37.84, 29.11]], dashed: true }],
+      'Exiled on Patmos, John wrote to seven churches in the province of Asia. The numbers show the order of the letters: the way a messenger landing at Ephesus would have carried them along the Roman road, north to Smyrna and Pergamum, then southeast through Thyatira, Sardis and Philadelphia to Laodicea.',
     points: [
       { name: 'Patmos', lat: 37.31, lon: 26.55, kind: 'mount', ref: 'Rev.1.9', note: 'Where John saw the revelation.', side: 'left' },
-      { name: 'Ephesus', lat: 37.9391, lon: 27.3407, kind: 'capital', ref: 'Rev.2.1', note: 'You have abandoned the love you had at first.', side: 'left' },
-      { name: 'Smyrna', lat: 38.42, lon: 27.14, kind: 'capital', ref: 'Rev.2.8', note: 'Be faithful unto death.', side: 'left' },
-      { name: 'Pergamum', lat: 39.12, lon: 27.18, kind: 'capital', ref: 'Rev.2.12', note: 'Where Satan’s throne is.', side: 'left' },
-      { name: 'Thyatira', lat: 38.92, lon: 27.84, kind: 'capital', ref: 'Rev.2.18', note: 'You tolerate that woman Jezebel.', side: 'right' },
-      { name: 'Sardis', lat: 38.49, lon: 28.04, kind: 'capital', ref: 'Rev.3.1', note: 'You have the name of being alive, but you are dead.', side: 'right' },
-      { name: 'Philadelphia', lat: 38.35, lon: 28.52, kind: 'capital', ref: 'Rev.3.7', note: 'I have set before you an open door.', side: 'right' },
-      { name: 'Laodicea', lat: 37.84, lon: 29.11, kind: 'capital', ref: 'Rev.3.14', note: 'Neither cold nor hot.', side: 'right' },
+      { name: 'Ephesus', lat: 37.9391, lon: 27.3407, kind: 'capital', num: 1, ref: 'Rev.2.1', note: 'You have abandoned the love you had at first.', side: 'left' },
+      { name: 'Smyrna', lat: 38.42, lon: 27.14, kind: 'capital', num: 2, ref: 'Rev.2.8', note: 'Be faithful unto death.', side: 'left' },
+      { name: 'Pergamum', lat: 39.12, lon: 27.18, kind: 'capital', num: 3, ref: 'Rev.2.12', note: 'Where Satan’s throne is.', side: 'left' },
+      { name: 'Thyatira', lat: 38.92, lon: 27.84, kind: 'capital', num: 4, ref: 'Rev.2.18', note: 'You tolerate that woman Jezebel.', side: 'right' },
+      { name: 'Sardis', lat: 38.49, lon: 28.04, kind: 'capital', num: 5, ref: 'Rev.3.1', note: 'You have the name of being alive, but you are dead.', side: 'right' },
+      { name: 'Philadelphia', lat: 38.35, lon: 28.52, kind: 'capital', num: 6, ref: 'Rev.3.7', note: 'I have set before you an open door.', side: 'right' },
+      { name: 'Laodicea', lat: 37.84, lon: 29.11, kind: 'capital', num: 7, ref: 'Rev.3.14', note: 'Neither cold nor hot.', side: 'right' },
       { name: 'Colossae', lat: 37.79, lon: 29.26, ref: 'Col.1.2', side: 'bottom' },
       { name: 'Hierapolis', lat: 37.93, lon: 29.13, ref: 'Col.4.13', side: 'top' },
       { name: 'Aegean Sea', lat: 38.4, lon: 25.9, kind: 'water' },

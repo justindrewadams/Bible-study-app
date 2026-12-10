@@ -11,11 +11,11 @@ function pointIcon(p: MapPoint, on: boolean) {
   const kind = p.kind ?? 'city';
   const nameOnly = kind === 'water' || kind === 'region';
   return L.divIcon({
-    className: `bm-pt bm-${kind} bm-${p.side ?? 'right'}${on ? ' on' : ''}`,
-    iconSize: nameOnly ? [0, 0] : [12, 12],
-    iconAnchor: nameOnly ? [0, 0] : [6, 6],
+    className: `bm-pt bm-${kind} bm-${p.side ?? 'right'}${p.num ? ' bm-numbered' : ''}${on ? ' on' : ''}`,
+    iconSize: nameOnly ? [0, 0] : p.num ? [22, 22] : [12, 12],
+    iconAnchor: nameOnly ? [0, 0] : p.num ? [11, 11] : [6, 6],
     // data-p: which names win when two would overlap (see declutter)
-    html: `${nameOnly ? '' : '<i></i>'}<span data-p="${on ? 9 : kind === 'capital' ? 5 : nameOnly ? 1 : 3}">${esc(p.name)}</span>`,
+    html: `${nameOnly ? '' : p.num ? `<b>${p.num}</b>` : '<i></i>'}<span data-p="${on ? 9 : kind === 'capital' ? 5 : nameOnly ? 1 : 3}">${esc(p.name)}</span>`,
   });
 }
 
