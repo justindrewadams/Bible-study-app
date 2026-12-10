@@ -4,21 +4,67 @@
  * period, Jerusalem spot) and a web link. Saves as you type; licensed Bible wording is blocked as in notes.
  * The Share box gives a link anyone can open without an account (always the latest version).
  */
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { SPOTS } from '../data/jerusalem';
-import { NATIONS } from '../data/nations';
-import { PERIODS } from '../data/periods';
-import { allJourneys, JOURNEYS } from '../lib/journeys';
-import { allLists, LISTS } from '../lib/lists';
-import { findLicensedCopies, publicDomainText, type LicensedCopy } from '../lib/licenseGuard';
-import { lessonPages, shareLesson, shareUrl, unshareLesson, useShares } from '../lib/lessons';
-import { deleteNote, NoteConflict, saveNote, useNotes, type LessonStep, type Note } from '../lib/notes';
-import { loadPeople, type PersonEntry } from '../lib/people';
-import { parsePassages, spanFromOsis, spanLabel, spanToOsis, type Span } from '../lib/refs';
-import { PlaceField, type Row } from './MineEditor';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { SPOTS } from "../data/jerusalem";
+import { NATIONS } from "../data/nations";
+import { PERIODS } from "../data/periods";
+import { allJourneys, JOURNEYS } from "../lib/journeys";
+import { allLists, LISTS } from "../lib/lists";
+import {
+  findLicensedCopies,
+  publicDomainText,
+  type LicensedCopy,
+} from "../lib/licenseGuard";
+import {
+  lessonPages,
+  shareLesson,
+  shareUrl,
+  unshareLesson,
+  useShares,
+} from "../lib/lessons";
+import {
+  deleteNote,
+  NoteConflict,
+  saveNote,
+  useNotes,
+  type LessonStep,
+  type Note,
+} from "../lib/notes";
+import { loadPeople, type PersonEntry } from "../lib/people";
+import {
+  parsePassages,
+  spanFromOsis,
+  spanLabel,
+  spanToOsis,
+  type Span,
+} from "../lib/refs";
+import {
+  CircleMarker,
+  MapContainer,
+  TileLayer,
+  Tooltip,
+  useMap,
+} from "react-leaflet";
+import {
+  PLACE_ZOOM,
+  PLACE_ZOOM_MAX,
+  PLACE_ZOOM_MIN,
+  TERRAIN,
+  TERRAIN_CREDIT,
+  zoomWords,
+} from "../lib/lessonMap";
+import { PlaceField, type Row } from "./MineEditor";
 
 /** the formatted writing box, loaded when a step is opened for editing */
-const RichText = lazy(() => import('./RichText'));
+const RichText = lazy(() => import("./RichText"));
 
 interface Props {
   note: Note;
@@ -30,147 +76,209 @@ interface Props {
 type Step = LessonStep & { k: number; refText?: string };
 let keySeq = 0;
 const withKeys = (steps: LessonStep[] | undefined): Step[] =>
-  (steps ?? []).map((s) => ({ ...s, k: ++keySeq, refText: s.type === 'passage' && s.ref ? labelOf(s.ref) : undefined }));
+  (steps ?? []).map((s) => ({
+    ...s,
+    k: ++keySeq,
+    refText: s.type === "passage" && s.ref ? labelOf(s.ref) : undefined,
+  }));
 
 function labelOf(osis: string) {
   const s = spanFromOsis(osis);
   return s ? spanLabel(s) : osis;
 }
 
-export const STEP_KINDS: { type: LessonStep['type']; label: string; hint: string }[] = [
-  { type: 'passage', label: 'Passage', hint: 'Verses to read' },
-  { type: 'note', label: 'Notes', hint: 'Your teaching notes' },
-  { type: 'place', label: 'Map stop', hint: 'A place to show' },
-  { type: 'journey', label: 'Journey', hint: 'Follow a journey from a stop' },
-  { type: 'list', label: 'List', hint: 'A study list item' },
-  { type: 'page', label: 'Page', hint: 'A person, nation, period or Jerusalem spot' },
-  { type: 'link', label: 'Web link', hint: 'A video or article' },
+export const STEP_KINDS: {
+  type: LessonStep["type"];
+  label: string;
+  hint: string;
+}[] = [
+  { type: "passage", label: "Passage", hint: "Verses to read" },
+  { type: "note", label: "Notes", hint: "Your teaching notes" },
+  { type: "place", label: "Map stop", hint: "A place to show" },
+  { type: "journey", label: "Journey", hint: "Follow a journey from a stop" },
+  { type: "list", label: "List", hint: "A study list item" },
+  {
+    type: "page",
+    label: "Page",
+    hint: "A person, nation, period or Jerusalem spot",
+  },
+  { type: "link", label: "Web link", hint: "A video or article" },
 ];
 
 /** A short line describing a step (used here and by the lesson player). */
 export function stepSummary(s: LessonStep): string {
   switch (s.type) {
-    case 'passage':
-      return s.ref ? labelOf(s.ref) : 'Passage';
-    case 'note':
-      return s.title || s.note.split('\n').find((l) => l.trim())?.replace(/^[#>*\-\s]+/, '').slice(0, 60) || 'Notes';
-    case 'place':
-      return s.place || 'Map stop';
-    case 'journey': {
-      const j = allJourneys().find((x) => x.id === s.id || x.id === `my:${s.id}` || x.id === `shared:${s.id}`);
-      return `${j?.title ?? 'Journey'}, stop ${(s.index ?? 0) + 1}`;
+    case "passage":
+      return s.ref ? labelOf(s.ref) : "Passage";
+    case "note":
+      return (
+        s.title ||
+        s.note
+          .split("\n")
+          .find((l) => l.trim())
+          ?.replace(/^[#>*\-\s]+/, "")
+          .slice(0, 60) ||
+        "Notes"
+      );
+    case "place":
+      return s.place || "Map stop";
+    case "journey": {
+      const j = allJourneys().find(
+        (x) =>
+          x.id === s.id || x.id === `my:${s.id}` || x.id === `shared:${s.id}`
+      );
+      return `${j?.title ?? "Journey"}, stop ${(s.index ?? 0) + 1}`;
     }
-    case 'list': {
-      const l = allLists().find((x) => x.id === s.id || x.id === `my:${s.id}` || x.id === `shared:${s.id}`);
-      return `${l?.title ?? 'List'}, item ${(s.index ?? 0) + 1}`;
+    case "list": {
+      const l = allLists().find(
+        (x) =>
+          x.id === s.id || x.id === `my:${s.id}` || x.id === `shared:${s.id}`
+      );
+      return `${l?.title ?? "List"}, item ${(s.index ?? 0) + 1}`;
     }
-    case 'page':
-      return s.label || 'Page';
-    case 'link':
+    case "page":
+      return s.label || "Page";
+    case "link":
       try {
-        return s.label || new URL(s.url ?? '').hostname;
+        return s.label || new URL(s.url ?? "").hostname;
       } catch {
-        return 'Web link';
+        return "Web link";
       }
   }
 }
 
 const complete = (s: Step) => {
   switch (s.type) {
-    case 'passage':
+    case "passage":
       return !!s.ref;
-    case 'note':
+    case "note":
       return !!(s.note.trim() || s.title?.trim());
-    case 'place':
+    case "place":
       return s.lat != null && s.lon != null;
-    case 'journey':
-    case 'list':
+    case "journey":
+    case "list":
       return !!s.id;
-    case 'page':
+    case "page":
       return !!s.pageType && !!s.id;
-    case 'link':
-      return /^https?:\/\/[^\s/]+\.[^\s]+/.test(s.url ?? '');
+    case "link":
+      return /^https?:\/\/[^\s/]+\.[^\s]+/.test(s.url ?? "");
   }
 };
 
 /** What a step still needs before it can be saved (for the message when it isn't finished). */
 const missing = (s: Step) => {
   switch (s.type) {
-    case 'passage':
-      return s.refText?.trim() ? 'a Bible reference the app can read, like John 13:1-17' : 'a Bible passage, like John 13:1-17';
-    case 'note':
-      return 'some notes or a heading';
-    case 'place':
-      return 'a place: search for one or tap the map';
-    case 'journey':
-      return 'a journey to choose';
-    case 'list':
-      return 'a list to choose';
-    case 'page':
-      return s.pageType ? 'a choice from the list (pick a name from the suggestions)' : 'what kind of page, and which one';
-    case 'link':
-      return 'a full web address starting with https://';
+    case "passage":
+      return s.refText?.trim()
+        ? "a Bible reference the app can read, like John 13:1-17"
+        : "a Bible passage, like John 13:1-17";
+    case "note":
+      return "some notes or a heading";
+    case "place":
+      return "a place: search for one or tap the map";
+    case "journey":
+      return "a journey to choose";
+    case "list":
+      return "a list to choose";
+    case "page":
+      return s.pageType
+        ? "a choice from the list (pick a name from the suggestions)"
+        : "what kind of page, and which one";
+    case "link":
+      return "a full web address starting with https://";
   }
 };
 
-export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Props) {
+export default function LessonEditor({
+  note,
+  onStart,
+  onOpenRef,
+  onDeleted,
+}: Props) {
   // opens as a clean view; a new (empty) lesson opens ready to edit
   const [editing, setEditing] = useState(!note.steps?.length);
   const [version, setVersion] = useState(note.version);
-  const [title, setTitle] = useState(note.title ?? '');
-  const [summary, setSummary] = useState(note.summary ?? '');
+  const [title, setTitle] = useState(note.title ?? "");
+  const [summary, setSummary] = useState(note.summary ?? "");
   const [steps, setSteps] = useState<Step[]>(() => withKeys(note.steps));
   /** 'pages': the lesson shows a page (slide) at a time; page breaks group its steps */
-  const [layout, setLayout] = useState<'pages' | undefined>(note.layout === 'pages' ? 'pages' : undefined);
+  const [layout, setLayout] = useState<"pages" | undefined>(
+    note.layout === "pages" ? "pages" : undefined
+  );
   const [open, setOpen] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
-  const [status, setStatus] = useState<'saved' | 'unsaved' | 'saving' | 'blocked' | 'conflict' | 'error'>('saved');
-  const [copies, setCopies] = useState<{ field: string; copy: LicensedCopy }[]>([]);
+  const [status, setStatus] = useState<
+    "saved" | "unsaved" | "saving" | "blocked" | "conflict" | "error"
+  >("saved");
+  const [copies, setCopies] = useState<{ field: string; copy: LicensedCopy }[]>(
+    []
+  );
   const [conflict, setConflict] = useState<Note | null>(null);
   const [error, setError] = useState<string | null>(null);
   const dirty = useRef(false);
   /** the latest edits and version, so a save never sends an older copy than the one on screen */
   const latest = useRef({ steps, summary, title, layout, version });
-  latest.current = { steps, summary, title, layout, version: latest.current.version };
+  latest.current = {
+    steps,
+    summary,
+    title,
+    layout,
+    version: latest.current.version,
+  };
   /** the save in progress, so two saves never overlap (an overlap would look like a change on another device) */
   const inFlight = useRef<Promise<boolean> | null>(null);
 
   const touch = () => {
     dirty.current = true;
-    setStatus('unsaved');
+    setStatus("unsaved");
   };
 
   const saveNow = async (): Promise<boolean> => {
     if (!dirty.current) return true;
     const { steps, summary, title, layout, version } = latest.current;
-    setStatus('saving');
+    setStatus("saving");
     const found: { field: string; copy: LicensedCopy }[] = [];
-    for (const c of await findLicensedCopies(summary)) found.push({ field: 'summary', copy: c });
-    for (const s of steps) for (const c of await findLicensedCopies(s.note)) found.push({ field: String(s.k), copy: c });
+    for (const c of await findLicensedCopies(summary))
+      found.push({ field: "summary", copy: c });
+    for (const s of steps)
+      for (const c of await findLicensedCopies(s.note))
+        found.push({ field: String(s.k), copy: c });
     if (found.length) {
       setCopies(found);
-      setStatus('blocked');
+      setStatus("blocked");
       return false;
     }
     setCopies([]);
-    const clean = steps.filter(complete).map(({ k: _k, refText: _r, ...s }) => s); // eslint-disable-line @typescript-eslint/no-unused-vars
+    const clean = steps
+      .filter(complete)
+      .map(({ k: _k, refText: _r, ...s }) => s); // eslint-disable-line @typescript-eslint/no-unused-vars
     // edits made while this save is on its way set `dirty` again and are saved next
     dirty.current = false;
     try {
-      const saved = await saveNote({ id: note.id, version, kind: 'lesson', notebookId: null, title: title.trim(), summary, steps: clean, layout, body: '' });
+      const saved = await saveNote({
+        id: note.id,
+        version,
+        kind: "lesson",
+        notebookId: null,
+        title: title.trim(),
+        summary,
+        steps: clean,
+        layout,
+        body: "",
+      });
       latest.current.version = saved.version;
       setVersion(saved.version);
-      setStatus(dirty.current ? 'unsaved' : 'saved');
+      setStatus(dirty.current ? "unsaved" : "saved");
       setError(null);
       return true;
     } catch (e) {
       dirty.current = true;
       if (e instanceof NoteConflict) {
         setConflict(e.latest);
-        setStatus('conflict');
+        setStatus("conflict");
       } else {
-        setError(e instanceof Error ? e.message : 'Couldn’t save.');
-        setStatus('error');
+        setError(e instanceof Error ? e.message : "Couldn’t save.");
+        setStatus("error");
       }
       return false;
     }
@@ -192,7 +300,7 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!dirty.current || status === 'conflict') return;
+    if (!dirty.current || status === "conflict") return;
     const t = setTimeout(save, 1500);
     return () => clearTimeout(t);
   }, [steps, summary, title, layout]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -214,8 +322,15 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
       return n;
     });
   };
-  const add = (type: LessonStep['type']) => {
-    const s: Step = { k: ++keySeq, type, note: '', ...(type === 'journey' || type === 'list' ? { source: 'builtin', index: 0 } : {}) };
+  const add = (type: LessonStep["type"]) => {
+    const s: Step = {
+      k: ++keySeq,
+      type,
+      note: "",
+      ...(type === "journey" || type === "list"
+        ? { source: "builtin", index: 0 }
+        : {}),
+    };
     touch();
     setSteps((ss) => [...ss, s]);
     setOpen(s.k);
@@ -226,45 +341,65 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
     setSteps((ss) => ss.filter((s) => s.k !== k));
   };
 
-  const replaceCopy = async (f: { field: string; copy: LicensedCopy }, how: 'ref' | 'kjv' | 'web') => {
+  const replaceCopy = async (
+    f: { field: string; copy: LicensedCopy },
+    how: "ref" | "kjv" | "web"
+  ) => {
     let text = f.copy.label;
-    if (how !== 'ref') {
+    if (how !== "ref") {
       try {
-        text = `“${await publicDomainText(how, f.copy.span)}” (${f.copy.label}, ${how.toUpperCase()})`;
+        text = `“${await publicDomainText(how, f.copy.span)}” (${
+          f.copy.label
+        }, ${how.toUpperCase()})`;
       } catch {
-        setError('Couldn’t load that wording right now. Try “Use the reference”.');
+        setError(
+          "Couldn’t load that wording right now. Try “Use the reference”."
+        );
         return;
       }
     }
-    const swap = (s: string) => s.slice(0, f.copy.start) + text + s.slice(f.copy.end);
+    const swap = (s: string) =>
+      s.slice(0, f.copy.start) + text + s.slice(f.copy.end);
     touch();
-    if (f.field === 'summary') setSummary(swap(summary));
-    else setSteps((ss) => ss.map((s) => (String(s.k) === f.field ? { ...s, note: swap(s.note) } : s)));
+    if (f.field === "summary") setSummary(swap(summary));
+    else
+      setSteps((ss) =>
+        ss.map((s) =>
+          String(s.k) === f.field ? { ...s, note: swap(s.note) } : s
+        )
+      );
     setCopies((cs) => cs.filter((x) => x !== f));
   };
 
   const del = async () => {
-    if (!confirm(`Delete “${title || 'this lesson'}”? If it is shared, the link stops working. This can’t be undone.`)) return;
+    if (
+      !confirm(
+        `Delete “${
+          title || "this lesson"
+        }”? If it is shared, the link stops working. This can’t be undone.`
+      )
+    )
+      return;
     try {
       dirty.current = false;
       await deleteNote(note.id);
       onDeleted();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Couldn’t delete.');
+      setError(e instanceof Error ? e.message : "Couldn’t delete.");
     }
   };
 
   const incomplete = steps.filter((s) => !complete(s)).length;
   const statusText =
-    status === 'saving'
-      ? 'Saving…'
-      : status === 'error' || status === 'blocked' || status === 'conflict'
-        ? 'Not saved'
-        : status === 'unsaved'
-          ? 'Unsaved changes'
-          : incomplete
-            ? 'Unsaved changes: a step isn’t finished'
-            : 'Saved';
+    status === "saving"
+      ? "Saving…"
+      : status === "error" || status === "blocked" || status === "conflict"
+      ? "Not saved"
+      : status === "unsaved"
+      ? "Unsaved changes"
+      : incomplete
+      ? "Unsaved changes: a step isn’t finished"
+      : "Saved";
 
   const done = async () => {
     // a step that isn't filled in can't be saved: say what it needs rather than dropping it
@@ -274,7 +409,11 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
       const n = steps.indexOf(first) + 1;
       setOpen(first.k);
       setAdding(false);
-      setError(`Step ${n} isn’t saved yet: it needs ${missing(first)}. Finish it or remove it, then press Done.`);
+      setError(
+        `Step ${n} isn’t saved yet: it needs ${missing(
+          first
+        )}. Finish it or remove it, then press Done.`
+      );
       return;
     }
     if (await save()) {
@@ -288,35 +427,64 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
   if (!editing) {
     const shown = steps.filter(complete);
     return (
-      <div className="mine-editor lesson-editor is-viewing" style={{ '--c': '#1971c2' } as React.CSSProperties}>
+      <div
+        className="mine-editor lesson-editor is-viewing"
+        style={{ "--c": "#1971c2" } as React.CSSProperties}
+      >
         <div className="note-view-head">
-          <h2 className="note-page-title">{title.trim() || 'My lesson'}</h2>
-          <button type="button" className="btn note-edit-btn" onClick={() => setEditing(true)}>
+          <h2 className="note-page-title">{title.trim() || "My lesson"}</h2>
+          <button
+            type="button"
+            className="btn note-edit-btn"
+            onClick={() => setEditing(true)}
+          >
             Edit
           </button>
         </div>
         {summary.trim() && <p className="mine-view-summary">{summary}</p>}
         <div className="mine-actions">
-          <button type="button" className="btn primary" disabled={!shown.length} onClick={() => onStart(note.id)}>
+          <button
+            type="button"
+            className="btn primary"
+            disabled={!shown.length}
+            onClick={() => onStart(note.id)}
+          >
             ▶ Start lesson
           </button>
         </div>
         <ShareBox noteId={note.id} />
         <h3 className="mine-h">
-          {shown.length} step{shown.length === 1 ? '' : 's'}
+          {shown.length} step{shown.length === 1 ? "" : "s"}
         </h3>
-        {layout === 'pages' && <p className="small muted">Shown as {lessonPages(shown).length} pages, one at a time.</p>}
+        {layout === "pages" && (
+          <p className="small muted">
+            Shown as {lessonPages(shown).length} pages, one at a time.
+          </p>
+        )}
         <ol className="mine-view-list">
           {shown.map((s, i) => {
             const kind = STEP_KINDS.find((x) => x.type === s.type)?.label;
-            const sub = s.title && s.type === 'passage' && s.ref ? `${kind} · ${labelOf(s.ref)}` : kind;
-            const pages = layout === 'pages' ? lessonPages(shown) : null;
-            const startsPage = pages ? pages.findIndex((pg) => pg[0] === i) : -1;
+            const sub =
+              s.title && s.type === "passage" && s.ref
+                ? `${kind} · ${labelOf(s.ref)}`
+                : kind;
+            const pages = layout === "pages" ? lessonPages(shown) : null;
+            const startsPage = pages
+              ? pages.findIndex((pg) => pg[0] === i)
+              : -1;
             return (
-              <li key={s.k} className={startsPage >= 0 ? 'lesson-page-start' : undefined} data-page={startsPage >= 0 ? `Page ${startsPage + 1}` : undefined}>
+              <li
+                key={s.k}
+                className={startsPage >= 0 ? "lesson-page-start" : undefined}
+                data-page={
+                  startsPage >= 0 ? `Page ${startsPage + 1}` : undefined
+                }
+              >
                 <span className="mine-num">{i + 1}</span>
                 <span className="mine-view-text">
-                  <span className="mine-view-title">{s.title || stepSummary(s)}</span>
+                  <span className="mine-view-title">
+                    {s.title || stepSummary(s)}
+                  </span>
                   <span className="mine-view-sub">{sub}</span>
                 </span>
               </li>
@@ -328,10 +496,17 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
   }
 
   return (
-    <div className="mine-editor lesson-editor is-editing" style={{ '--c': '#1971c2' } as React.CSSProperties}>
+    <div
+      className="mine-editor lesson-editor is-editing"
+      style={{ "--c": "#1971c2" } as React.CSSProperties}
+    >
       <div className="note-view-head editing">
         <span className="note-editing-label">Editing</span>
-        <button type="button" className="btn primary note-edit-btn" onClick={done}>
+        <button
+          type="button"
+          className="btn primary note-edit-btn"
+          onClick={done}
+        >
           Done
         </button>
       </div>
@@ -358,12 +533,20 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
         rows={2}
         aria-label="Description"
       />
-      <div className="lesson-layout" role="radiogroup" aria-label="How the lesson is shown">
+      <div
+        className="lesson-layout"
+        role="radiogroup"
+        aria-label="How the lesson is shown"
+      >
         <span className="small muted">Show as</span>
         {(
           [
-            [undefined, 'One scrolling page', 'Every step on one long page'],
-            ['pages', 'Pages (slides)', 'A page at a time; presenting slides across to the next page'],
+            [undefined, "One scrolling page", "Every step on one long page"],
+            [
+              "pages",
+              "Pages (slides)",
+              "A page at a time; presenting slides across to the next page",
+            ],
           ] as const
         ).map(([v, label, hint]) => (
           <button
@@ -371,7 +554,7 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
             type="button"
             role="radio"
             aria-checked={layout === v}
-            className={`lesson-layout-opt${layout === v ? ' on' : ''}`}
+            className={`lesson-layout-opt${layout === v ? " on" : ""}`}
             title={hint}
             onClick={() => {
               if (layout === v) return;
@@ -384,7 +567,12 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
         ))}
       </div>
       <div className="mine-actions">
-        <button type="button" className="btn primary" disabled={!steps.some(complete)} onClick={async () => (await save()) && onStart(note.id)}>
+        <button
+          type="button"
+          className="btn primary"
+          disabled={!steps.some(complete)}
+          onClick={async () => (await save()) && onStart(note.id)}
+        >
           ▶ Start lesson
         </button>
         <span className="note-status muted small" aria-live="polite">
@@ -395,95 +583,179 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
       <ShareBox noteId={note.id} />
 
       <h3 className="mine-h">
-        {steps.length} step{steps.length === 1 ? '' : 's'}
+        {steps.length} step{steps.length === 1 ? "" : "s"}
       </h3>
       {incomplete > 0 && (
         <p className="small muted">
-          {incomplete === 1 ? 'One step isn’t' : `${incomplete} steps aren’t`} saved yet: finish filling it in.
+          {incomplete === 1 ? "One step isn’t" : `${incomplete} steps aren’t`}{" "}
+          saved yet: finish filling it in.
         </p>
       )}
-      {layout === 'pages' && steps.length > 1 && !steps.some((s, i) => i > 0 && s.pageBreak) && (
-        <p className="small muted">No page breaks yet, so each step is its own page. Use “+ New page here” to group steps.</p>
-      )}
+      {layout === "pages" &&
+        steps.length > 1 &&
+        !steps.some((s, i) => i > 0 && s.pageBreak) && (
+          <p className="small muted">
+            No page breaks yet, so each step is its own page. Use “+ New page
+            here” to group steps.
+          </p>
+        )}
       <ol className="mine-stops">
         {steps.map((s, i) => (
-          <li key={s.k} className={`${open === s.k ? 'open' : ''}${complete(s) ? '' : ' incomplete'}`}>
-            {layout === 'pages' &&
+          <li
+            key={s.k}
+            className={`${open === s.k ? "open" : ""}${
+              complete(s) ? "" : " incomplete"
+            }`}
+          >
+            {layout === "pages" &&
               (i === 0 ? (
                 <div className="lesson-break on first">Page 1</div>
               ) : s.pageBreak ? (
                 <div className="lesson-break on">
-                  <span>Page {lessonPages(steps).findIndex((pg) => pg[0] === i) + 1}</span>
-                  <button type="button" className="link-button small" onClick={() => setStep(s.k, { pageBreak: undefined })} aria-label={`Join step ${i + 1} to the page before`}>
+                  <span>
+                    Page {lessonPages(steps).findIndex((pg) => pg[0] === i) + 1}
+                  </span>
+                  <button
+                    type="button"
+                    className="link-button small"
+                    onClick={() => setStep(s.k, { pageBreak: undefined })}
+                    aria-label={`Join step ${i + 1} to the page before`}
+                  >
                     Join to the page before
                   </button>
                 </div>
               ) : (
                 <div className="lesson-break">
-                  <button type="button" className="link-button small" onClick={() => setStep(s.k, { pageBreak: true })} aria-label={`Start a new page at step ${i + 1}`}>
+                  <button
+                    type="button"
+                    className="link-button small"
+                    onClick={() => setStep(s.k, { pageBreak: true })}
+                    aria-label={`Start a new page at step ${i + 1}`}
+                  >
                     + New page here
                   </button>
                 </div>
               ))}
             <div className="mine-row">
               <span className="mine-num">{i + 1}</span>
-              <button type="button" className="mine-row-main" onClick={() => setOpen(open === s.k ? null : s.k)} aria-expanded={open === s.k}>
-                <span className="mine-row-title">{s.title || stepSummary(s)}</span>
-                <span className="muted small">{STEP_KINDS.find((x) => x.type === s.type)?.label}</span>
+              <button
+                type="button"
+                className="mine-row-main"
+                onClick={() => setOpen(open === s.k ? null : s.k)}
+                aria-expanded={open === s.k}
+              >
+                <span className="mine-row-title">
+                  {s.title || stepSummary(s)}
+                </span>
+                <span className="muted small">
+                  {STEP_KINDS.find((x) => x.type === s.type)?.label}
+                </span>
               </button>
               <span className="mine-row-tools">
-                <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move step ${i + 1} up`}>
+                <button
+                  type="button"
+                  onClick={() => move(i, -1)}
+                  disabled={i === 0}
+                  aria-label={`Move step ${i + 1} up`}
+                >
                   ▲
                 </button>
-                <button type="button" onClick={() => move(i, 1)} disabled={i === steps.length - 1} aria-label={`Move step ${i + 1} down`}>
+                <button
+                  type="button"
+                  onClick={() => move(i, 1)}
+                  disabled={i === steps.length - 1}
+                  aria-label={`Move step ${i + 1} down`}
+                >
                   ▼
                 </button>
               </span>
             </div>
-            {open === s.k && <StepForm step={s} onChange={(p) => setStep(s.k, p)} onRemove={() => remove(s.k)} onOpenRef={onOpenRef} />}
+            {open === s.k && (
+              <StepForm
+                step={s}
+                onChange={(p) => setStep(s.k, p)}
+                onRemove={() => remove(s.k)}
+                onOpenRef={onOpenRef}
+              />
+            )}
           </li>
         ))}
       </ol>
       {adding ? (
         <div className="lesson-add" role="group" aria-label="Add a step">
           {STEP_KINDS.map((k) => (
-            <button key={k.type} type="button" className="lesson-add-kind" onClick={() => add(k.type)}>
+            <button
+              key={k.type}
+              type="button"
+              className="lesson-add-kind"
+              onClick={() => add(k.type)}
+            >
               <strong>{k.label}</strong>
               <span className="muted small">{k.hint}</span>
             </button>
           ))}
-          <button type="button" className="link-button" onClick={() => setAdding(false)}>
+          <button
+            type="button"
+            className="link-button"
+            onClick={() => setAdding(false)}
+          >
             Cancel
           </button>
         </div>
       ) : (
-        <button type="button" className="btn vn-add" onClick={() => setAdding(true)}>
+        <button
+          type="button"
+          className="btn vn-add"
+          onClick={() => setAdding(true)}
+        >
           + Add a step
         </button>
       )}
 
       {copies.length > 0 && (
         <div className="note-blocked" role="alert">
-          <strong>Not saved: this has wording from a licensed translation.</strong> The publishers don’t allow it to be
-          stored or shared. Choose what to put in its place:
+          <strong>
+            Not saved: this has wording from a licensed translation.
+          </strong>{" "}
+          The publishers don’t allow it to be stored or shared. Choose what to
+          put in its place:
           {copies.map((f, i) => {
             const idx = steps.findIndex((s) => String(s.k) === f.field);
-            const where = f.field === 'summary' ? 'Description' : `Step ${idx + 1}`;
-            const src = f.field === 'summary' ? summary : steps[idx]?.note ?? '';
+            const where =
+              f.field === "summary" ? "Description" : `Step ${idx + 1}`;
+            const src =
+              f.field === "summary" ? summary : steps[idx]?.note ?? "";
             return (
               <div key={i} className="note-copy">
                 <p className="note-copy-text">
-                  {where}: “{src.slice(f.copy.start, Math.min(f.copy.end, f.copy.start + 90))}
-                  {f.copy.end - f.copy.start > 90 ? '…' : ''}” ({f.copy.translation}, {f.copy.label})
+                  {where}: “
+                  {src.slice(
+                    f.copy.start,
+                    Math.min(f.copy.end, f.copy.start + 90)
+                  )}
+                  {f.copy.end - f.copy.start > 90 ? "…" : ""}” (
+                  {f.copy.translation}, {f.copy.label})
                 </p>
                 <div className="note-copy-actions">
-                  <button type="button" className="btn" onClick={() => replaceCopy(f, 'ref')}>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => replaceCopy(f, "ref")}
+                  >
                     Use the reference
                   </button>
-                  <button type="button" className="btn" onClick={() => replaceCopy(f, 'kjv')}>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => replaceCopy(f, "kjv")}
+                  >
                     KJV wording
                   </button>
-                  <button type="button" className="btn" onClick={() => replaceCopy(f, 'web')}>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => replaceCopy(f, "web")}
+                  >
                     WEB wording
                   </button>
                 </div>
@@ -502,12 +774,12 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
               onClick={() => {
                 setVersion(conflict.version);
                 latest.current.version = conflict.version;
-                setTitle(conflict.title ?? '');
-                setSummary(conflict.summary ?? '');
+                setTitle(conflict.title ?? "");
+                setSummary(conflict.summary ?? "");
                 setSteps(withKeys(conflict.steps));
-                setLayout(conflict.layout === 'pages' ? 'pages' : undefined);
+                setLayout(conflict.layout === "pages" ? "pages" : undefined);
                 dirty.current = false;
-                setStatus('saved');
+                setStatus("saved");
                 setConflict(null);
               }}
             >
@@ -530,8 +802,8 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
       )}
       {error && <p className="acct-error">{error}</p>}
       <p className="note-own-words">
-        Write in your own words; wording from the ESV, NASB, CSB or NKJV can’t be saved. Passages show in each reader’s
-        own translation.
+        Write in your own words; wording from the ESV, NASB, CSB or NKJV can’t
+        be saved. Passages show in each reader’s own translation.
       </p>
       <div className="note-foot">
         <button type="button" className="btn primary" onClick={done}>
@@ -565,20 +837,25 @@ function ShareBox({ noteId }: { noteId: string }) {
     try {
       await f();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong.');
+      setError(e instanceof Error ? e.message : "Something went wrong.");
     } finally {
       setBusy(false);
     }
   };
-  const url = share ? shareUrl(share.shareId) : '';
+  const url = share ? shareUrl(share.shareId) : "";
   return (
-    <div className={`share-box${share ? ' on' : ''}`}>
+    <div className={`share-box${share ? " on" : ""}`}>
       {share ? (
         <>
-          <strong>Shared</strong> · anyone with this link can open it, without an account. It always shows your latest
-          version.
+          <strong>Shared</strong> · anyone with this link can open it, without
+          an account. It always shows your latest version.
           <div className="share-row">
-            <input readOnly value={url} aria-label="Lesson link" onFocus={(e) => e.target.select()} />
+            <input
+              readOnly
+              value={url}
+              aria-label="Lesson link"
+              onFocus={(e) => e.target.select()}
+            />
             <button
               type="button"
               className="btn"
@@ -588,11 +865,11 @@ function ShareBox({ noteId }: { noteId: string }) {
                   setCopied(true);
                   setTimeout(() => setCopied(false), 2000);
                 } catch {
-                  setError('Couldn’t copy; select the link and copy it.');
+                  setError("Couldn’t copy; select the link and copy it.");
                 }
               }}
             >
-              {copied ? 'Copied' : 'Copy link'}
+              {copied ? "Copied" : "Copy link"}
             </button>
           </div>
           <label className="acct-check">
@@ -607,7 +884,12 @@ function ShareBox({ noteId }: { noteId: string }) {
             />
             <span>Show my display name with it</span>
           </label>
-          <button type="button" className="link-button" disabled={busy} onClick={() => run(() => unshareLesson(noteId))}>
+          <button
+            type="button"
+            className="link-button"
+            disabled={busy}
+            onClick={() => run(() => unshareLesson(noteId))}
+          >
             Stop sharing
           </button>
         </>
@@ -615,10 +897,19 @@ function ShareBox({ noteId }: { noteId: string }) {
         <>
           <span className="muted small">Only you can see this lesson.</span>
           <label className="acct-check">
-            <input type="checkbox" checked={showName} onChange={(e) => setShowName(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={showName}
+              onChange={(e) => setShowName(e.target.checked)}
+            />
             <span>Show my display name with it</span>
           </label>
-          <button type="button" className="btn" disabled={busy} onClick={() => run(() => shareLesson(noteId, showName))}>
+          <button
+            type="button"
+            className="btn"
+            disabled={busy}
+            onClick={() => run(() => shareLesson(noteId, showName))}
+          >
             Share this lesson
           </button>
         </>
@@ -644,74 +935,108 @@ function StepForm({
   onOpenRef: (s: Span) => void;
 }) {
   const notes = useNotes();
-  const myJourneys = notes.notes.filter((n) => n.kind === 'journey');
-  const myLists = notes.notes.filter((n) => n.kind === 'list');
+  const myJourneys = notes.notes.filter((n) => n.kind === "journey");
+  const myLists = notes.notes.filter((n) => n.kind === "list");
   const passage = step.ref ? spanFromOsis(step.ref) : null;
   return (
     <div className="mine-form">
       <label className="note-meta">
         <span>Heading for this step (optional)</span>
-        <input value={step.title ?? ''} onChange={(e) => onChange({ title: e.target.value })} maxLength={120} placeholder="e.g. Jesus washes their feet" />
+        <input
+          value={step.title ?? ""}
+          onChange={(e) => onChange({ title: e.target.value })}
+          maxLength={120}
+          placeholder="e.g. Jesus washes their feet"
+        />
       </label>
 
-      {step.type === 'passage' && (
+      {step.type === "passage" && (
         <label className="note-meta">
           <span>Passage</span>
           <input
-            value={step.refText ?? ''}
+            value={step.refText ?? ""}
             onChange={(e) => {
               const sp = parsePassages(e.target.value)[0];
-              onChange({ refText: e.target.value, ref: sp ? spanToOsis(sp) : undefined });
+              onChange({
+                refText: e.target.value,
+                ref: sp ? spanToOsis(sp) : undefined,
+              });
             }}
             placeholder="e.g. John 13:1-17"
           />
           {passage && (
-            <button type="button" className="note-ref small mine-read" onClick={() => onOpenRef(passage)}>
+            <button
+              type="button"
+              className="note-ref small mine-read"
+              onClick={() => onOpenRef(passage)}
+            >
               Read {spanLabel(passage)}
             </button>
           )}
         </label>
       )}
 
-      {step.type === 'place' && <LessonPlace step={step} onChange={onChange} />}
+      {step.type === "place" && <LessonPlace step={step} onChange={onChange} />}
 
-      {(step.type === 'journey' || step.type === 'list') && (
+      {(step.type === "journey" || step.type === "list") && (
         <CollectionPick
           kind={step.type}
           step={step}
-          mine={step.type === 'journey' ? myJourneys : myLists}
+          mine={step.type === "journey" ? myJourneys : myLists}
           onChange={onChange}
         />
       )}
 
-      {step.type === 'page' && <PagePick step={step} onChange={onChange} />}
+      {step.type === "page" && <PagePick step={step} onChange={onChange} />}
 
-      {step.type === 'link' && (
+      {step.type === "link" && (
         <>
           <label className="note-meta">
             <span>Web address</span>
-            <input value={step.url ?? ''} onChange={(e) => onChange({ url: e.target.value.trim() })} placeholder="https://…" inputMode="url" />
+            <input
+              value={step.url ?? ""}
+              onChange={(e) => onChange({ url: e.target.value.trim() })}
+              placeholder="https://…"
+              inputMode="url"
+            />
           </label>
           <label className="note-meta">
             <span>Label (optional)</span>
-            <input value={step.label ?? ''} onChange={(e) => onChange({ label: e.target.value })} maxLength={120} placeholder="e.g. Video: the Upper Room" />
+            <input
+              value={step.label ?? ""}
+              onChange={(e) => onChange({ label: e.target.value })}
+              maxLength={120}
+              placeholder="e.g. Video: the Upper Room"
+            />
           </label>
         </>
       )}
 
       <div className="note-meta">
-        <span>{step.type === 'note' ? 'Your notes' : 'Notes for this step (optional)'}</span>
-        <Suspense fallback={<div className="note-text rt-area rt-loading small" />}>
+        <span>
+          {step.type === "note"
+            ? "Your notes"
+            : "Notes for this step (optional)"}
+        </span>
+        <Suspense
+          fallback={<div className="note-text rt-area rt-loading small" />}
+        >
           <RichText
             value={step.note}
             onChange={(note) => onChange({ note })}
-            small={step.type !== 'note'}
-            ariaLabel={step.type === 'note' ? 'Your notes' : 'Notes for this step'}
+            small={step.type !== "note"}
+            ariaLabel={
+              step.type === "note" ? "Your notes" : "Notes for this step"
+            }
             placeholder="In your own words… References like John 3:16 become links."
           />
         </Suspense>
         {step.note.length > 4000 && (
-          <span className={`note-count small${step.note.length > 5000 ? ' over' : ''}`}>
+          <span
+            className={`note-count small${
+              step.note.length > 5000 ? " over" : ""
+            }`}
+          >
             {step.note.length.toLocaleString()} / 5,000
           </span>
         )}
@@ -725,25 +1050,141 @@ function StepForm({
   );
 }
 
-function LessonPlace({ step, onChange }: { step: Step; onChange: (p: Partial<Step>) => void }) {
+/** Keeps the preview on the place, at the zoom chosen. */
+function FollowZoom({ at, zoom }: { at: [number, number]; zoom: number }) {
+  const map = useMap();
+  useEffect(() => {
+    map.setView(at, zoom);
+  }, [map, at[0], at[1], zoom]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
+/** The map stop as the lesson will show it, with − and + to choose how close it starts. */
+function ZoomPreview({
+  step,
+  onChange,
+}: {
+  step: Step;
+  onChange: (p: Partial<Step>) => void;
+}) {
+  if (step.lat == null || step.lon == null) return null;
+  const at: [number, number] = [step.lat, step.lon];
+  const zoom = step.zoom ?? PLACE_ZOOM;
+  const set = (z: number) =>
+    onChange({ zoom: Math.min(PLACE_ZOOM_MAX, Math.max(PLACE_ZOOM_MIN, z)) });
+  return (
+    <div className="ls-zoom">
+      <div className="ls-zoom-head">
+        <span className="ls-zoom-label">
+          How the lesson shows it: <b>{zoomWords(zoom)}</b>
+        </span>
+        <span className="ls-zoom-btns">
+          <button
+            type="button"
+            className="btn small"
+            onClick={() => set(zoom - 1)}
+            disabled={zoom <= PLACE_ZOOM_MIN}
+            aria-label="Zoom out: show more around it"
+          >
+            − Farther
+          </button>
+          <button
+            type="button"
+            className="btn small"
+            onClick={() => set(zoom + 1)}
+            disabled={zoom >= PLACE_ZOOM_MAX}
+            aria-label="Zoom in: closer"
+          >
+            + Closer
+          </button>
+        </span>
+      </div>
+      <div className="ls-map ls-zoom-map">
+        <MapContainer
+          center={at}
+          zoom={zoom}
+          className="ls-map-inner"
+          dragging={false}
+          scrollWheelZoom={false}
+          doubleClickZoom={false}
+          touchZoom={false}
+          boxZoom={false}
+          keyboard={false}
+          zoomControl={false}
+          attributionControl
+        >
+          <FollowZoom at={at} zoom={zoom} />
+          <TileLayer
+            url={TERRAIN}
+            maxNativeZoom={9}
+            maxZoom={11}
+            className="tiles-parchment"
+            attribution={TERRAIN_CREDIT}
+          />
+          <CircleMarker
+            center={at}
+            radius={8}
+            pathOptions={{
+              color: "#111",
+              weight: 2.5,
+              fillColor: "#1971c2",
+              fillOpacity: 1,
+            }}
+          >
+            <Tooltip
+              permanent
+              direction="top"
+              offset={[0, -8]}
+              className="ls-map-label"
+            >
+              {step.place || "Here"}
+            </Tooltip>
+          </CircleMarker>
+        </MapContainer>
+      </div>
+    </div>
+  );
+}
+
+function LessonPlace({
+  step,
+  onChange,
+}: {
+  step: Step;
+  onChange: (p: Partial<Step>) => void;
+}) {
   const [mapOpen, setMapOpen] = useState(step.lat == null);
   return (
-    <PlaceField
-      color="#1971c2"
-      row={{ k: step.k, ref: '', refText: '', note: '', place: step.place, lat: step.lat, lon: step.lon, placeIndex: step.placeIndex } as Row}
-      required
-      onChange={(p) =>
-        onChange({
-          place: p.place ?? step.place,
-          lat: 'lat' in p ? p.lat : step.lat,
-          lon: 'lon' in p ? p.lon : step.lon,
-          placeIndex: 'placeIndex' in p ? p.placeIndex : step.placeIndex,
-        })
-      }
-      mapOpen={mapOpen}
-      setMapOpen={setMapOpen}
-      others={[]}
-    />
+    <>
+      <PlaceField
+        color="#1971c2"
+        row={
+          {
+            k: step.k,
+            ref: "",
+            refText: "",
+            note: "",
+            place: step.place,
+            lat: step.lat,
+            lon: step.lon,
+            placeIndex: step.placeIndex,
+          } as Row
+        }
+        required
+        onChange={(p) =>
+          onChange({
+            place: p.place ?? step.place,
+            lat: "lat" in p ? p.lat : step.lat,
+            lon: "lon" in p ? p.lon : step.lon,
+            placeIndex: "placeIndex" in p ? p.placeIndex : step.placeIndex,
+          })
+        }
+        mapOpen={mapOpen}
+        setMapOpen={setMapOpen}
+        others={[]}
+      />
+      {!mapOpen && <ZoomPreview step={step} onChange={onChange} />}
+    </>
   );
 }
 
@@ -753,41 +1194,52 @@ function CollectionPick({
   mine,
   onChange,
 }: {
-  kind: 'journey' | 'list';
+  kind: "journey" | "list";
   step: Step;
   mine: Note[];
   onChange: (p: Partial<Step>) => void;
 }) {
-  const builtIn = kind === 'journey' ? JOURNEYS : LISTS;
-  const value = step.id ? `${step.source}:${step.id}` : '';
+  const builtIn = kind === "journey" ? JOURNEYS : LISTS;
+  const value = step.id ? `${step.source}:${step.id}` : "";
   const count =
-    step.source === 'mine'
-      ? ((kind === 'journey' ? mine.find((n) => n.id === step.id)?.stops : mine.find((n) => n.id === step.id)?.items)?.length ?? 0)
-      : kind === 'journey'
-        ? (JOURNEYS.find((j) => j.id === step.id)?.stops.length ?? 0)
-        : (LISTS.find((l) => l.id === step.id)?.items.length ?? 0);
+    step.source === "mine"
+      ? (kind === "journey"
+          ? mine.find((n) => n.id === step.id)?.stops
+          : mine.find((n) => n.id === step.id)?.items
+        )?.length ?? 0
+      : kind === "journey"
+      ? JOURNEYS.find((j) => j.id === step.id)?.stops.length ?? 0
+      : LISTS.find((l) => l.id === step.id)?.items.length ?? 0;
   const names: string[] =
-    step.source === 'mine'
-      ? ((kind === 'journey' ? mine.find((n) => n.id === step.id)?.stops : mine.find((n) => n.id === step.id)?.items) ?? []).map(
-          (s) => (kind === 'journey' ? s.place : s.t) ?? '',
-        )
-      : kind === 'journey'
-        ? (JOURNEYS.find((j) => j.id === step.id)?.stops.map((s) => s.event || s.place) ?? [])
-        : (LISTS.find((l) => l.id === step.id)?.items.map((s) => s.t) ?? []);
+    step.source === "mine"
+      ? (
+          (kind === "journey"
+            ? mine.find((n) => n.id === step.id)?.stops
+            : mine.find((n) => n.id === step.id)?.items) ?? []
+        ).map((s) => (kind === "journey" ? s.place : s.t) ?? "")
+      : kind === "journey"
+      ? JOURNEYS.find((j) => j.id === step.id)?.stops.map(
+          (s) => s.event || s.place
+        ) ?? []
+      : LISTS.find((l) => l.id === step.id)?.items.map((s) => s.t) ?? [];
   return (
     <div className="note-meta-row">
       <label className="note-meta grow">
-        <span>{kind === 'journey' ? 'Journey' : 'List'}</span>
+        <span>{kind === "journey" ? "Journey" : "List"}</span>
         <select
           value={value}
           onChange={(e) => {
-            const [source, ...rest] = e.target.value.split(':');
-            onChange({ source: source as 'builtin' | 'mine', id: rest.join(':') || undefined, index: 0 });
+            const [source, ...rest] = e.target.value.split(":");
+            onChange({
+              source: source as "builtin" | "mine",
+              id: rest.join(":") || undefined,
+              index: 0,
+            });
           }}
         >
           <option value="">Choose…</option>
           {mine.length > 0 && (
-            <optgroup label={kind === 'journey' ? 'My journeys' : 'My lists'}>
+            <optgroup label={kind === "journey" ? "My journeys" : "My lists"}>
               {mine.map((n) => (
                 <option key={n.id} value={`mine:${n.id}`}>
                   {n.title}
@@ -795,7 +1247,7 @@ function CollectionPick({
               ))}
             </optgroup>
           )}
-          <optgroup label={kind === 'journey' ? 'Journeys' : 'Study lists'}>
+          <optgroup label={kind === "journey" ? "Journeys" : "Study lists"}>
             {builtIn.map((x) => (
               <option key={x.id} value={`builtin:${x.id}`}>
                 {x.title}
@@ -807,7 +1259,10 @@ function CollectionPick({
       {count > 0 && (
         <label className="note-meta">
           <span>Start at</span>
-          <select value={step.index ?? 0} onChange={(e) => onChange({ index: Number(e.target.value) })}>
+          <select
+            value={step.index ?? 0}
+            onChange={(e) => onChange({ index: Number(e.target.value) })}
+          >
             {names.map((n, i) => (
               <option key={i} value={i}>
                 {i + 1}. {n.slice(0, 40)}
@@ -820,11 +1275,19 @@ function CollectionPick({
   );
 }
 
-function PagePick({ step, onChange }: { step: Step; onChange: (p: Partial<Step>) => void }) {
+function PagePick({
+  step,
+  onChange,
+}: {
+  step: Step;
+  onChange: (p: Partial<Step>) => void;
+}) {
   const [people, setPeople] = useState<PersonEntry[] | null>(peopleCache);
-  const [q, setQ] = useState(step.pageType === 'person' ? (step.label ?? '') : '');
+  const [q, setQ] = useState(
+    step.pageType === "person" ? step.label ?? "" : ""
+  );
   useEffect(() => {
-    if (step.pageType === 'person' && !people)
+    if (step.pageType === "person" && !people)
       loadPeople().then((p) => {
         peopleCache = p.list;
         setPeople(p.list);
@@ -835,22 +1298,35 @@ function PagePick({ step, onChange }: { step: Step; onChange: (p: Partial<Step>)
     if (!people || s.length < 2) return [];
     return people
       .filter((p) => p.title.toLowerCase().includes(s))
-      .sort((a, b) => Number(!a.title.toLowerCase().startsWith(s)) - Number(!b.title.toLowerCase().startsWith(s)) || b.count - a.count)
+      .sort(
+        (a, b) =>
+          Number(!a.title.toLowerCase().startsWith(s)) -
+            Number(!b.title.toLowerCase().startsWith(s)) || b.count - a.count
+      )
       .slice(0, 8);
   }, [q, people]);
   const options =
-    step.pageType === 'nation'
+    step.pageType === "nation"
       ? NATIONS.map((n) => ({ id: n.id, label: n.name }))
-      : step.pageType === 'period'
-        ? PERIODS.map((p) => ({ id: p.id, label: `${p.n}. ${p.name}` }))
-        : step.pageType === 'jerusalem'
-          ? SPOTS.map((s) => ({ id: s.id, label: s.name }))
-          : [];
+      : step.pageType === "period"
+      ? PERIODS.map((p) => ({ id: p.id, label: `${p.n}. ${p.name}` }))
+      : step.pageType === "jerusalem"
+      ? SPOTS.map((s) => ({ id: s.id, label: s.name }))
+      : [];
   return (
     <>
       <label className="note-meta">
         <span>Kind of page</span>
-        <select value={step.pageType ?? ''} onChange={(e) => onChange({ pageType: (e.target.value || undefined) as Step['pageType'], id: undefined, label: undefined })}>
+        <select
+          value={step.pageType ?? ""}
+          onChange={(e) =>
+            onChange({
+              pageType: (e.target.value || undefined) as Step["pageType"],
+              id: undefined,
+              label: undefined,
+            })
+          }
+        >
           <option value="">Choose…</option>
           <option value="person">A person</option>
           <option value="nation">A nation</option>
@@ -858,10 +1334,14 @@ function PagePick({ step, onChange }: { step: Step; onChange: (p: Partial<Step>)
           <option value="jerusalem">A spot in Jerusalem (Jesus’ day)</option>
         </select>
       </label>
-      {step.pageType === 'person' && (
+      {step.pageType === "person" && (
         <div className="note-meta mine-place-wrap">
           <span>Person</span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Type a name, e.g. Peter" />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Type a name, e.g. Peter"
+          />
           {matches.length > 0 && step.label !== q && (
             <ul className="mine-suggest" role="listbox">
               {matches.map((p) => (
@@ -886,8 +1366,13 @@ function PagePick({ step, onChange }: { step: Step; onChange: (p: Partial<Step>)
         <label className="note-meta">
           <span>Which</span>
           <select
-            value={step.id ?? ''}
-            onChange={(e) => onChange({ id: e.target.value || undefined, label: options.find((o) => o.id === e.target.value)?.label })}
+            value={step.id ?? ""}
+            onChange={(e) =>
+              onChange({
+                id: e.target.value || undefined,
+                label: options.find((o) => o.id === e.target.value)?.label,
+              })
+            }
           >
             <option value="">Choose…</option>
             {options.map((o) => (

@@ -76,6 +76,8 @@ function readStep(raw: unknown): Record<string, unknown> {
     out.place = cleanText(str(r, 'place', 200), 80) || 'A spot on the map';
     const pi = num(r.placeIndex, 0, 100000);
     if (pi != null) out.placeIndex = Math.floor(pi);
+    const zoom = num(r.zoom, 3, 10);
+    if (zoom != null) out.zoom = Math.round(zoom);
   }
   if (type === 'journey' || type === 'list') {
     const source = str(r, 'source', 8);

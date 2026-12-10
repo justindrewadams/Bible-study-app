@@ -35,6 +35,7 @@ import { lessonPages, pageOfStep, stepTargetId, type OpenLesson } from '../lib/l
 import { allLists } from '../lib/lists';
 import type { LessonStep } from '../lib/notes';
 import { bioParts, formatYear, loadPeople, loadPerson } from '../lib/people';
+import { PLACE_ZOOM, TERRAIN } from '../lib/lessonMap';
 import { spanFromOsis, spanLabel, type Span } from '../lib/refs';
 import { stepSummary, STEP_KINDS } from './LessonEditor';
 import { ReportForm } from './LessonPanel';
@@ -193,7 +194,6 @@ function Passage({ span, st, onRead, compact }: { span: Span; st: PassageState |
 
 // ------------------------------------------------------------------------------------ small maps
 
-const TERRAIN = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}';
 
 /** Renders its children only once it comes near the screen (so maps load as you scroll). */
 function WhenNear({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -231,13 +231,26 @@ function KeepFitted({ fit }: { fit: [number, number][] }) {
   return null;
 }
 
-function MiniMap({ points, line, focus, color }: { points: { lat: number; lon: number; name: string }[]; line?: [number, number][]; focus: number; color: string }) {
+function MiniMap({
+  points,
+  line,
+  focus,
+  color,
+  zoom,
+}: {
+  points: { lat: number; lon: number; name: string }[];
+  line?: [number, number][];
+  focus: number;
+  color: string;
+  /** one place: how close (the lesson's own setting) */
+  zoom?: number;
+}) {
   const all: [number, number][] = [...points.map((p) => [p.lat, p.lon] as [number, number]), ...(line ?? [])];
   const single = all.length < 2;
   return (
     <WhenNear className="ls-map">
       <MapContainer
-        {...(single ? { center: all[0], zoom: 8 } : { bounds: all, boundsOptions: { padding: [28, 28], maxZoom: 10 } })}
+        {...(single ? { center: all[0], zoom: zoom ?? PLACE_ZOOM } : { bounds: all, boundsOptions: { padding: [28, 28], maxZoom: 10 } })}
         className="ls-map-inner"
         dragging={false}
         scrollWheelZoom={false}
@@ -543,7 +556,7 @@ function StepBody({ step, i, lesson, store, at, setAt, props }: BodyProps) {
       return (
         <>
           {step.lat != null && step.lon != null && (
-            <MiniMap points={[{ lat: step.lat, lon: step.lon, name: step.place || 'Here' }]} focus={0} color="#1971c2" />
+            <MiniMap points={[{ lat: step.lat, lon: step.lon, name: step.place || 'Here' }]} focus={0} color="#1971c2" zoom={step.zoom} />
           )}
           {notes}
           <p className="ls-actions">

@@ -45,6 +45,8 @@ export interface LessonStep {
   lat?: number;
   lon?: number;
   placeIndex?: number | null;
+  /** place: how close the small map starts (3 = much of the Bible world … 10 = close up); unset = PLACE_ZOOM */
+  zoom?: number;
   /** journey / list: built-in id or your own note id, and the stop to start at */
   source?: 'builtin' | 'mine';
   id?: string;

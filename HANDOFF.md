@@ -466,6 +466,12 @@ blocks bible-api.com, api.esv.org, workers.dev, map tiles and Wikipedia; stub th
 
 ## Recently finished (November 2026)
 
+- **Lesson map stops: how close the map starts (10 Dec 2026, owner: Babylon "looked like a blank page with a
+  point").** A map stop's editor shows the lesson's small map with "− Farther" / "+ Closer"; saved as the step's
+  `zoom` (3–10; unset = `PLACE_ZOOM` 7, was 8). `src/lib/lessonMap.ts`. **Needs the updated `accounts-worker.js`
+  pasted into Cloudflare**: the old server drops `zoom`, so until then the setting is lost on reload.
+- Maps page search (title, era, description, and the places, lands, routes and plan parts on each map); a found
+  place opens its map with that place picked. Names on Bible maps can be tapped, not only their dots.
 - **Bible maps (10 Dec 2026, owner's request: "the maps that would be in the back of a Bible").** A **Maps** tab in the
   header (and a "▦ Maps" button on the map, beside All in Book) opens `#maps`: cards with small drawings, in three
   groups. 16 maps are drawn **on the app's own map** beside the reading (patriarchs and the Fertile Crescent, the

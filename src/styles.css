@@ -7858,6 +7858,26 @@ button.hd-person:hover {
   font-weight: 700;
   font-family: var(--sans);
 }
+
+/* the lesson editor: how close a map stop's map starts */
+.ls-zoom {
+  margin: 12px 0 4px;
+}
+.ls-zoom-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 6px;
+}
+.ls-zoom-btns {
+  display: flex;
+  gap: 6px;
+}
+.ls-zoom-map {
+  margin: 0;
+}
 .ls-loading,
 .ls-omitted {
   margin: 0 0 14px;
