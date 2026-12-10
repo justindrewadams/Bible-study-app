@@ -93,6 +93,26 @@ const complete = (s: Step) => {
   }
 };
 
+/** What a step still needs before it can be saved (for the message when it isn't finished). */
+const missing = (s: Step) => {
+  switch (s.type) {
+    case 'passage':
+      return s.refText?.trim() ? 'a Bible reference the app can read, like John 13:1-17' : 'a Bible passage, like John 13:1-17';
+    case 'note':
+      return 'some notes or a heading';
+    case 'place':
+      return 'a place: search for one or tap the map';
+    case 'journey':
+      return 'a journey to choose';
+    case 'list':
+      return 'a list to choose';
+    case 'page':
+      return s.pageType ? 'a choice from the list (pick a name from the suggestions)' : 'what kind of page, and which one';
+    case 'link':
+      return 'a full web address starting with https://';
+  }
+};
+
 export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Props) {
   // opens as a clean view; a new (empty) lesson opens ready to edit
   const [editing, setEditing] = useState(!note.steps?.length);
@@ -109,14 +129,20 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
   const [conflict, setConflict] = useState<Note | null>(null);
   const [error, setError] = useState<string | null>(null);
   const dirty = useRef(false);
+  /** the latest edits and version, so a save never sends an older copy than the one on screen */
+  const latest = useRef({ steps, summary, title, layout, version });
+  latest.current = { steps, summary, title, layout, version: latest.current.version };
+  /** the save in progress, so two saves never overlap (an overlap would look like a change on another device) */
+  const inFlight = useRef<Promise<boolean> | null>(null);
 
   const touch = () => {
     dirty.current = true;
     setStatus('unsaved');
   };
 
-  const save = useCallback(async () => {
+  const saveNow = async (): Promise<boolean> => {
     if (!dirty.current) return true;
+    const { steps, summary, title, layout, version } = latest.current;
     setStatus('saving');
     const found: { field: string; copy: LicensedCopy }[] = [];
     for (const c of await findLicensedCopies(summary)) found.push({ field: 'summary', copy: c });
@@ -128,11 +154,13 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
     }
     setCopies([]);
     const clean = steps.filter(complete).map(({ k: _k, refText: _r, ...s }) => s); // eslint-disable-line @typescript-eslint/no-unused-vars
+    // edits made while this save is on its way set `dirty` again and are saved next
+    dirty.current = false;
     try {
-      dirty.current = false;
       const saved = await saveNote({ id: note.id, version, kind: 'lesson', notebookId: null, title: title.trim(), summary, steps: clean, layout, body: '' });
+      latest.current.version = saved.version;
       setVersion(saved.version);
-      setStatus('saved');
+      setStatus(dirty.current ? 'unsaved' : 'saved');
       setError(null);
       return true;
     } catch (e) {
@@ -146,7 +174,22 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
       }
       return false;
     }
-  }, [steps, summary, title, layout, version, note.id]);
+  };
+
+  /** Save everything on screen now, after any save already on its way. */
+  const save = useCallback(async (): Promise<boolean> => {
+    while (inFlight.current) await inFlight.current.catch(() => false);
+    if (!dirty.current) return true;
+    const p = saveNow();
+    inFlight.current = p;
+    try {
+      const ok = await p;
+      // something changed while it saved: save that too
+      return ok && dirty.current ? await save() : ok;
+    } finally {
+      if (inFlight.current === p) inFlight.current = null;
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!dirty.current || status === 'conflict') return;
@@ -212,13 +255,33 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
   };
 
   const incomplete = steps.filter((s) => !complete(s)).length;
-  const statusText = status === 'saved' ? 'Saved' : status === 'saving' ? 'Saving…' : status === 'unsaved' ? 'Not saved yet' : status === 'error' ? 'Not saved' : '';
+  const statusText =
+    status === 'saving'
+      ? 'Saving…'
+      : status === 'error' || status === 'blocked' || status === 'conflict'
+        ? 'Not saved'
+        : status === 'unsaved'
+          ? 'Unsaved changes'
+          : incomplete
+            ? 'Unsaved changes: a step isn’t finished'
+            : 'Saved';
 
   const done = async () => {
+    // a step that isn't filled in can't be saved: say what it needs rather than dropping it
+    const first = steps.find((s) => !complete(s));
+    if (first) {
+      await save(); // keep everything else
+      const n = steps.indexOf(first) + 1;
+      setOpen(first.k);
+      setAdding(false);
+      setError(`Step ${n} isn’t saved yet: it needs ${missing(first)}. Finish it or remove it, then press Done.`);
+      return;
+    }
     if (await save()) {
       setEditing(false);
       setOpen(null);
       setAdding(false);
+      setError(null);
     }
   };
 
@@ -438,6 +501,7 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
               className="btn"
               onClick={() => {
                 setVersion(conflict.version);
+                latest.current.version = conflict.version;
                 setTitle(conflict.title ?? '');
                 setSummary(conflict.summary ?? '');
                 setSteps(withKeys(conflict.steps));
@@ -454,6 +518,7 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
               className="btn"
               onClick={() => {
                 setVersion(conflict.version);
+                latest.current.version = conflict.version;
                 touch();
                 setConflict(null);
               }}
