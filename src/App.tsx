@@ -24,6 +24,7 @@ import MapControls from './components/MapControls';
 import Reader from './components/Reader';
 import JourneyPanel, { useJourneyLegs } from './components/JourneyPanel';
 import PlaceCard from './components/PlaceCard';
+import VersePeek from './components/VersePeek';
 import BookPlaces from './components/BookPlaces';
 import { loadPlaces } from './lib/geo';
 import PeriodsPage from './components/PeriodsPage';
@@ -684,7 +685,12 @@ export default function App() {
   };
   const presentStepRef = useRef(presentStep);
   presentStepRef.current = presentStep;
+  /** the verse pop-up (see peekVerse below) */
+  const [versePeek, setVersePeek] = useState<{ osis: string; chapter: number; verse: number | null; toVerse: number | null; go: () => void } | null>(null);
+  const versePeekOpenRef = useRef(false);
+  versePeekOpenRef.current = !!versePeek;
   const anyCardOpen = !!(
+    versePeek ||
     compareSet ||
     personSlug ||
     nationId ||
@@ -728,6 +734,16 @@ export default function App() {
     [showNotes, loc.book, loc.chapter, notesStore],
   );
   /** a verse link in a note: back to reading there */
+  /**
+   * A verse link on a person, place, nation or other page: the verse comes up in a pop-up for a quick look, and the
+   * chapter being read stays put. `go` is what "Go to chapter" does (what the link used to do straight away).
+   */
+  const peekVerse = (osis: string, chapter: number, verse: number | null | undefined, go: () => void, toVerse: number | null = null) => {
+    const v = verse && Number.isFinite(verse) ? verse : null;
+    setVersePeek({ osis, chapter, verse: v, toVerse: v != null && toVerse && Number.isFinite(toVerse) && toVerse > v ? toVerse : null, go });
+  };
+  const closeVersePeek = useCallback(() => setVersePeek(null), []);
+
   const openSpan = (s: Span) => {
     setVerseNotesAtVerse(null);
     leavePages();
@@ -767,6 +783,7 @@ export default function App() {
       if (t instanceof Element && t.closest('input, select, textarea, [contenteditable="true"]')) return;
       const forward = ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key);
       const back = ['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key);
+      if (versePeekOpenRef.current) return; // the verse pop-up has the keys (Esc closes it)
       if (e.key === 'Escape') {
         if (!anyCardOpenRef.current) stopPresenting(); // with a card open, Esc closes the card first
         return;
@@ -1147,10 +1164,12 @@ export default function App() {
           focusId={periodFocus}
           currentId={currentPeriod?.id ?? null}
           onClose={closePeriods}
-          onRead={(b, c, v) => {
-            goTo(b, c, v ?? null);
-            closePeriods();
-          }}
+          onRead={(b, c, v) =>
+            peekVerse(b, c, v ?? null, () => {
+              goTo(b, c, v ?? null);
+              closePeriods();
+            })
+          }
           onOpenList={(id) => {
             openList(id);
             closePeriods();
@@ -1170,10 +1189,12 @@ export default function App() {
         <JerusalemPage
           focusId={spotFocus}
           onClose={closePeriods}
-          onRead={(b, c, v) => {
-            goTo(b, c, v);
-            closePeriods();
-          }}
+          onRead={(b, c, v) =>
+            peekVerse(b, c, v, () => {
+              goTo(b, c, v);
+              closePeriods();
+            })
+          }
         />
       )}
 
@@ -1300,10 +1321,12 @@ export default function App() {
           focusId={nationFocus}
           onClose={closePeriods}
           onOpenPerson={setPersonSlug}
-          onRead={(b, c, v) => {
-            goTo(b, c, v);
-            closePeriods();
-          }}
+          onRead={(b, c, v) =>
+            peekVerse(b, c, v, () => {
+              goTo(b, c, v);
+              closePeriods();
+            })
+          }
           onShowOnMap={(n) => {
             closePeriods();
             setMapVisible(true);
@@ -1737,7 +1760,7 @@ export default function App() {
           onClose={() => setWordStudyOpen(false)}
           onGoToRef={(ref) => {
             const r = parseRef(ref);
-            goTo(r.book, r.chapter, r.verse);
+            peekVerse(r.book, r.chapter, r.verse, () => goTo(r.book, r.chapter, r.verse));
           }}
         />
       )}
@@ -1752,10 +1775,20 @@ export default function App() {
             if (isNarrow()) setPersonSlug(null);
           }}
           onGoToRef={(ref) => {
-            const r = parseRef(ref);
-            leavePages();
-            goTo(r.book, r.chapter, r.verse);
-            if (isNarrow()) setPersonSlug(null);
+            // biography links can name a passage: "John.3.1-21"
+            const [start, end] = ref.split('-');
+            const r = parseRef(start);
+            peekVerse(
+              r.book,
+              r.chapter,
+              r.verse,
+              () => {
+                leavePages();
+                goTo(r.book, r.chapter, r.verse);
+                if (isNarrow()) setPersonSlug(null);
+              },
+              end ? Number(end) : null,
+            );
           }}
           onOpenPlace={(at) => {
             leavePages();
@@ -1799,9 +1832,11 @@ export default function App() {
           onOpenPerson={setPersonSlug}
           onGoToRef={(ref) => {
             const r = parseRef(ref);
-            leavePages();
-            goTo(r.book, r.chapter, r.verse);
-            if (isNarrow()) setNationId(null);
+            peekVerse(r.book, r.chapter, r.verse, () => {
+              leavePages();
+              goTo(r.book, r.chapter, r.verse);
+              if (isNarrow()) setNationId(null);
+            });
           }}
           onShowOnMap={(n) => {
             leavePages();
@@ -1833,7 +1868,11 @@ export default function App() {
           place={cardPlace}
           onOpenPerson={setPersonSlug}
           onClose={() => setCardPlace(null)}
-          onGoToRef={(ref) => goToRefForPlace(ref, cardPlace)}
+          onGoToRef={(ref) => {
+            const r = parseRef(ref);
+            const place = cardPlace;
+            peekVerse(r.book, r.chapter, r.verse, () => goToRefForPlace(ref, place));
+          }}
           onOpenSpot={(id) => {
             setCardPlace(null);
             openSpot(id);
@@ -1865,6 +1904,24 @@ export default function App() {
             setBookPlacesOpen(false);
             goTo(loc.book, chapter, verse);
             setPlaceOverride(p);
+          }}
+        />
+      )}
+
+      {versePeek && (
+        <VersePeek
+          key={`${versePeek.osis}.${versePeek.chapter}.${versePeek.verse}-${versePeek.toVerse}`}
+          osis={versePeek.osis}
+          chapter={versePeek.chapter}
+          verse={versePeek.verse}
+          toVerse={versePeek.toVerse}
+          translation={translation}
+          esvKey={esvKey}
+          onClose={closeVersePeek}
+          onGo={() => {
+            const go = versePeek.go;
+            setVersePeek(null);
+            go();
           }}
         />
       )}

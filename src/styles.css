@@ -10014,3 +10014,74 @@ button.hd-person:hover {
   padding: 5px 0;
   border-bottom: 1px solid color-mix(in srgb, var(--line) 18%, transparent);
 }
+
+/* =========================================================================================
+   A verse in a pop-up, from a person, place, nation or other page (components/VersePeek.tsx)
+   ========================================================================================= */
+/* above the cards and pages it is opened from */
+.verse-peek-backdrop {
+  z-index: 3200;
+}
+.modal.verse-peek {
+  width: min(520px, 100%);
+  /* a long passage scrolls inside; the title and "Go to chapter" stay in view */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.verse-peek-text {
+  overflow-y: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.verse-peek-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.verse-peek-head h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+.verse-peek-close {
+  margin-left: auto;
+  align-self: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 700 1.4rem/1 var(--sans);
+  cursor: pointer;
+}
+.verse-peek-close:hover {
+  background: color-mix(in srgb, var(--ink) 8%, var(--paper));
+}
+.verse-peek-text p {
+  margin: 0 0 0.6em;
+}
+.verse-peek-text > p:first-child {
+  font: 1.12rem/1.65 var(--serif);
+}
+.verse-peek-text sup {
+  font: 600 0.65em var(--sans);
+  color: var(--muted);
+  margin-right: 0.2em;
+}
+.verse-peek-around {
+  color: var(--muted);
+}
+.verse-peek-notice {
+  font: 0.72rem/1.4 var(--sans);
+  color: var(--muted);
+  margin: 0 0 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hair);
+}
+.verse-peek-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
