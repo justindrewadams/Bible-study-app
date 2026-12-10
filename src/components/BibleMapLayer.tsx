@@ -157,7 +157,8 @@ export default function BibleMapLayer({ map: m, focus, onPick }: Props) {
               key={`l-${a.name}`}
               position={at}
               icon={areaLabel(a.name, a.color, focus === a.name, a.faint)}
-              interactive={false}
+              eventHandlers={{ click: () => onPick(a.name) }}
+              zIndexOffset={-500}
               keyboard={false}
             />
           );
