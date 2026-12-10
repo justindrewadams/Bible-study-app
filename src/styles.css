@@ -3533,6 +3533,16 @@ body {
   right: 22px;
 }
 
+/* a grouped square lists all its places, one under another, centred on the square */
+.place-dot span.stack {
+  top: 50%;
+  transform: translateY(-50%);
+  line-height: 14px;
+}
+.place-dot span.stack.left {
+  text-align: right;
+}
+
 /* the name label is tappable too (it's part of the marker, so taps reach the same handler) */
 .place-dot span {
   pointer-events: auto;
