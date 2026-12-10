@@ -4,9 +4,12 @@
  * The formatting is kept as plain text (a small Markdown subset), and drawn here as React elements, never
  * as HTML, so nothing typed into a note can run as code:
  *   **bold**   *italic*   # Heading   ## Smaller heading   - bullet   1. numbered   > quote
+ *   "  - sub-point" (an outline: two spaces per level)   [[John 3:16 | ESV]] (a live verse, fetched when shown)
  */
 import { Fragment, type ReactNode } from 'react';
 import { findRefs, spanLabel, type Span } from '../lib/refs';
+import { listLine, liveVerseLine, outline, type ListLine, type OutlineList } from '../lib/noteFormat';
+import LiveVerse from './LiveVerse';
 
 interface Props {
   text: string;
@@ -53,11 +56,23 @@ function inline(text: string, onOpenRef: (s: Span) => void, key = ''): ReactNode
   return out;
 }
 
+function OutlineView({ list, onOpenRef, k }: { list: OutlineList; onOpenRef: (s: Span) => void; k: string }) {
+  const items = list.items.map((it, i) => (
+    <li key={i}>
+      {inline(it.text, onOpenRef, `${k}.${i}`)}
+      {it.children.map((c, j) => (
+        <OutlineView key={j} list={c} onOpenRef={onOpenRef} k={`${k}.${i}.${j}`} />
+      ))}
+    </li>
+  ));
+  return list.ordered ? <ol>{items}</ol> : <ul>{items}</ul>;
+}
+
 export default function NoteText({ text, onOpenRef, className }: Props) {
   const lines = text.split('\n');
   const blocks: ReactNode[] = [];
   let para: string[] = [];
-  let list: { ordered: boolean; items: string[] } | null = null;
+  let list: ListLine[] = [];
   let quote: string[] = [];
   const flush = () => {
     const k = blocks.length;
@@ -74,10 +89,9 @@ export default function NoteText({ text, onOpenRef, className }: Props) {
       );
       para = [];
     }
-    if (list) {
-      const items = list.items.map((l, i) => <li key={i}>{inline(l, onOpenRef, `${k}l${i}`)}</li>);
-      blocks.push(list.ordered ? <ol key={`${k}o`}>{items}</ol> : <ul key={`${k}u`}>{items}</ul>);
-      list = null;
+    if (list.length) {
+      outline(list).forEach((l, i) => blocks.push(<OutlineView key={`${k}l${i}`} list={l} onOpenRef={onOpenRef} k={`${k}l${i}`} />));
+      list = [];
     }
     if (quote.length) {
       blocks.push(
@@ -96,8 +110,13 @@ export default function NoteText({ text, onOpenRef, className }: Props) {
   for (const raw of lines) {
     const line = raw.replace(/\s+$/, '');
     let m: RegExpExecArray | null;
+    let li: ListLine | null;
+    let lv: ReturnType<typeof liveVerseLine>;
     if (!line.trim()) {
       flush();
+    } else if ((lv = liveVerseLine(line))) {
+      flush();
+      blocks.push(<LiveVerse key={`${blocks.length}v`} refText={lv.ref} code={lv.code} onOpenRef={onOpenRef} />);
     } else if ((m = /^(#{1,3})\s+(.*)$/.exec(line))) {
       flush();
       const k = blocks.length;
@@ -108,19 +127,14 @@ export default function NoteText({ text, onOpenRef, className }: Props) {
           <h4 key={k}>{inline(m[2], onOpenRef, `${k}h`)}</h4>
         ),
       );
-    } else if ((m = /^\s*[-*•]\s+(.*)$/.exec(line))) {
-      if (para.length || quote.length || (list && list.ordered)) flush();
-      list ??= { ordered: false, items: [] };
-      list.items.push(m[1]);
-    } else if ((m = /^\s*\d{1,3}[.)]\s+(.*)$/.exec(line))) {
-      if (para.length || quote.length || (list && !list.ordered)) flush();
-      list ??= { ordered: true, items: [] };
-      list.items.push(m[1]);
+    } else if ((li = listLine(line))) {
+      if (para.length || quote.length) flush();
+      list.push(li);
     } else if ((m = /^>\s?(.*)$/.exec(line))) {
-      if (para.length || list) flush();
+      if (para.length || list.length) flush();
       quote.push(m[1]);
     } else {
-      if (list || quote.length) flush();
+      if (list.length || quote.length) flush();
       para.push(line);
     }
   }

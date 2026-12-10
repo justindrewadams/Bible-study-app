@@ -85,6 +85,8 @@ const when = (n: Note) =>
   n.date ? new Date(n.date + 'T12:00').toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '';
 const snippet = (body: string) =>
   body
+    // a live verse shows as its reference: "[[John 3:16 | ESV]]" → "John 3:16 (ESV)"
+    .replace(/^\s*\[\[\s*([^|\]\n]+?)\s*\|\s*([A-Za-z0-9-]+)\s*\]\]\s*$/gm, '$1 ($2)')
     .replace(/[*_#>]+/g, '')
     .replace(/^\s*(?:[-•]|\d+[.)])\s+/gm, '')
     .replace(/\s+/g, ' ')

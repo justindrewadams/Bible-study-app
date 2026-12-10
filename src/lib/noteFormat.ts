@@ -1,6 +1,7 @@
 /**
  * Notes are saved as plain text with a few simple marks (see NoteText.tsx):
  *   **bold**   *italic*   # Heading   ## Smaller heading   - bullet   1. numbered   > quote
+ *   "  - sub-point" (two spaces per level: an outline)   [[John 3:16-17 | ESV]] (a live verse, below)
  * The writing box (RichText.tsx) shows them formatted instead, so nobody types or sees the marks. These two
  * functions turn the saved text into the writing box's document and back. Nothing about how notes are
  * saved changes, so downloads, sharing and the licensed-text check work on the same text as before.
@@ -13,6 +14,70 @@ export interface PMNode {
   text?: string;
   marks?: { type: string }[];
 }
+
+// ------------------------------------------------------------------------------- shared with every reader
+
+/** how deep an outline goes (a sixth level is kept at the fifth) */
+export const MAX_LIST_DEPTH = 5;
+
+/** one list line: "- point", "1. point", indented two spaces per level */
+export interface ListLine {
+  depth: number;
+  ordered: boolean;
+  text: string;
+}
+export interface OutlineItem {
+  text: string;
+  children: OutlineList[];
+}
+export interface OutlineList {
+  ordered: boolean;
+  items: OutlineItem[];
+}
+
+export function listLine(line: string): ListLine | null {
+  const m = /^([ \t]*)(?:([-*•])|\d{1,3}[.)])\s+(.*)$/.exec(line);
+  if (!m) return null;
+  const indent = m[1].replace(/\t/g, '  ').length;
+  return { depth: Math.min(MAX_LIST_DEPTH, Math.floor(indent / 2)), ordered: !m[2], text: m[3] };
+}
+
+/**
+ * Consecutive list lines as an outline. A line is never more than one level below the one before it, and a
+ * change between bullets and numbers starts a new list at that level.
+ */
+export function outline(lines: ListLine[]): OutlineList[] {
+  const top: OutlineList[] = [];
+  let open: OutlineList[] = []; // the list open at each level
+  for (const l of lines) {
+    const d = Math.min(l.depth, open.length);
+    open = open.slice(0, d + 1);
+    let list = open[d];
+    if (!list || list.ordered !== l.ordered) {
+      list = { ordered: l.ordered, items: [] };
+      if (d === 0) top.push(list);
+      else open[d - 1].items[open[d - 1].items.length - 1].children.push(list);
+      open[d] = list;
+    }
+    list.items.push({ text: l.text, children: [] });
+  }
+  return top;
+}
+
+/**
+ * A live verse: the note keeps only the reference and the translation, on a line of its own, e.g.
+ * "[[John 3:16-17 | ESV]]". The wording is fetched each time the note is shown (LiveVerse.tsx), so a
+ * licensed translation's text is never saved, only displayed under its publisher's terms.
+ */
+export interface LiveVerseRef {
+  ref: string;
+  code: string;
+}
+export function liveVerseLine(line: string): LiveVerseRef | null {
+  const m = /^\[\[\s*([^|\]\n]+?)\s*\|\s*([A-Za-z0-9-]+)\s*\]\]$/.exec(line.trim());
+  return m ? { ref: m[1], code: m[2] } : null;
+}
+export const liveVerseText = (v: LiveVerseRef) => `[[${v.ref} | ${v.code}]]`;
 
 // ------------------------------------------------------------------------------- saved text → document
 
@@ -48,20 +113,23 @@ function para(lines: string[]): PMNode {
   return content.length ? { type: 'paragraph', content } : { type: 'paragraph' };
 }
 
+function listNode(l: OutlineList): PMNode {
+  return {
+    type: l.ordered ? 'orderedList' : 'bulletList',
+    content: l.items.map((it) => ({ type: 'listItem', content: [para([it.text]), ...it.children.map(listNode)] })),
+  };
+}
+
 export function toDoc(text: string): PMNode {
   const blocks: PMNode[] = [];
   let lines: string[] = [];
-  let list: { ordered: boolean; items: string[] } | null = null;
+  let list: ListLine[] = [];
   let quote: string[] = [];
   const flush = () => {
     if (lines.length) blocks.push(para(lines));
     lines = [];
-    if (list)
-      blocks.push({
-        type: list.ordered ? 'orderedList' : 'bulletList',
-        content: list.items.map((t) => ({ type: 'listItem', content: [para([t])] })),
-      });
-    list = null;
+    for (const l of outline(list)) blocks.push(listNode(l));
+    list = [];
     if (quote.length) {
       // a blank "> " line starts a new paragraph inside the quote
       const paras: string[][] = [[]];
@@ -73,23 +141,23 @@ export function toDoc(text: string): PMNode {
   for (const raw of (text ?? '').split('\n')) {
     const line = raw.replace(/\s+$/, '');
     let m: RegExpExecArray | null;
+    let li: ListLine | null;
+    let lv: LiveVerseRef | null;
     if (!line.trim()) flush();
-    else if ((m = /^(#{1,3})\s+(.*)$/.exec(line))) {
+    else if ((lv = liveVerseLine(line))) {
+      flush();
+      blocks.push({ type: 'liveVerse', attrs: { ...lv } });
+    } else if ((m = /^(#{1,3})\s+(.*)$/.exec(line))) {
       flush();
       blocks.push({ type: 'heading', attrs: { level: m[1].length === 1 ? 1 : 2 }, content: inlineNodes(m[2]) });
-    } else if ((m = /^\s*[-*•]\s+(.*)$/.exec(line))) {
-      if (lines.length || quote.length || (list && list.ordered)) flush();
-      list ??= { ordered: false, items: [] };
-      list.items.push(m[1]);
-    } else if ((m = /^\s*\d{1,3}[.)]\s+(.*)$/.exec(line))) {
-      if (lines.length || quote.length || (list && !list.ordered)) flush();
-      list ??= { ordered: true, items: [] };
-      list.items.push(m[1]);
+    } else if ((li = listLine(line))) {
+      if (lines.length || quote.length) flush();
+      list.push(li);
     } else if ((m = /^>\s?(.*)$/.exec(line))) {
-      if (lines.length || list) flush();
+      if (lines.length || list.length) flush();
       quote.push(m[1]);
     } else {
-      if (list || quote.length) flush();
+      if (list.length || quote.length) flush();
       lines.push(line);
     }
   }
@@ -165,16 +233,16 @@ function paragraphs(n: PMNode): string[] {
   return out.filter((t) => t.trim());
 }
 
-/** list items, flattening any list inside a list (notes keep one level) */
-function listItems(n: PMNode): string[] {
-  const out: string[] = [];
+/** a list as outline lines, each level indented two more spaces */
+function listLines(n: PMNode, depth: number, out: string[]) {
+  let num = 0;
   for (const li of n.content ?? []) {
     const own = (li.content ?? []).filter((c) => c.type !== 'bulletList' && c.type !== 'orderedList');
     const text = own.flatMap((c) => (c.type === 'paragraph' ? [inlineText(c.content)] : paragraphs(c))).join(' ').replace(/\n/g, ' ').trim();
-    if (text) out.push(text);
-    for (const sub of li.content ?? []) if (sub.type === 'bulletList' || sub.type === 'orderedList') out.push(...listItems(sub));
+    if (text) out.push(`${'  '.repeat(Math.min(depth, MAX_LIST_DEPTH))}${n.type === 'orderedList' ? `${++num}.` : '-'} ${text}`);
+    // the points under an empty one move up to its level
+    for (const sub of li.content ?? []) if (sub.type === 'bulletList' || sub.type === 'orderedList') listLines(sub, text ? depth + 1 : depth, out);
   }
-  return out;
 }
 
 export function fromDoc(doc: PMNode): string {
@@ -188,8 +256,15 @@ export function fromDoc(doc: PMNode): string {
       }
       case 'bulletList':
       case 'orderedList': {
-        const items = listItems(b);
-        if (items.length) out.push(items.map((t, i) => (b.type === 'orderedList' ? `${i + 1}. ${t}` : `- ${t}`)).join('\n'));
+        const lines: string[] = [];
+        listLines(b, 0, lines);
+        if (lines.length) out.push(lines.join('\n'));
+        break;
+      }
+      case 'liveVerse': {
+        const ref = String(b.attrs?.ref ?? '').trim();
+        const code = String(b.attrs?.code ?? '').trim();
+        if (ref && code) out.push(liveVerseText({ ref, code }));
         break;
       }
       case 'blockquote': {

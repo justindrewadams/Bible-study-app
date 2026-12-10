@@ -1,10 +1,14 @@
 /**
  * Writing a verse note or a notebook page: the formatted writing box (RichText.tsx, no marks on screen),
- * "+ Verse text" (KJV or WEB wording, which may be kept), saving as you type, and the licensed-text block: wording
- * from the ESV, NASB 1995, CSB or NKJV can't be saved (the owner's choice: block, not warn).
+ * "+ Verse text" (a live verse in any translation: only the reference is saved, the wording is fetched when the note
+ * is shown), saving as you type, and the licensed-text block: wording from the ESV, NASB 1995, CSB or NKJV typed or
+ * pasted into a note can't be saved (the owner's choice: block, not warn).
  */
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { versesInChapter } from '../lib/bible';
+import { findTranslation, isLicensed, noteTranslations, translationByCode, versesInChapter } from '../lib/bible';
+import { liveVerseText } from '../lib/noteFormat';
+import { usePersistentState } from '../lib/usePersistentState';
+import { LIVE_VERSE_MAX, spanSize, verseSpan } from './LiveVerse';
 import { findLicensedCopies, publicDomainText, type LicensedCopy } from '../lib/licenseGuard';
 import {
   deleteNote,
@@ -17,7 +21,7 @@ import {
   type Note,
   type NoteDraft,
 } from '../lib/notes';
-import { findRefs, parsePassages, spanFromOsis, spanLabel, spanToOsis, type Span } from '../lib/refs';
+import { parsePassages, spanFromOsis, spanLabel, spanToOsis, type Span } from '../lib/refs';
 import NoteText from './NoteText';
 import type { RichTextHandle } from './RichText';
 
@@ -135,9 +139,14 @@ export default function NoteEditor({ note, editing: startEditing, onOpenRef, onS
   };
 
   // ---- licensed wording: replace it with the reference or public-domain wording
-  const replaceCopy = async (c: LicensedCopy, how: 'ref' | 'kjv' | 'web') => {
+  const replaceCopy = async (c: LicensedCopy, how: 'ref' | 'kjv' | 'web' | 'live') => {
     let text = c.label;
-    if (how !== 'ref') {
+    if (how === 'live') {
+      // on a line of its own, so it is read as a live verse
+      const before = body.slice(0, c.start).replace(/[ \t]+$/, '');
+      const after = body.slice(c.end).replace(/^[ \t]+/, '');
+      text = `${before && !before.endsWith('\n\n') ? (before.endsWith('\n') ? '\n' : '\n\n') : ''}${liveVerseText({ ref: c.label, code: liveCode(c) })}${after && !after.startsWith('\n\n') ? (after.startsWith('\n') ? '\n' : '\n\n') : ''}`;
+    } else if (how !== 'ref') {
       try {
         text = `“${await publicDomainText(how, c.span)}” (${c.label}, ${how.toUpperCase()})`;
       } catch {
@@ -311,8 +320,8 @@ export default function NoteEditor({ note, editing: startEditing, onOpenRef, onS
             />
           </Suspense>
           <p className="note-own-words">
-            Write in your own words. Wording from the ESV, NASB, CSB or NKJV can’t be saved; “+ Verse text” adds the KJV or
-            WEB wording, which can.
+            Write in your own words. Wording from the ESV, NASB, CSB or NKJV can’t be saved in a note; “+ Verse text” shows a
+            passage in any translation, loaded each time the note opens.
             {body.length > max * 0.8 && (
               <span className={`note-count${body.length > max ? ' over' : ''}`}>
                 {' '}
@@ -341,6 +350,11 @@ export default function NoteEditor({ note, editing: startEditing, onOpenRef, onS
                 <button type="button" className="btn" onClick={() => replaceCopy(c, 'ref')}>
                   Use the reference
                 </button>
+                {translationByCode(liveCode(c)) && (
+                  <button type="button" className="btn" onClick={() => replaceCopy(c, 'live')}>
+                    Show it live ({c.translation})
+                  </button>
+                )}
                 <button type="button" className="btn" onClick={() => replaceCopy(c, 'kjv')}>
                   KJV wording
                 </button>
@@ -400,38 +414,61 @@ export default function NoteEditor({ note, editing: startEditing, onOpenRef, onS
   );
 }
 
-/** "+ Verse text": puts in the KJV or WEB wording of a reference (public domain, so it may be saved). */
+/** the translation code a live verse uses for a licensed copy ("NASB 1995" → "NASB1995") */
+const liveCode = (c: LicensedCopy) => c.translation.replace(/\s+/g, '');
+
+/**
+ * "+ Verse text": a live verse in any translation the app reads. Only "[[John 3:16-17 | ESV]]" goes into the
+ * note; the wording is fetched each time the note is shown (LiveVerse.tsx), so licensed text is never saved.
+ */
 function InsertVerse({ defaultRef, onInsert }: { defaultRef: string; onInsert: (text: string) => void }) {
+  const [reading] = usePersistentState('translation-v2', '');
+  const options = noteTranslations();
   const [ref, setRef] = useState(defaultRef);
-  const [code, setCode] = useState<'kjv' | 'web'>('kjv');
-  const [busy, setBusy] = useState(false);
+  const [code, setCode] = useState(() => {
+    const t = reading ? findTranslation(reading) : null;
+    return t && options.some((o) => o.id === t.id) ? t.code : options[0].code;
+  });
   const [error, setError] = useState<string | null>(null);
-  const go = async () => {
-    const r = findRefs(ref)[0];
-    if (!r) return setError('Type a reference such as John 3:16 or Psalm 23.');
-    const span = r.verse == null ? { ...r, verse: 1, toVerse: versesInChapter(r.osis, r.toChapter) } : r;
-    if ((span.toChapter - span.chapter) * 40 + ((span.toVerse ?? 0) - (span.verse ?? 0)) > 40)
-      return setError('Please choose a shorter passage (up to about 40 verses).');
-    setBusy(true);
+  const go = () => {
+    const span = verseSpan(ref);
+    if (!span) return setError('Type a reference such as John 3:16 or Psalm 23.');
+    if (spanSize(span) > LIVE_VERSE_MAX) return setError(`Please choose a shorter passage (up to ${LIVE_VERSE_MAX} verses).`);
     setError(null);
-    try {
-      const text = await publicDomainText(code, span);
-      onInsert(`> ${text}\n> — ${spanLabel(span)} (${code.toUpperCase()})`);
-    } catch {
-      setError('Couldn’t load that passage right now.');
-    } finally {
-      setBusy(false);
-    }
+    // on lines of their own, so the note reads it as a live verse wherever the cursor was
+    onInsert(liveVerseText({ ref: spanLabel(span), code: code.toUpperCase() }));
   };
+  const licensed = options.filter(isLicensed);
+  const open = options.filter((t) => !isLicensed(t));
   return (
     <div className="note-insert">
-      <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="e.g. John 3:16-17" aria-label="Reference" />
-      <select value={code} onChange={(e) => setCode(e.target.value as 'kjv' | 'web')} aria-label="Translation">
-        <option value="kjv">KJV</option>
-        <option value="web">WEB</option>
+      <input
+        value={ref}
+        onChange={(e) => setRef(e.target.value)}
+        onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), go())}
+        placeholder="e.g. John 3:16-17"
+        aria-label="Reference"
+      />
+      <select value={code} onChange={(e) => setCode(e.target.value)} aria-label="Translation">
+        {licensed.length > 0 && (
+          <optgroup label="Copyrighted">
+            {licensed.map((t) => (
+              <option key={t.id} value={t.code}>
+                {(t.label ?? t.code).toUpperCase()} · {t.name}
+              </option>
+            ))}
+          </optgroup>
+        )}
+        <optgroup label="Public domain">
+          {open.map((t) => (
+            <option key={t.id} value={t.code}>
+              {t.code.toUpperCase()} · {t.name}
+            </option>
+          ))}
+        </optgroup>
       </select>
-      <button type="button" className="btn" onClick={go} disabled={busy}>
-        {busy ? '…' : 'Insert'}
+      <button type="button" className="btn" onClick={go}>
+        Insert
       </button>
       {error && <span className="acct-error small">{error}</span>}
     </div>

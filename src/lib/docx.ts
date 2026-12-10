@@ -47,6 +47,16 @@ class Writer {
     this.body.push(`<w:p>${ppr}${content}</w:p>`);
   }
 
+  /** a list and the points under its points, each level one Word list level deeper */
+  list(b: Extract<Block, { t: 'list' }>, level: number) {
+    const lvl = Math.min(level, 8);
+    const num = b.ordered ? 2 + this.numbered++ : 1;
+    for (const item of b.items) {
+      this.para('ListParagraph', this.runs(item.runs), `<w:numPr><w:ilvl w:val="${lvl}"/><w:numId w:val="${num}"/></w:numPr>`);
+      for (const sub of item.children) this.list(sub, level + 1);
+    }
+  }
+
   block(b: Block) {
     switch (b.t) {
       case 'h':
@@ -55,11 +65,8 @@ class Writer {
         return this.para(b.muted ? 'Meta' : null, this.runs(b.runs));
       case 'quote':
         return this.para('Quote', this.runs(b.runs));
-      case 'list': {
-        const num = b.ordered ? 2 + this.numbered++ : 1;
-        for (const item of b.items) this.para('ListParagraph', this.runs(item), `<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${num}"/></w:numPr>`);
-        return;
-      }
+      case 'list':
+        return this.list(b, 0);
       case 'passage': {
         const label = spanLabel(b.span);
         if (!b.hideRef) this.para('Passage', this.runs([{ text: label, href: readUrl(b.span), b: true }]));
@@ -112,13 +119,20 @@ const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 </w:styles>`;
 
 function numberingXml(numbered: number): string {
-  const lvl = (fmt: string, text: string, font = '') =>
-    `<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="${fmt}"/><w:lvlText w:val="${text}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr>${font}</w:lvl>`;
+  // nine levels (Word's most), each indented a further half inch; bullets alternate •, ◦, ▪ as in Word
+  const bullets = ['•', '◦', '▪'];
+  const lvl = (i: number, fmt: string, text: string, font = '') =>
+    `<w:lvl w:ilvl="${i}"><w:start w:val="1"/><w:numFmt w:val="${fmt}"/><w:lvlText w:val="${text}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="${720 * (i + 1)}" w:hanging="360"/></w:pPr>${font}</w:lvl>`;
+  const levels = (f: (i: number) => string) => Array.from({ length: 9 }, (_, i) => f(i)).join('');
+  const bulletLevels = levels((i) => lvl(i, 'bullet', bullets[i % 3], '<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/></w:rPr>'));
+  const numberLevels = levels((i) => lvl(i, ['decimal', 'lowerLetter', 'lowerRoman'][i % 3], `%${i + 1}.`));
   const nums = [`<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>`];
   for (let i = 0; i < Math.max(1, numbered); i++)
-    nums.push(`<w:num w:numId="${2 + i}"><w:abstractNumId w:val="1"/><w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride></w:num>`);
+    nums.push(
+      `<w:num w:numId="${2 + i}"><w:abstractNumId w:val="1"/>${Array.from({ length: 9 }, (_, l) => `<w:lvlOverride w:ilvl="${l}"><w:startOverride w:val="1"/></w:lvlOverride>`).join('')}</w:num>`,
+    );
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="singleLevel"/>${lvl('bullet', '•', '<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/></w:rPr>')}</w:abstractNum><w:abstractNum w:abstractNumId="1"><w:multiLevelType w:val="singleLevel"/>${lvl('decimal', '%1.')}</w:abstractNum>${nums.join('')}</w:numbering>`;
+<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="hybridMultilevel"/>${bulletLevels}</w:abstractNum><w:abstractNum w:abstractNumId="1"><w:multiLevelType w:val="hybridMultilevel"/>${numberLevels}</w:abstractNum>${nums.join('')}</w:numbering>`;
 }
 
 function relsXml(links: string[]): string {
