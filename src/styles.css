@@ -8305,6 +8305,10 @@ button.hd-person:hover {
 .rt-live-verse {
   position: relative;
 }
+/* room for the × so it never sits on the verse's first line */
+.rt-live-verse .live-verse {
+  padding-right: 36px;
+}
 .rt-live-verse.is-selected .live-verse {
   outline: 2px solid var(--sky);
 }
