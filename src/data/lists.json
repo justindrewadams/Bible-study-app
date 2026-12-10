@@ -989,6 +989,70 @@
   ]
  },
  {
+  "id": "habakkuk-woes",
+  "title": "The Five Woes of Habakkuk 2",
+  "group": "Old Testament",
+  "color": "#9c6644",
+  "summary": "God's answer to Habakkuk's complaint: five woes on Babylon, a taunt song the nations will sing over the proud oppressor (Habakkuk 2:6-20). \"The righteous shall live by his faith\" (2:4).",
+  "items": [
+   {
+    "t": "Woe to the plunderer",
+    "ref": "Hab.2.6",
+    "note": "He piles up what isn't his and loads himself with pledges; the nations he plundered will plunder him.",
+    "meta": "Woe 1 of 5",
+    "place": "Babylon",
+    "lat": 32.5433,
+    "lon": 44.4222,
+    "placeIndex": 158,
+    "story": "Hab.2.6-8"
+   },
+   {
+    "t": "Woe to the one who builds his house by evil gain",
+    "ref": "Hab.2.9",
+    "note": "He sets his nest on high to escape harm, but the very stones and beams of his house cry out against him.",
+    "meta": "Woe 2 of 5",
+    "place": "Babylon",
+    "lat": 32.5433,
+    "lon": 44.4222,
+    "placeIndex": 158,
+    "story": "Hab.2.9-11"
+   },
+   {
+    "t": "Woe to the one who builds a town with blood",
+    "ref": "Hab.2.12",
+    "note": "The nations' labor only feeds the fire; the earth will be filled with the knowledge of the glory of the LORD (2:14).",
+    "meta": "Woe 3 of 5",
+    "place": "Babylon",
+    "lat": 32.5433,
+    "lon": 44.4222,
+    "placeIndex": 158,
+    "story": "Hab.2.12-14"
+   },
+   {
+    "t": "Woe to the one who makes his neighbors drunk",
+    "ref": "Hab.2.15",
+    "note": "He makes others drink to shame them; now the cup in the LORD's right hand comes around to him.",
+    "meta": "Woe 4 of 5",
+    "place": "Babylon",
+    "lat": 32.5433,
+    "lon": 44.4222,
+    "placeIndex": 158,
+    "story": "Hab.2.15-17"
+   },
+   {
+    "t": "Woe to the one who trusts in idols",
+    "ref": "Hab.2.19",
+    "note": "He tells wood and stone to wake up, but there is no breath in them. The LORD is in his holy temple; let all the earth be silent (2:20).",
+    "meta": "Woe 5 of 5",
+    "place": "Babylon",
+    "lat": 32.5433,
+    "lon": 44.4222,
+    "placeIndex": 158,
+    "story": "Hab.2.18-20"
+   }
+  ]
+ },
+ {
   "id": "sons-of-jacob",
   "title": "The Twelve Sons of Jacob",
   "group": "Old Testament",
