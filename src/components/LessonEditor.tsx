@@ -206,6 +206,18 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
     touch();
     setSteps((ss) => ss.map((s) => (s.k === k ? { ...s, ...patch } : s)));
   };
+  /**
+   * Puts step i on the page before. A lesson with no page breaks shows each step as its own page, so joining there
+   * first writes those breaks out (every step but this one starts a page).
+   */
+  const joinToBefore = (i: number) => {
+    touch();
+    setSteps((ss) =>
+      ss.some((s, j) => j > 0 && s.pageBreak)
+        ? ss.map((s, j) => (j === i ? { ...s, pageBreak: undefined } : s))
+        : ss.map((s, j) => (j === 0 ? s : { ...s, pageBreak: j === i ? undefined : true })),
+    );
+  };
   const move = (i: number, d: number) => {
     const j = i + d;
     if (j < 0 || j >= steps.length) return;
@@ -404,21 +416,23 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
           {incomplete === 1 ? 'One step isn’t' : `${incomplete} steps aren’t`} saved yet: finish filling it in.
         </p>
       )}
-      {layout === 'pages' && steps.length > 1 && !steps.some((s, i) => i > 0 && s.pageBreak) && (
-        <p className="small muted">No page breaks yet, so each step is its own page. Use “+ New page here” to group steps.</p>
-      )}
       <ol className="mine-stops">
-        {steps.map((s, i) => (
+        {(() => {
+          // the pages as the lesson will show them
+          const pages = lessonPages(steps);
+          return steps.map((s, i) => (
           <li key={s.k} className={`${open === s.k ? 'open' : ''}${complete(s) ? '' : ' incomplete'}`}>
             {layout === 'pages' &&
               (i === 0 ? (
                 <div className="lesson-break on first">Page 1</div>
-              ) : s.pageBreak ? (
+              ) : pages.some((pg) => pg[0] === i) ? (
                 <div className="lesson-break on">
-                  <span>Page {lessonPages(steps).findIndex((pg) => pg[0] === i) + 1}</span>
-                  <button type="button" className="link-button small" onClick={() => setStep(s.k, { pageBreak: undefined })} aria-label={`Join step ${i + 1} to the page before`}>
-                    Join to the page before
-                  </button>
+                  <span>Page {pages.findIndex((pg) => pg[0] === i) + 1}</span>
+                  {pages.length > 2 && (
+                    <button type="button" className="link-button small" onClick={() => joinToBefore(i)} aria-label={`Join step ${i + 1} to the page before`}>
+                      Join to the page before
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="lesson-break">
@@ -444,7 +458,8 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
             </div>
             {open === s.k && <StepForm step={s} onChange={(p) => setStep(s.k, p)} onRemove={() => remove(s.k)} onOpenRef={onOpenRef} />}
           </li>
-        ))}
+          ));
+        })()}
       </ol>
       {adding ? (
         <div className="lesson-add" role="group" aria-label="Add a step">
@@ -731,8 +746,8 @@ function StepForm({
 function FollowPlace({ at, zoom }: { at: [number, number] | null; zoom: number }) {
   const map = useMap();
   useEffect(() => {
-    if (at) map.setView(at, zoom);
-    else map.setZoom(zoom);
+    if (at) map.setView(at, zoom, { animate: false });
+    else map.setZoom(zoom, { animate: false });
   }, [map, at?.[0], at?.[1], zoom]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
@@ -775,6 +790,7 @@ function LessonPlaceMap({ step, onChange }: { step: Step; onChange: (p: Partial<
         <MapContainer
           center={at ?? [31.9, 35.3]}
           zoom={zoom}
+          zoomAnimation={false}
           className="ls-map-inner"
           dragging={!at}
           scrollWheelZoom={false}
