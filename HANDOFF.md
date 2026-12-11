@@ -124,6 +124,9 @@ the decisions already made (and why), and how the owner likes to work.
     ~1,300 places, search (incl. other names), kind, testament, top named / A–Z. Shared links (`#person/…`,
     `#place/…`, singular) still open the pop-up over the reader. `#nations/<id>` used to scroll the Nations list;
     it is now that nation's full page (each nation on the list has "Open page ›").
+    **"Show on the map" from a full page** (place or nation, a person's birth/death place with no place entry) and from
+    the Nations page opens a **map pop-up** over the page (`MapPopup.tsx`: the lesson maps' tiles, a choice of map
+    and today's names), not the big map beside the reader. Pop-ups opened while reading still use the big map.
 
 **Added for the owner's Passion Week class (November 2026):**
 - **Passion Week journey** (`passion` in `journeys.source.json`, 38 stops): follows the whole day-by-day timeline,

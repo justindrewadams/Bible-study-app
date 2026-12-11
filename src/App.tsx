@@ -33,6 +33,7 @@ import NationsPage from './components/NationsPage';
 import PlacesPage from './components/PlacesPage';
 import { NATIONS } from './data/nations';
 import FullPage, { KeepAlive } from './components/FullPage';
+import MapPopup from './components/MapPopup';
 import PersonCard from './components/PersonCard';
 import WordStudy from './components/WordStudy';
 import SiteSearch from './components/SiteSearch';
@@ -804,6 +805,9 @@ export default function App() {
   // ---- People, nations and places: from a page (People, Nations, Places, or another full page) they open as
   // their own full page; from reading, as a pop-up beside the text, with "Open full page".
   const [fullPlace, setFullPlace] = useState<Place | null>(null);
+  /** a full page's "Show on the map": a map in a pop-up, so you stay on the page */
+  const [mapPopup, setMapPopup] = useState<{ name: string; lat: number; lon: number; wide?: boolean; note?: string } | null>(null);
+  useEffect(() => setMapPopup(null), [hash]);
   useEffect(() => {
     if (placePageIndex == null) return;
     let cancelled = false;
@@ -1455,9 +1459,7 @@ export default function App() {
               if (at.place != null) {
                 loadPlaces().then((ps) => ps[at.place!] && openFull(placeRoute(ps[at.place!])));
               } else if (at.lat != null && at.lon != null) {
-                fullToReader();
-                setMapVisible(true);
-                setPlaceOverride({ index: -1, name: at.name, lat: at.lat, lon: at.lon, type: 'place', confidence: 50 });
+                setMapPopup({ name: at.name, lat: at.lat, lon: at.lon });
               }
             }}
           />
@@ -1486,12 +1488,7 @@ export default function App() {
                   goTo(r.book, r.chapter, r.verse);
                 });
               }}
-              onShowOnMap={(n) => {
-                fullToReader();
-                setMapVisible(true);
-                setSelectedVerse(null);
-                setPlaceOverride({ index: -1, name: n.name, lat: n.lat, lon: n.lon, type: 'region', confidence: 50 });
-              }}
+              onShowOnMap={(n) => setMapPopup({ name: n.name, lat: n.lat, lon: n.lon, wide: true, note: `Where the ${n.name} lived` })}
             />
           ) : (
             <p className="muted full-missing">This nation isn’t in the list.</p>
@@ -1523,12 +1520,15 @@ export default function App() {
                   goToRefForPlace(ref, place);
                 });
               }}
-              onShowOnMap={(p) => {
-                fullToReader();
-                setMapVisible(true);
-                setSelectedVerse(null);
-                setPlaceOverride(p);
-              }}
+              onShowOnMap={(p) =>
+                setMapPopup({
+                  name: p.name,
+                  lat: p.lat,
+                  lon: p.lon,
+                  wide: p.type === 'region' || p.type === 'people group',
+                  note: p.type.replace(/^\w/, (c) => c.toUpperCase()),
+                })
+              }
               onOpenSpot={(id) => openFull(`jerusalem/${id}`)}
               onMeasureFrom={(p) => {
                 fullToReader();
@@ -1689,13 +1689,7 @@ export default function App() {
               closePeriods();
             })
           }
-          onShowOnMap={(n) => {
-            closePeriods();
-            setMapVisible(true);
-            setSelectedVerse(null);
-            setPersonSlug(null);
-            setPlaceOverride({ index: -1, name: n.name, lat: n.lat, lon: n.lon, type: 'region', confidence: 50 });
-          }}
+          onShowOnMap={(n) => setMapPopup({ name: n.name, lat: n.lat, lon: n.lon, wide: true, note: `Where the ${n.name} lived` })}
         />
         </KeepAlive>
       )}
@@ -2293,6 +2287,8 @@ export default function App() {
           }}
         />
       )}
+
+      {mapPopup && <MapPopup {...mapPopup} onClose={() => setMapPopup(null)} />}
 
       {versePeek && (
         <VersePeek
