@@ -7878,6 +7878,9 @@ button.hd-person:hover {
 .ls-zoom-map {
   margin: 0;
 }
+.ls-zoom-hint {
+  margin: 4px 0 0;
+}
 .ls-loading,
 .ls-omitted {
   margin: 0 0 14px;

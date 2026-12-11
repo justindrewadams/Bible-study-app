@@ -534,6 +534,7 @@ export function PlaceField({
   mapOpen,
   setMapOpen,
   others,
+  ownMap,
 }: {
   color: string;
   row: Row;
@@ -542,10 +543,16 @@ export function PlaceField({
   mapOpen: boolean;
   setMapOpen: (v: boolean) => void;
   others: Row[];
+  /** the caller shows its own map (a lesson's map stop): no Map button here */
+  ownMap?: boolean;
 }) {
   const [places, setPlaces] = useState<Place[] | null>(placesCache);
   const [q, setQ] = useState(row.place ?? '');
   const [focus, setFocus] = useState(false);
+  // a place set from outside the box (a tap on the caller's own map) shows in it
+  useEffect(() => {
+    if (row.place != null && row.place !== q) setQ(row.place);
+  }, [row.place]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!places)
       loadPlaces().then((p) => {
@@ -577,9 +584,11 @@ export function PlaceField({
             aria-label="Place"
             maxLength={80}
           />
-          <button type="button" className={`btn${mapOpen ? ' active' : ''}`} onClick={() => setMapOpen(!mapOpen)} aria-pressed={mapOpen}>
-            Map
-          </button>
+          {!ownMap && (
+            <button type="button" className={`btn${mapOpen ? ' active' : ''}`} onClick={() => setMapOpen(!mapOpen)} aria-pressed={mapOpen}>
+              Map
+            </button>
+          )}
         </div>
         {focus && matches.length > 0 && (
           <ul className="mine-suggest" role="listbox">
