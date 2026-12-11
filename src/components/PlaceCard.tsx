@@ -17,6 +17,12 @@ interface Props {
   /** open the Jerusalem page at a spot (for Jerusalem, Gethsemane, Golgotha…) */
   onOpenSpot?: (id: string) => void;
   onOpenPerson: (slug: string) => void;
+  /** shown as its own page (no close button), not a pop-up */
+  full?: boolean;
+  /** the pop-up's "Open full page" button */
+  onOpenFull?: () => void;
+  /** the full page's "Show on the map" button */
+  onShowOnMap?: (place: Place) => void;
 }
 
 function likelihood(score: number) {
@@ -29,7 +35,7 @@ function likelihood(score: number) {
 
 const PREVIEW_BOOKS = 4;
 
-export default function PlaceCard({ place, onClose, onGoToRef, onFollowJourney, onOpenPerson, onMeasureFrom, onOpenSpot }: Props) {
+export default function PlaceCard({ place, onClose, onGoToRef, onFollowJourney, onOpenPerson, onMeasureFrom, onOpenSpot, full, onOpenFull, onShowOnMap }: Props) {
   const spot = PLACE_TO_SPOT[place.name];
   const [natives, setNatives] = useState<{ born: PersonEntry[]; died: PersonEntry[] }>({ born: [], died: [] });
   useEffect(() => {
@@ -97,7 +103,7 @@ export default function PlaceCard({ place, onClose, onGoToRef, onFollowJourney, 
   const shownBooks = showAllRefs ? refsByBook : refsByBook.slice(0, PREVIEW_BOOKS);
 
   return (
-    <aside className="place-card" aria-label={`About ${place.name}`}>
+    <aside className={`place-card${full ? ' full-card' : ''}`} aria-label={`About ${place.name}`}>
       <header className="pc-head">
         <div>
           <h2 className="pc-name">{place.name}</h2>
@@ -105,15 +111,27 @@ export default function PlaceCard({ place, onClose, onGoToRef, onFollowJourney, 
         </div>
         <span className="pc-tools">
           {place.index >= 0 && <ShareButton target={{ k: 'place', index: place.index, name: place.name }} />}
-          <button className="icon-btn" onClick={onClose} aria-label="Close place info">
-            ✕
-          </button>
+          {!full && (
+            <button className="icon-btn" onClick={onClose} aria-label="Close place info">
+              ✕
+            </button>
+          )}
         </span>
       </header>
 
       <div className="pc-body">
+        {onOpenFull && !full && (
+          <button className="pc-measure pc-full" onClick={onOpenFull}>
+            Open full page ›
+          </button>
+        )}
         {wiki?.thumbnail && <img className="pc-img" src={wiki.thumbnail} alt={wiki.title ?? place.name} />}
 
+        {onShowOnMap && (
+          <button className="pc-measure" onClick={() => onShowOnMap(place)}>
+            <span aria-hidden="true">⌖</span> Show {place.name} on the map
+          </button>
+        )}
         {spot && onOpenSpot && (
           <button className="pc-measure" onClick={() => onOpenSpot(spot)}>
             <span aria-hidden="true">⌂</span> Jerusalem in Jesus’ day ›

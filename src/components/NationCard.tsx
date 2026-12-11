@@ -10,12 +10,14 @@ interface Props {
   onOpenPerson: (slug: string) => void;
   onGoToRef: (ref: string) => void;
   onShowOnMap: (nation: Nation) => void;
-  /** the full entry on the Nations page */
-  onOpenPage: (id: string) => void;
+  /** the pop-up's "Open full page" button */
+  onOpenPage?: (id: string) => void;
+  /** shown as its own page (no close button), not a pop-up */
+  full?: boolean;
 }
 
 /** A nation's card (side panel on desktop, bottom sheet on phones), like the place and person cards. */
-export default function NationCard({ id, onClose, onOpenPerson, onGoToRef, onShowOnMap, onOpenPage }: Props) {
+export default function NationCard({ id, onClose, onOpenPerson, onGoToRef, onShowOnMap, onOpenPage, full }: Props) {
   const n = NATIONS.find((x) => x.id === id);
   const [people, setPeople] = useState<Map<string, PersonEntry>>(new Map());
   const [allHistory, setAllHistory] = useState(false);
@@ -29,10 +31,10 @@ export default function NationCard({ id, onClose, onOpenPerson, onGoToRef, onSho
   const info = FAMILY_INFO[n.family];
   const personName = (slug: string) =>
     people.get(slug)?.name ?? slug.replace(/_\d+$/, '').replace(/^\w/, (c) => c.toUpperCase());
-  const history = allHistory ? n.history : n.history.slice(0, 1);
+  const history = allHistory || full ? n.history : n.history.slice(0, 1);
 
   return (
-    <aside className="place-card person-card nation-card" aria-label={`About ${n.name}`}>
+    <aside className={`place-card person-card nation-card${full ? ' full-card' : ''}`} aria-label={`About ${n.name}`}>
       <header className="pc-head">
         <div>
           <div className="pc-kicker">Nation</div>
@@ -44,13 +46,20 @@ export default function NationCard({ id, onClose, onOpenPerson, onGoToRef, onSho
         </div>
         <span className="pc-tools">
           <ShareButton target={{ k: 'nation', id: n.id, name: n.name }} />
-          <button className="icon-btn" onClick={onClose} aria-label="Close nation info">
-            ✕
-          </button>
+          {!full && (
+            <button className="icon-btn" onClick={onClose} aria-label="Close nation info">
+              ✕
+            </button>
+          )}
         </span>
       </header>
 
       <div className="pc-body">
+        {onOpenPage && !full && (
+          <button className="pc-measure pc-full" onClick={() => onOpenPage(n.id)}>
+            Open full page ›
+          </button>
+        )}
         <dl className="pc-facts">
           {n.aka && (
             <>
@@ -95,7 +104,7 @@ export default function NationCard({ id, onClose, onOpenPerson, onGoToRef, onSho
               {p}
             </p>
           ))}
-          {n.history.length > 1 && (
+          {n.history.length > 1 && !full && (
             <button className="link small" onClick={() => setAllHistory(!allHistory)}>
               {allHistory ? 'Show less' : 'Read more'}
             </button>
@@ -116,9 +125,6 @@ export default function NationCard({ id, onClose, onOpenPerson, onGoToRef, onSho
           </ul>
         </section>
 
-        <button className="pc-measure" onClick={() => onOpenPage(n.id)}>
-          Open on the Nations page ›
-        </button>
         <p className="muted small">Summaries are written for this app.</p>
       </div>
     </aside>

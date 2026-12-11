@@ -30,6 +30,9 @@ import { loadPlaces } from './lib/geo';
 import PeriodsPage from './components/PeriodsPage';
 import PeoplePage from './components/PeoplePage';
 import NationsPage from './components/NationsPage';
+import PlacesPage from './components/PlacesPage';
+import { NATIONS } from './data/nations';
+import FullPage, { KeepAlive } from './components/FullPage';
 import PersonCard from './components/PersonCard';
 import WordStudy from './components/WordStudy';
 import SiteSearch from './components/SiteSearch';
@@ -294,16 +297,30 @@ export default function App() {
   // moving to a page (People, Nations, Jerusalem…) puts the comparison away
   useEffect(() => setCompareSet(null), [hash]);
 
+  /** where a full page's Back button returns to ("Genesis 12", "People"…), kept with its history entry */
+  const [backTo, setBackTo] = useState<string | null>(() => (history.state as { from?: string } | null)?.from ?? null);
   useEffect(() => {
-    const onHash = () => setHash(window.location.hash);
+    const onHash = () => {
+      setHash(window.location.hash);
+      setBackTo((history.state as { from?: string } | null)?.from ?? null);
+    };
     window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    window.addEventListener('popstate', onHash);
+    return () => {
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('popstate', onHash);
+    };
   }, []);
 
   // "#periods" or "#periods/<id>" shows the periods page (so the back button works)
   const periodsOpen = hash.startsWith('#periods');
   const peopleOpen = hash.startsWith('#people');
   const nationsOpen = hash.startsWith('#nations');
+  const placesOpen = hash.startsWith('#places');
+  // full pages: "#people/<slug>", "#nations/<id>", "#places/<index>/<name>"
+  const personPage = peopleOpen ? (hash.split('/')[1] || null) : null;
+  const nationPage = nationsOpen ? (hash.split('/')[1] || null) : null;
+  const placePageIndex = placesOpen && /^\d+$/.test(hash.split('/')[1] ?? '') ? Number(hash.split('/')[1]) : null;
   const jerusalemOpen = hash.startsWith('#jerusalem');
   const privacyOpen = hash.startsWith('#privacy');
   const notesOpen = NOTES_ENABLED && hash.startsWith('#notes');
@@ -311,13 +328,12 @@ export default function App() {
   // "#maps" is the Maps page, "#maps/<id>" one of its plans (a map drawn on the big map opens there instead)
   const mapsFocus = hash.startsWith('#maps/') ? hash.slice(6) : null;
   const mapsOpen = hash.startsWith('#maps') && (!mapsFocus || bibleMapById(mapsFocus)?.kind === 'plan');
-  const pageOpen = periodsOpen || peopleOpen || nationsOpen || jerusalemOpen || privacyOpen || notesOpen || plansOpen || mapsOpen;
+  const pageOpen = periodsOpen || peopleOpen || nationsOpen || placesOpen || jerusalemOpen || privacyOpen || notesOpen || plansOpen || mapsOpen;
   const spotFocus = jerusalemOpen ? (hash.split('/')[1] ?? null) : null;
   /** the Jerusalem page, at a place on its plans */
   const openSpot = (id?: string) => {
     window.location.hash = id ? `jerusalem/${id}` : 'jerusalem';
   };
-  const nationFocus = nationsOpen ? (hash.split('/')[1] ?? null) : null;
   const openNations = (id?: string) => {
     window.location.hash = id ? `nations/${id}` : 'nations';
   };
@@ -332,6 +348,8 @@ export default function App() {
     history.pushState(null, '', window.location.pathname + window.location.search);
     setHash('');
   };
+  /** the list pages stay in place once opened, so Back from one of their full pages finds them as you left them */
+  const keptPages = useRef({ people: false, nations: false, places: false });
   /** the lesson page, when a lesson is open and you haven't stepped out of it */
   const lessonView = !!lesson && lessonShown && !pageOpen;
   const anyPage = pageOpen || lessonView;
@@ -462,8 +480,8 @@ export default function App() {
   const lessonAction = (s: LessonStep) => {
     if (s.type === 'link' && s.url) window.open(s.url, '_blank', 'noopener,noreferrer');
     if (s.type !== 'page' || !s.id) return;
-    if (s.pageType === 'person') setPersonSlug(s.id);
-    else if (s.pageType === 'nation') setNationId(s.id);
+    if (s.pageType === 'person') popPerson(s.id);
+    else if (s.pageType === 'nation') popNation(s.id);
     else if (s.pageType === 'period') openPeriods(s.id);
     else if (s.pageType === 'jerusalem') openSpot(s.id);
   };
@@ -586,7 +604,7 @@ export default function App() {
       goTo(r.book, r.chapter, r.verse);
     };
     if (s.k === 'period') return openPeriods(s.id);
-    if (s.k === 'nation') return openNations(s.id);
+    if (s.k === 'nation') return showNation(s.id);
     if (s.k === 'spot') return openSpot(s.id);
     leavePages();
     setJourneyId(null);
@@ -610,7 +628,7 @@ export default function App() {
       else if (item.lat != null && item.lon != null)
         setPlaceOverride({ index: -1, name: item.place ?? item.t, lat: item.lat, lon: item.lon, type: 'region', confidence: 50 });
     }
-    else if (s.k === 'person') setPersonSlug(s.slug);
+    else if (s.k === 'person') showPerson(s.slug);
     else if (s.k === 'compare') {
       const set = PARALLELS.find((x) => x.id === s.id);
       // after leaving a page (which puts any comparison away), so it stays open
@@ -779,12 +797,75 @@ export default function App() {
   const [versePeek, setVersePeek] = useState<{ osis: string; chapter: number; verse: number | null; toVerse: number | null; go: () => void } | null>(null);
   const versePeekOpenRef = useRef(false);
   versePeekOpenRef.current = !!versePeek;
+  // ---- People, nations and places: from a page (People, Nations, Places, or another full page) they open as
+  // their own full page; from reading, as a pop-up beside the text, with "Open full page".
+  const [fullPlace, setFullPlace] = useState<Place | null>(null);
+  useEffect(() => {
+    if (placePageIndex == null) return;
+    let cancelled = false;
+    loadPlaces().then((ps) => !cancelled && setFullPlace(ps[placePageIndex] ?? null));
+    return () => {
+      cancelled = true;
+    };
+  }, [placePageIndex]);
+  const [peopleIndex, setPeopleIndex] = useState<Map<string, PersonEntry> | null>(null);
+  useEffect(() => {
+    if (personPage && !peopleIndex) loadPeople().then(({ bySlug }) => setPeopleIndex(bySlug));
+  }, [personPage, peopleIndex]);
+  const personTitle = (slug: string) =>
+    peopleIndex?.get(slug)?.title ?? slug.replace(/_\d+$/, '').replace(/^\w/, (c) => c.toUpperCase());
+  const nationName = (id: string) => NATIONS.find((n) => n.id === id)?.name ?? 'Nation';
+  /** what the screen you're on is called, for the next full page's Back button */
+  const hereLabel = (): string => {
+    if (personPage) return personTitle(personPage);
+    if (nationPage) return nationName(nationPage);
+    if (placePageIndex != null) return fullPlace?.name ?? 'Places';
+    if (peopleOpen) return 'People';
+    if (nationsOpen) return 'Nations';
+    if (placesOpen) return 'Places';
+    if (periodsOpen) return 'Periods';
+    if (jerusalemOpen) return 'Jerusalem';
+    if (notesOpen) return 'My Content';
+    if (plansOpen) return 'Plans';
+    if (mapsOpen) return 'Maps';
+    if (privacyOpen) return 'Privacy & terms';
+    if (lessonView && lesson) return lesson.title || 'the lesson';
+    return selectedVerse != null ? formatRef(book.name, loc.chapter, selectedVerse) : `${book.name} ${loc.chapter}`;
+  };
+  /** opens a full page, remembering where its Back button returns to */
+  const openFull = (route: string) => {
+    const from = hereLabel();
+    history.pushState({ from }, '', `#${route}`);
+    setHash(`#${route}`);
+    setBackTo(from);
+  };
+  const placeRoute = (p: Place) =>
+    `places/${p.index}/${p.name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40)}`;
+  /** one pop-up at a time: opening a person from a place card (and so on) replaces it */
+  const popPerson = (slug: string) => {
+    setNationId(null);
+    setCardPlace(null);
+    setPersonSlug(slug);
+  };
+  const popNation = (id: string) => {
+    setPersonSlug(null);
+    setCardPlace(null);
+    setNationId(id);
+  };
+  const showPerson = (slug: string) => (pageOpen ? openFull(`people/${slug}`) : popPerson(slug));
+  const showNation = (id: string) => (pageOpen ? openFull(`nations/${id}`) : popNation(id));
+  /** a full page's verse, map or journey button: back to the reader (pop-ups left from before are put away) */
+  const fullToReader = () => {
+    setPersonSlug(null);
+    setNationId(null);
+    setCardPlace(null);
+    leavePages();
+  };
+
   const anyCardOpen = !!(
     versePeek ||
     compareSet ||
-    personSlug ||
-    nationId ||
-    cardPlace ||
+    (!pageOpen && (personSlug || nationId || cardPlace)) ||
     wordStudyOpen ||
     settingsOpen ||
     bookPlacesOpen ||
@@ -983,9 +1064,12 @@ export default function App() {
             leavePages();
             goTo(b, c, v);
           }}
-          onOpenPerson={setPersonSlug}
+          onOpenPerson={showPerson}
           onOpenPlace={(i) => {
-            leavePages();
+            if (pageOpen) {
+              loadPlaces().then((ps) => ps[i] && openFull(placeRoute(ps[i])));
+              return;
+            }
             setMapVisible(true);
             setSelectedVerse(null);
             loadPlaces().then((ps) => {
@@ -1006,7 +1090,7 @@ export default function App() {
             openList(id, i);
           }}
           onOpenPeriod={openPeriods}
-          onOpenNation={openNations}
+          onOpenNation={showNation}
           onOpenSpot={openSpot}
           onOpenMap={openBibleMap}
         />
@@ -1171,6 +1255,17 @@ export default function App() {
             People
           </button>
           <button
+            className={`btn${placesOpen ? ' active' : ''}`}
+            onClick={() => {
+              setMenuOpen(false);
+              if (placesOpen) closePeriods();
+              else window.location.hash = 'places';
+            }}
+            aria-pressed={placesOpen}
+          >
+            Places
+          </button>
+          <button
             className={`btn${nationsOpen ? ' active' : ''}`}
             onClick={() => {
               setMenuOpen(false);
@@ -1302,7 +1397,141 @@ export default function App() {
         />
       )}
 
-      {peopleOpen && <PeoplePage onClose={closePeriods} onOpenPerson={setPersonSlug} />}
+      {(keptPages.current.people ||= peopleOpen) && (
+        <KeepAlive active={peopleOpen && !personPage}>
+          <PeoplePage onClose={closePeriods} onOpenPerson={showPerson} />
+        </KeepAlive>
+      )}
+
+      {(keptPages.current.places ||= placesOpen) && (
+        <KeepAlive active={placesOpen && placePageIndex == null}>
+          <PlacesPage onOpenPlace={(p) => openFull(placeRoute(p))} />
+        </KeepAlive>
+      )}
+
+      {personPage && (
+        <FullPage
+          key={hash}
+          backTo={backTo}
+          title={personTitle(personPage)}
+          indexLabel="All people"
+          indexName="People"
+          onIndex={openPeople}
+        >
+          <PersonCard
+            full
+            slug={personPage}
+            onClose={openPeople}
+            onOpenPerson={showPerson}
+            onOpenNation={showNation}
+            onGoToRef={(ref) => {
+              const [start, end] = ref.split('-');
+              const r = parseRef(start);
+              peekVerse(
+                r.book,
+                r.chapter,
+                r.verse,
+                () => {
+                  fullToReader();
+                  goTo(r.book, r.chapter, r.verse);
+                },
+                end ? Number(end) : null,
+              );
+            }}
+            onOpenPlace={(at) => {
+              if (at.place != null) {
+                loadPlaces().then((ps) => ps[at.place!] && openFull(placeRoute(ps[at.place!])));
+              } else if (at.lat != null && at.lon != null) {
+                fullToReader();
+                setMapVisible(true);
+                setPlaceOverride({ index: -1, name: at.name, lat: at.lat, lon: at.lon, type: 'place', confidence: 50 });
+              }
+            }}
+          />
+        </FullPage>
+      )}
+
+      {nationPage && (
+        <FullPage
+          key={hash}
+          backTo={backTo}
+          title={nationName(nationPage)}
+          indexLabel="All nations"
+          indexName="Nations"
+          onIndex={() => openNations()}
+        >
+          {NATIONS.some((n) => n.id === nationPage) ? (
+            <NationCard
+              full
+              id={nationPage}
+              onClose={() => openNations()}
+              onOpenPerson={showPerson}
+              onGoToRef={(ref) => {
+                const r = parseRef(ref);
+                peekVerse(r.book, r.chapter, r.verse, () => {
+                  fullToReader();
+                  goTo(r.book, r.chapter, r.verse);
+                });
+              }}
+              onShowOnMap={(n) => {
+                fullToReader();
+                setMapVisible(true);
+                setSelectedVerse(null);
+                setPlaceOverride({ index: -1, name: n.name, lat: n.lat, lon: n.lon, type: 'region', confidence: 50 });
+              }}
+            />
+          ) : (
+            <p className="muted full-missing">This nation isn’t in the list.</p>
+          )}
+        </FullPage>
+      )}
+
+      {placePageIndex != null && (
+        <FullPage
+          key={hash}
+          backTo={backTo}
+          title={fullPlace?.index === placePageIndex ? fullPlace.name : ''}
+          indexLabel="All places"
+          indexName="Places"
+          onIndex={() => (window.location.hash = 'places')}
+        >
+          {fullPlace?.index === placePageIndex && (
+            <PlaceCard
+              full
+              place={fullPlace}
+              onClose={() => (window.location.hash = 'places')}
+              onOpenPerson={showPerson}
+              onGoToRef={(ref) => {
+                const r = parseRef(ref);
+                const place = fullPlace;
+                peekVerse(r.book, r.chapter, r.verse, () => {
+                  fullToReader();
+                  setMapVisible(true);
+                  goToRefForPlace(ref, place);
+                });
+              }}
+              onShowOnMap={(p) => {
+                fullToReader();
+                setMapVisible(true);
+                setSelectedVerse(null);
+                setPlaceOverride(p);
+              }}
+              onOpenSpot={(id) => openFull(`jerusalem/${id}`)}
+              onMeasureFrom={(p) => {
+                fullToReader();
+                setMeasure({ a: p, b: null });
+                setMapVisible(true);
+              }}
+              onFollowJourney={(j, i) => {
+                fullToReader();
+                setPlaying(false);
+                goToStop(j, i);
+                setMapVisible(true);
+              }}
+            />
+          )}
+        </FullPage>
+      )}
 
       {plansOpen && (
         <PlansPage route={hash} signedIn={account.status === 'signed-in'} onOpenStep={openPlanStep} onClose={closePeriods} />
@@ -1435,11 +1664,12 @@ export default function App() {
         </PartBoundary>
       )}
 
-      {nationsOpen && (
+      {(keptPages.current.nations ||= nationsOpen) && (
+        <KeepAlive active={nationsOpen && !nationPage}>
         <NationsPage
-          focusId={nationFocus}
           onClose={closePeriods}
-          onOpenPerson={setPersonSlug}
+          onOpenPerson={showPerson}
+          onOpenNation={(id) => openFull(`nations/${id}`)}
           onRead={(b, c, v) =>
             peekVerse(b, c, v, () => {
               goTo(b, c, v);
@@ -1454,6 +1684,7 @@ export default function App() {
             setPlaceOverride({ index: -1, name: n.name, lat: n.lat, lon: n.lon, type: 'region', confidence: 50 });
           }}
         />
+        </KeepAlive>
       )}
 
       {lesson && (
@@ -1575,7 +1806,7 @@ export default function App() {
                 <div className="verse-info-people">
                   People:{' '}
                   {chapterPeople.get(selectedVerse)!.map((p, i, arr) => (
-                    <button key={p.slug} className="link" onClick={() => setPersonSlug(p.slug)}>
+                    <button key={p.slug} className="link" onClick={() => popPerson(p.slug)}>
                       {p.name}
                       {i < arr.length - 1 ? ',' : ''}
                     </button>
@@ -1586,7 +1817,7 @@ export default function App() {
                 <div className="verse-info-people">
                   Nations:{' '}
                   {selectedNations.map((n, i, arr) => (
-                    <button key={n.id} className="link" onClick={() => setNationId(n.id)}>
+                    <button key={n.id} className="link" onClick={() => popNation(n.id)}>
                       {n.name}
                       {i < arr.length - 1 ? ',' : ''}
                     </button>
@@ -1617,11 +1848,11 @@ export default function App() {
             people={chapterPeople}
             onSelectPerson={(v, slug) => {
               setSelectedVerse(v);
-              setPersonSlug(slug);
+              popPerson(slug);
             }}
             onSelectNation={(v, id) => {
               setSelectedVerse(v);
-              setNationId(id);
+              popNation(id);
             }}
             onSelectPlace={(v, p) => {
               setSelectedVerse(v);
@@ -1911,15 +2142,13 @@ export default function App() {
         />
       )}
 
-      {personSlug && (
+      {personSlug && !pageOpen && (
         <PersonCard
           slug={personSlug}
           onClose={() => setPersonSlug(null)}
-          onOpenPerson={setPersonSlug}
-          onOpenNation={(id) => {
-            openNations(id);
-            if (isNarrow()) setPersonSlug(null);
-          }}
+          onOpenFull={() => openFull(`people/${personSlug}`)}
+          onOpenPerson={popPerson}
+          onOpenNation={popNation}
           onGoToRef={(ref) => {
             // biography links can name a passage: "John.3.1-21"
             const [start, end] = ref.split('-');
@@ -1971,11 +2200,11 @@ export default function App() {
         />
       )}
 
-      {nationId && (
+      {nationId && !pageOpen && (
         <NationCard
           id={nationId}
           onClose={() => setNationId(null)}
-          onOpenPerson={setPersonSlug}
+          onOpenPerson={popPerson}
           onGoToRef={(ref) => {
             const r = parseRef(ref);
             peekVerse(r.book, r.chapter, r.verse, () => {
@@ -1991,14 +2220,11 @@ export default function App() {
             setPlaceOverride({ index: -1, name: n.name, lat: n.lat, lon: n.lon, type: 'region', confidence: 50 });
             if (isNarrow()) setNationId(null);
           }}
-          onOpenPage={(id) => {
-            setNationId(null);
-            openNations(id);
-          }}
+          onOpenPage={(id) => openFull(`nations/${id}`)}
         />
       )}
 
-      {periodCard && !personSlug && !nationId && !cardPlace && (
+      {periodCard && !pageOpen && !personSlug && !nationId && !cardPlace && (
         <PeriodCard
           id={periodCard}
           onClose={() => setPeriodCard(null)}
@@ -2009,10 +2235,11 @@ export default function App() {
         />
       )}
 
-      {cardPlace && (
+      {cardPlace && !pageOpen && (
         <PlaceCard
           place={cardPlace}
-          onOpenPerson={setPersonSlug}
+          onOpenFull={cardPlace.index >= 0 ? () => openFull(placeRoute(cardPlace)) : undefined}
+          onOpenPerson={popPerson}
           onClose={() => setCardPlace(null)}
           onGoToRef={(ref) => {
             const r = parseRef(ref);

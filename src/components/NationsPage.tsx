@@ -4,10 +4,10 @@ import { loadPeople, type PersonEntry } from '../lib/people';
 import { formatOsis } from '../lib/placeInfo';
 
 interface Props {
-  /** nation to scroll to */
-  focusId: string | null;
   onOpenPerson: (slug: string) => void;
   onShowOnMap: (nation: Nation) => void;
+  /** the nation's own page */
+  onOpenNation: (id: string) => void;
   onRead: (book: string, chapter: number, verse: number) => void;
   onClose: () => void;
 }
@@ -27,7 +27,7 @@ function matches(n: Nation, q: string) {
     .every((w) => hay.includes(w));
 }
 
-export default function NationsPage({ focusId, onOpenPerson, onShowOnMap, onRead }: Props) {
+export default function NationsPage({ onOpenPerson, onShowOnMap, onOpenNation, onRead }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [family, setFamily] = useState<FamilyFilter>('all');
@@ -46,12 +46,6 @@ export default function NationsPage({ focusId, onOpenPerson, onShowOnMap, onRead
     [query, family],
   );
   const filtering = query.trim() !== '' || family !== 'all';
-
-  useEffect(() => {
-    const el = focusId ? ref.current?.querySelector(`#nation-${focusId}`) : null;
-    if (el) el.scrollIntoView({ block: 'start' });
-    else ref.current?.scrollTo({ top: 0 });
-  }, [focusId]);
 
   const jump = (id: string) => {
     if (!shown.some((n) => n.id === id)) {
@@ -145,6 +139,7 @@ export default function NationsPage({ focusId, onOpenPerson, onShowOnMap, onRead
               personName={personName}
               onOpenPerson={onOpenPerson}
               onShowOnMap={onShowOnMap}
+              onOpenNation={onOpenNation}
               onRead={onRead}
             />
           ))}
@@ -165,12 +160,14 @@ function NationSection({
   personName,
   onOpenPerson,
   onShowOnMap,
+  onOpenNation,
   onRead,
 }: {
   nation: Nation;
   personName: (slug: string) => string;
   onOpenPerson: Props['onOpenPerson'];
   onShowOnMap: Props['onShowOnMap'];
+  onOpenNation: Props['onOpenNation'];
   onRead: Props['onRead'];
 }) {
   const info = FAMILY_INFO[n.family];
@@ -186,9 +183,14 @@ function NationSection({
           <h2>{n.name}</h2>
           {n.aka && <div className="period-dates">Also: {n.aka.join(', ')}</div>}
         </div>
-        <span className="nation-family">
-          {info.label}
-          {n.abraham && <> · Abraham’s family</>}
+        <span className="nation-head-tools">
+          <span className="nation-family">
+            {info.label}
+            {n.abraham && <> · Abraham’s family</>}
+          </span>
+          <button className="nation-page-link" onClick={() => onOpenNation(n.id)}>
+            Open page ›
+          </button>
         </span>
       </header>
 

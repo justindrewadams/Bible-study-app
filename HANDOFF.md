@@ -112,6 +112,19 @@ the decisions already made (and why), and how the owner likes to work.
     the service is contacted only after someone opens the pop-up or this device has signed in before (`acct` flag).
     See **Accounts** below.
 
+17. **Full pages vs pop-ups (December 2026, owner's request):** a person, nation or place opens as a **pop-up**
+    beside the text when you tap it **while reading** (or in a lesson); the pop-up has an **"Open full page ›"** button.
+    From the **People, Nations or Places pages** (or another full page, or the header search while on a page) it
+    opens as its **own full page**: `#people/<slug>`, `#nations/<id>`, `#places/<index>/<name>`. Each full page has a
+    pinned bar: **"‹ Back to <where you came from>"** (Genesis 12, People, Abraham…; kept in `history.state.from`, so the
+    browser's back button does the same) and "All people/nations/places". The list pages stay mounted (hidden) while
+    one of their full pages is open (`KeepAlive` in `FullPage.tsx`), so Back finds the same search, filters and
+    scroll. Pop-ups are hidden while any page is open and come back when you return to reading. Only one pop-up at a
+    time (`popPerson`/`popNation` in `App.tsx`). New **Places page** (`#places`, header button after People):
+    ~1,300 places, search (incl. other names), kind, testament, top named / A–Z. Shared links (`#person/…`,
+    `#place/…`, singular) still open the pop-up over the reader. `#nations/<id>` used to scroll the Nations list;
+    it is now that nation's full page (each nation on the list has "Open page ›").
+
 **Added for the owner's Passion Week class (November 2026):**
 - **Passion Week journey** (`passion` in `journeys.source.json`, 38 stops): follows the whole day-by-day timeline,
   one stop per event, from Jericho to the empty tomb (Bethany each night, the temple each day). Stops may carry

@@ -24,12 +24,16 @@ interface Props {
   onOpenPlace: (place: PlaceRef) => void;
   /** opens the Nations page at a nation this person founded */
   onOpenNation?: (id: string) => void;
+  /** shown as its own page (no close button), not a pop-up */
+  full?: boolean;
+  /** the pop-up's "Open full page" button */
+  onOpenFull?: () => void;
 }
 
 const PREVIEW_BOOKS = 4;
 const BIO_PREVIEW = 700;
 
-export default function PersonCard({ slug, onClose, onOpenPerson, onGoToRef, onOpenPlace, onOpenNation }: Props) {
+export default function PersonCard({ slug, onClose, onOpenPerson, onGoToRef, onOpenPlace, onOpenNation, full, onOpenFull }: Props) {
   const nations = nationsFoundedBy(slug);
   const [entry, setEntry] = useState<PersonEntry | null>(null);
   const [details, setDetails] = useState<PersonDetails | null>(null);
@@ -122,7 +126,7 @@ export default function PersonCard({ slug, onClose, onOpenPerson, onGoToRef, onO
   );
 
   return (
-    <aside className="place-card person-card" aria-label={`About ${title}`}>
+    <aside className={`place-card person-card${full ? ' full-card' : ''}`} aria-label={`About ${title}`}>
       <header className="pc-head">
         <div>
           <div className="pc-kicker">Person</div>
@@ -134,13 +138,20 @@ export default function PersonCard({ slug, onClose, onOpenPerson, onGoToRef, onO
         </div>
         <span className="pc-tools">
           <ShareButton target={{ k: 'person', slug, name: title }} />
-          <button className="icon-btn" onClick={onClose} aria-label="Close person info">
-            ✕
-          </button>
+          {!full && (
+            <button className="icon-btn" onClick={onClose} aria-label="Close person info">
+              ✕
+            </button>
+          )}
         </span>
       </header>
 
       <div className="pc-body">
+        {onOpenFull && !full && (
+          <button className="pc-measure pc-full" onClick={onOpenFull}>
+            Open full page ›
+          </button>
+        )}
         {nations.length > 0 && onOpenNation && (
           <p className="pc-nations">
             Ancestor of:{' '}

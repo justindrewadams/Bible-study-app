@@ -11111,3 +11111,158 @@ button.hd-person:hover {
   background: var(--sky);
   color: #111;
 }
+
+/* =====================================================================
+   Full pages for a person, nation or place (#people/<slug>, #nations/<id>, #places/<n>/<name>).
+   The same card as the pop-up beside the text, laid out as a page under a pinned Back bar.
+   ===================================================================== */
+
+/* a list page kept in place (hidden) while one of its full pages is open */
+.keep-alive {
+  display: contents;
+}
+
+.keep-alive[hidden] {
+  display: none;
+}
+
+.full-page .bar-back {
+  flex: none;
+  max-width: 55%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.full-page .bar-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.bar-link {
+  flex: none;
+  margin-left: auto;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.full-page-inner {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+
+.place-card.full-card {
+  position: static;
+  inset: auto;
+  width: auto;
+  height: auto;
+  display: block;
+  overflow: visible;
+  animation: none;
+  padding-bottom: 0;
+}
+
+.full-card .pc-head {
+  padding: 20px 22px 16px;
+}
+
+.full-card .pc-name {
+  font-size: clamp(1.6rem, 4vw, 2.3rem);
+  line-height: 1.1;
+}
+
+.full-card .pc-body {
+  overflow: visible;
+  padding: 18px 22px 24px;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.full-card .pc-img {
+  max-height: 320px;
+}
+
+.full-missing {
+  padding: 20px 0;
+}
+
+/* the pop-up's way to the full page */
+.pc-measure.pc-full {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.pc-measure.pc-full:hover {
+  background: #333;
+}
+
+/* Nations page: each nation's own page */
+.nation-head-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.nation-page-link {
+  background: #111;
+  color: #fff;
+  border: 2px solid #111;
+  padding: 3px 8px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nation-page-link:hover {
+  background: #333;
+}
+
+/* Places page */
+.places-hero .hero-text {
+  background: color-mix(in srgb, var(--place, #1565c0) 18%, var(--paper));
+}
+
+.place-tile {
+  box-shadow: inset 5px 0 0 var(--place, #1565c0);
+}
+
+.pt-type {
+  text-transform: capitalize;
+}
+
+@media (max-width: 860px) {
+  .full-page-inner {
+    padding: 0 0 32px;
+  }
+
+  .place-card.full-card {
+    border-left: 0;
+    border-right: 0;
+    border-top: 0;
+  }
+
+  .full-card .pc-head {
+    padding: 16px 16px 12px;
+  }
+
+  .full-card .pc-body {
+    padding: 14px 16px 20px;
+  }
+
+  .bar-link {
+    font-size: 0.78rem;
+  }
+}
