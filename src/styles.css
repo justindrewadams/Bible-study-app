@@ -11267,8 +11267,89 @@ button.hd-person:hover {
   }
 }
 
-/* the book/chapter pickers, while a page (People, a full page, a lesson…) covers the reader */
-.nav[hidden] {
-  display: flex;
-  visibility: hidden;
+/* the header on a page (People, a full page, a lesson…): no reader tools, so the search box has room to show
+   itself on wide screens too, at the right before the page buttons */
+@media (min-width: 1440px) {
+  .topbar.on-page .site-search {
+    flex: none;
+    margin-left: auto;
+  }
+
+  .topbar.on-page .search-toggle {
+    display: none;
+  }
+
+  .topbar.on-page .ss-box {
+    display: flex;
+    width: 320px;
+    border-left: var(--border);
+  }
+
+  .topbar.on-page .site-search.has-results .ss-box {
+    background: var(--select);
+  }
+
+  .topbar.on-page .topbar-actions {
+    margin-left: 0;
+  }
+}
+
+/* phones: on a page the logo has the room the book and chapter used (it leads back to reading) */
+@media (max-width: 860px) {
+  .topbar.on-page .brand {
+    display: flex;
+    border: 0;
+    padding: 4px 6px 4px 0;
+  }
+
+  .topbar.on-page .site-search {
+    margin-left: auto;
+  }
+}
+
+/* reading, 1440–1799px: the translation shows just its code (see App.tsx), so journeys and lists get the room */
+@media (min-width: 1440px) and (max-width: 1799px) {
+  .topbar:not(.on-page) .translation {
+    width: 86px;
+  }
+
+  .topbar:not(.on-page) .journey-select {
+    width: 118px;
+  }
+
+  .topbar:not(.on-page) .list-select {
+    width: 96px;
+  }
+}
+
+/* reading, wide screens: if the row is still too long, the menus give up width (never the page buttons) */
+@media (min-width: 1440px) {
+  .topbar:not(.on-page) .nav,
+  .topbar:not(.on-page) .nav select,
+  .topbar:not(.on-page) .translation,
+  .topbar:not(.on-page) .journey-select,
+  .topbar:not(.on-page) .list-select {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .topbar:not(.on-page) .nav select:first-of-type {
+    min-width: 104px;
+  }
+
+  .topbar:not(.on-page) .translation {
+    min-width: 72px;
+  }
+
+  .topbar:not(.on-page) .journey-select,
+  .topbar:not(.on-page) .list-select {
+    min-width: 84px;
+  }
+
+  .topbar:not(.on-page) .brand,
+  .topbar:not(.on-page) .site-search,
+  .topbar:not(.on-page) .topbar-actions,
+  .topbar:not(.on-page) .topbar-actions > * {
+    flex-shrink: 0;
+  }
 }

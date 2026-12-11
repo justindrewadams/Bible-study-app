@@ -353,6 +353,10 @@ export default function App() {
   /** the lesson page, when a lesson is open and you haven't stepped out of it */
   const lessonView = !!lesson && lessonShown && !pageOpen;
   const anyPage = pageOpen || lessonView;
+  /** pages that show verses (a lesson, My Content) keep the translation in the header */
+  const showTranslation = !anyPage || lessonView || notesOpen;
+  /** a translation in the picker: the chosen one shows just its code in the box ("ESV"); the rest their full names */
+  const tLabel = (id: string, code: string, name: string) => (id === chosenTranslation.id ? code : `${code} — ${name}`);
   /** back to reading: closes any page, and steps out of the lesson (it stays open to come back to) */
   const leavePages = () => {
     if (pageOpen) closePeriods();
@@ -1011,7 +1015,9 @@ export default function App() {
 
   return (
     <div className={`app${presenting ? ' presenting' : ''}${mapVisible ? '' : ' map-hidden'}${journey ? ' journey-active' : ''}${bibleMap && mapVisible ? ' bible-map-active' : ''}${measure || nearMe ? ' measuring' : ''}`}>
-      <header className="topbar">
+      {/* the header follows where you are: the reader's tools (book and chapter, translation, journeys, lists, the
+          map) only while reading; the translation also in a lesson and My Content, which show verses */}
+      <header className={`topbar${anyPage ? ' on-page' : ''}`}>
         <button className="brand" title="Ancient Pathfinder: back to reading" onClick={() => anyPage && leavePages()}>
           <picture className="brand-logo">
             <source srcSet={`${import.meta.env.BASE_URL}logo-mark-dark.png`} media="(prefers-color-scheme: dark)" />
@@ -1022,8 +1028,8 @@ export default function App() {
             <span>PATHFINDER</span>
           </span>
         </button>
-        {/* the book and chapter only move the reader: hidden (keeping their space) while a page covers it */}
-        <div className="nav" hidden={anyPage} aria-hidden={anyPage}>
+        {!anyPage && (
+        <div className="nav">
           <button className="icon-btn" onClick={prevChapter} aria-label="Previous chapter">
             ‹
           </button>
@@ -1058,6 +1064,7 @@ export default function App() {
             ›
           </button>
         </div>
+        )}
         <SiteSearch
           translation={translation}
           esvKey={esvKey}
@@ -1101,15 +1108,17 @@ export default function App() {
           aria-expanded={menuOpen}
           aria-label="Menu"
         >
-          <span className="menu-btn-code">{translation.label ?? translation.code.toUpperCase()}</span>
+          {showTranslation && <span className="menu-btn-code">{translation.label ?? translation.code.toUpperCase()}</span>}
           <span aria-hidden>{menuOpen ? '✕' : '☰'}</span>
         </button>
         {/* On wide screens these sit in the header; on phones they fold into the ☰ menu. */}
         <div className={`topbar-extra${menuOpen ? ' open' : ''}`}>
+        {showTranslation && (
         <label className="menu-field">
           <span className="menu-label">Translation</span>
         <select
           className="translation"
+          title={chosenTranslation.name}
           value={chosenTranslation.id}
           onChange={(e) => {
             setTranslationId(e.target.value);
@@ -1118,13 +1127,13 @@ export default function App() {
           aria-label="Translation"
         >
           <optgroup label="Licensed (Crossway's official ESV API)">
-            <option value={ESV_TRANSLATION.id}>ESV — {ESV_TRANSLATION.name}</option>
+            <option value={ESV_TRANSLATION.id}>{tLabel(ESV_TRANSLATION.id, 'ESV', ESV_TRANSLATION.name)}</option>
           </optgroup>
           {APIBIBLE_TRANSLATIONS.length > 0 && (
             <optgroup label="Licensed (through API.Bible)">
               {APIBIBLE_TRANSLATIONS.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.code === 'NASB1995' ? 'NASB 1995' : t.code} — {t.name}
+                  {tLabel(t.id, t.code === 'NASB1995' ? 'NASB 1995' : t.code, t.name)}
                 </option>
               ))}
             </optgroup>
@@ -1133,7 +1142,7 @@ export default function App() {
             <optgroup label="Freely licensed">
               {OPEN_TRANSLATIONS.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.code} — {t.name}
+                  {tLabel(t.id, t.code, t.name)}
                 </option>
               ))}
             </optgroup>
@@ -1141,12 +1150,14 @@ export default function App() {
           <optgroup label="Public domain">
             {BIBLE_API_TRANSLATIONS.map((t) => (
               <option key={t.id} value={t.id}>
-                {t.code.toUpperCase()} — {t.name}
+                {tLabel(t.id, t.code.toUpperCase(), t.name)}
               </option>
             ))}
           </optgroup>
         </select>
         </label>
+        )}
+        {!anyPage && (
         <label className="menu-field">
           <span className="menu-label">Follow a journey</span>
         <PickerSelect
@@ -1162,7 +1173,7 @@ export default function App() {
             } else setJourneyId(null);
           }}
           ariaLabel="Follow a journey"
-          placeholder="Follow a journey…"
+          placeholder="Journeys…"
           clearLabel="Stop following the journey"
           groups={[
             // your own journeys first (signed in), then the built-in ones
@@ -1177,6 +1188,8 @@ export default function App() {
           ]}
         />
         </label>
+        )}
+        {!anyPage && (
         <label className="menu-field">
           <span className="menu-label">Study a list</span>
           <PickerSelect
@@ -1187,7 +1200,7 @@ export default function App() {
               openList(v);
             }}
             ariaLabel="Study a list"
-            placeholder="Study a list…"
+            placeholder="Lists…"
             clearLabel="Close the list"
             groups={[
               ...(showMine && myLists.length ? [{ label: 'My lists', options: myLists.map((l) => ({ value: l.id, label: l.title })) }] : []),
@@ -1198,6 +1211,7 @@ export default function App() {
             ]}
           />
         </label>
+        )}
         <div className="topbar-actions">
           <button
             className={`btn${anyPage ? '' : ' active'}`}
@@ -1288,20 +1302,18 @@ export default function App() {
           >
             Maps
           </button>
-          <button
-            className="btn"
-            onClick={() => {
-              setMenuOpen(false);
-              // on the People or Periods page, this takes you back to reading with the map showing
-              if (anyPage) {
-                leavePages();
-                setMapVisible(true);
-              } else setMapVisible(!mapVisible);
-            }}
-            aria-pressed={mapVisible && !anyPage}
-          >
-            {mapVisible && !anyPage ? 'Hide map' : 'Show map'}
-          </button>
+          {!anyPage && (
+            <button
+              className="btn"
+              onClick={() => {
+                setMenuOpen(false);
+                setMapVisible(!mapVisible);
+              }}
+              aria-pressed={mapVisible}
+            >
+              {mapVisible ? 'Hide map' : 'Show map'}
+            </button>
+          )}
           {ACCOUNTS_ENABLED && (
             <button
               className={`icon-btn account-btn${account.status === 'signed-in' ? ' on' : ''}`}
