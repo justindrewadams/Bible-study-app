@@ -11294,6 +11294,13 @@ button.hd-person:hover {
   }
 }
 
+/* a lesson or My Content keeps the translation, with no book and chapter before it: give it room off the logo */
+@media (min-width: 861px) {
+  .topbar.on-page .translation {
+    margin-left: 14px;
+  }
+}
+
 /* phones: on a page the logo has the room the book and chapter used (it leads back to reading) */
 @media (max-width: 860px) {
   .topbar.on-page .brand {
