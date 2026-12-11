@@ -1469,6 +1469,12 @@ export default function App() {
                 shown={lessonView}
                 onIndex={setLessonIndex}
                 onClose={closeLesson}
+                onFinish={() => {
+                  const l = lesson;
+                  closeLesson();
+                  // your own lesson: back to it in My Content
+                  if (l.kind === 'mine' && NOTES_ENABLED) window.location.hash = `notes/lesson/${l.id}`;
+                }}
                 onOpenRef={openSpan}
                 onShowPlace={lessonShowPlace}
                 onOpenPage={lessonAction}
