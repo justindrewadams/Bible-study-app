@@ -466,6 +466,13 @@ blocks bible-api.com, api.esv.org, workers.dev, map tiles and Wikipedia; stub th
 
 ## Recently finished (November 2026)
 
+- **Pictures in lessons (11 Dec 2026, owner's request: reuse old material or a picture from the internet).** A
+  "Picture" step: upload (shrunk to 1600 px JPEG on the device, `src/lib/pictures.ts`) or a picture's https web
+  address, plus a credit line shown under it. Server: `accounts/src/pictures.ts` (R2 bucket `PICTURES`, table
+  `pictures`); see accounts/README.md, setup step G and the table. **The owner must do step G** (bucket, binding,
+  table, paste the worker); until then uploads say "aren't set up yet", and web addresses still work. Privacy page
+  updated. Also: lesson editor shows the real pages ("Join to the page before"); one map per map stop with
+  Farther / Closer; a map zoom that ends after its map is removed is skipped (`src/main.tsx`).
 - **Lesson map stops: how close the map starts (10 Dec 2026, owner: Babylon "looked like a blank page with a
   point").** A map stop's editor shows the lesson's small map with "− Farther" / "+ Closer"; saved as the step's
   `zoom` (3–10; unset = `PLACE_ZOOM` 7, was 8). `src/lib/lessonMap.ts`. **Needs the updated `accounts-worker.js`

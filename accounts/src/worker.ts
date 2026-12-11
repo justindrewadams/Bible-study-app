@@ -36,10 +36,13 @@ import {
 import { sendEmail, type Mail } from './email';
 import { NOTE_ROUTES } from './notes';
 import { LESSON_ROUTES } from './lessons';
+import { deleteAllPictures, PICTURE_ROUTES, picturesOf, servePicture, uploadPicture } from './pictures';
 import appLinks from '../../mobile/app-links.json';
 
 export interface Env {
   DB: D1Database;
+  /** R2 bucket for pictures in lessons (optional: without it, uploads say they aren't set up) */
+  PICTURES?: R2Bucket;
   /** secret: 32 random bytes, base64. Never change it once set. */
   DATA_KEY: string;
   /** secret: Brevo API key (sends confirmation and reset emails) */
@@ -172,6 +175,10 @@ export default {
       return new Response(JSON.stringify(body), { status, headers: h });
     };
 
+    // A picture in a lesson: shown in a plain <img>, which sends no Origin, so it is answered before that check.
+    const pic = req.method === 'GET' && new URL(req.url).pathname.match(/^\/pictures\/([^/]+)$/);
+    if (pic) return servePicture(env, pic[1]);
+
     // Only the app itself may talk to this service.
     if (!allowed) return out(403, { error: 'This service only answers the Ancient Pathfinder app.' });
     if (env.ACCOUNTS_OFF === '1') return out(503, { error: 'Accounts are switched off for now.', code: 'off' });
@@ -196,6 +203,8 @@ export default {
 
     try {
       const path = new URL(req.url).pathname.replace(/\/+$/, '') || '/';
+      // a picture upload: the picture itself is the body, not JSON
+      if (req.method === 'POST' && path === '/pictures') return out(200, await uploadPicture(ctx), ctx.setCookie);
       const route = ROUTES[`${req.method} ${path}`];
       if (!route) throw new HttpError(404, 'Not found.');
       let body: Record<string, unknown> = {};
@@ -888,6 +897,7 @@ const ROUTES: Record<string, Route> = {
       },
       preferences: me.prefs,
       bookmarks: bookmarks.results,
+      pictures: (await picturesOf(ctx, s.user.id)).map((p) => ({ ...p, address: `${new URL(ctx.req.url).origin}/pictures/${p.id}` })),
       passkeys: me.passkeys.map((p) => ({ name: p.name, createdAt: p.createdAt, lastUsed: p.lastUsed })),
       note: 'Passwords are never stored in readable form, so none is included.',
     };
@@ -900,6 +910,7 @@ const ROUTES: Record<string, Route> = {
     const addr = await decryptEmail(ctx.keys, s.user.email_enc);
     const db = ctx.env.DB;
     const id = s.user.id;
+    await deleteAllPictures(ctx, id);
     await db.batch([
       db.prepare('DELETE FROM bookmarks WHERE user_id = ?').bind(id),
       db.prepare('DELETE FROM shares WHERE user_id = ?').bind(id),
@@ -950,6 +961,7 @@ const ROUTES: Record<string, Route> = {
 
   ...NOTE_ROUTES,
   ...LESSON_ROUTES,
+  ...PICTURE_ROUTES,
 };
 
 async function takeChallenge(ctx: Ctx, id: string, kind: string) {

@@ -17,6 +17,7 @@ import { loadPeople, type PersonEntry } from '../lib/people';
 import { parsePassages, spanFromOsis, spanLabel, spanToOsis, type Span } from '../lib/refs';
 import { CircleMarker, MapContainer, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import { PLACE_ZOOM, PLACE_ZOOM_MAX, PLACE_ZOOM_MIN, TERRAIN, TERRAIN_CREDIT, zoomWords } from '../lib/lessonMap';
+import { pictureSrc, uploadPicture } from '../lib/pictures';
 import { PlaceField, type Row } from './MineEditor';
 
 /** the formatted writing box, loaded when a step is opened for editing */
@@ -47,6 +48,7 @@ export const STEP_KINDS: { type: LessonStep['type']; label: string; hint: string
   { type: 'list', label: 'List', hint: 'A study list item' },
   { type: 'page', label: 'Page', hint: 'A person, nation, period or Jerusalem spot' },
   { type: 'link', label: 'Web link', hint: 'A video or article' },
+  { type: 'picture', label: 'Picture', hint: 'Upload one, or use a picture from a website' },
 ];
 
 /** A short line describing a step (used here and by the lesson player). */
@@ -74,6 +76,8 @@ export function stepSummary(s: LessonStep): string {
       } catch {
         return 'Web link';
       }
+    case 'picture':
+      return 'Picture';
   }
 }
 
@@ -92,6 +96,8 @@ const complete = (s: Step) => {
       return !!s.pageType && !!s.id;
     case 'link':
       return /^https?:\/\/[^\s/]+\.[^\s]+/.test(s.url ?? '');
+    case 'picture':
+      return !!pictureSrc(s);
   }
 };
 
@@ -112,6 +118,8 @@ const missing = (s: Step) => {
       return s.pageType ? 'a choice from the list (pick a name from the suggestions)' : 'what kind of page, and which one';
     case 'link':
       return 'a full web address starting with https://';
+    case 'picture':
+      return 'a picture: upload one, or paste a picture’s web address starting with https://';
   }
 };
 
@@ -330,7 +338,7 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
               <li key={s.k} className={startsPage >= 0 ? 'lesson-page-start' : undefined} data-page={startsPage >= 0 ? `Page ${startsPage + 1}` : undefined}>
                 <span className="mine-num">{i + 1}</span>
                 <span className="mine-view-text">
-                  <span className="mine-view-title">{s.title || stepSummary(s)}</span>
+                  <span className="mine-view-title">{s.title || (s.type === 'picture' && s.credit) || stepSummary(s)}</span>
                   <span className="mine-view-sub">{sub}</span>
                 </span>
               </li>
@@ -444,7 +452,7 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
             <div className="mine-row">
               <span className="mine-num">{i + 1}</span>
               <button type="button" className="mine-row-main" onClick={() => setOpen(open === s.k ? null : s.k)} aria-expanded={open === s.k}>
-                <span className="mine-row-title">{s.title || stepSummary(s)}</span>
+                <span className="mine-row-title">{s.title || (s.type === 'picture' && s.credit) || stepSummary(s)}</span>
                 <span className="muted small">{STEP_KINDS.find((x) => x.type === s.type)?.label}</span>
               </button>
               <span className="mine-row-tools">
@@ -649,6 +657,83 @@ function ShareBox({ noteId }: { noteId: string }) {
 
 let peopleCache: PersonEntry[] | null = null;
 
+/** A picture step: upload a picture (shrunk on this device first), or use one from a website by its address. */
+function PicturePick({ step, onChange }: { step: Step; onChange: (p: Partial<Step>) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [broken, setBroken] = useState(false);
+  const src = pictureSrc(step);
+  useEffect(() => setBroken(false), [src]);
+  const pick = async (file: File | undefined) => {
+    if (!file) return;
+    setBusy(true);
+    setErr(null);
+    try {
+      const id = await uploadPicture(file);
+      onChange({ image: id, url: undefined });
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'The picture couldn’t be uploaded.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <div className="note-meta ls-pic-pick">
+        <span>Picture</span>
+        {src && !broken && <img className="ls-pic-preview" src={src} alt="" onError={() => setBroken(true)} />}
+        {src && broken && (
+          <p className="note-blocked small" role="alert">
+            This picture can’t be shown. The website may not allow other sites to show it, or the address may not be a
+            picture. Try uploading it instead.
+          </p>
+        )}
+        <div className="ls-pic-actions">
+          <label className={`btn${busy ? ' disabled' : ''}`}>
+            {busy ? 'Uploading…' : step.image ? 'Upload a different picture' : 'Upload a picture'}
+            <input
+              type="file"
+              accept="image/*"
+              hidden
+              disabled={busy}
+              onChange={(e) => {
+                pick(e.target.files?.[0]);
+                e.target.value = '';
+              }}
+            />
+          </label>
+          {src && (
+            <button type="button" className="link-button small" onClick={() => onChange({ image: undefined, url: undefined })}>
+              Remove the picture
+            </button>
+          )}
+        </div>
+        {err && (
+          <p className="note-blocked small" role="alert">
+            {err}
+          </p>
+        )}
+      </div>
+      {!step.image && (
+        <label className="note-meta">
+          <span>Or the picture’s web address</span>
+          <input
+            value={step.url ?? ''}
+            onChange={(e) => onChange({ url: e.target.value.trim() || undefined })}
+            placeholder="https://… (right-click a picture → Copy image address)"
+            inputMode="url"
+          />
+        </label>
+      )}
+      <label className="note-meta">
+        <span>Where it’s from (shown under the picture)</span>
+        <input value={step.credit ?? ''} onChange={(e) => onChange({ credit: e.target.value })} maxLength={200} placeholder="e.g. Photo: my trip to Israel, 2019 · or the website’s name" />
+      </label>
+      <p className="muted small">Only use pictures you have the right to use, especially in lessons you share.</p>
+    </>
+  );
+}
+
 function StepForm({
   step,
   onChange,
@@ -702,6 +787,8 @@ function StepForm({
       )}
 
       {step.type === 'page' && <PagePick step={step} onChange={onChange} />}
+
+      {step.type === 'picture' && <PicturePick step={step} onChange={onChange} />}
 
       {step.type === 'link' && (
         <>

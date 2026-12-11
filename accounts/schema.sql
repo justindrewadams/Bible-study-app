@@ -107,3 +107,13 @@ CREATE TABLE IF NOT EXISTS shares (
 );
 CREATE INDEX IF NOT EXISTS shares_user ON shares(user_id);
 CREATE INDEX IF NOT EXISTS shares_note ON shares(note_id);
+
+-- pictures in lessons (the picture itself is in the R2 bucket bound as PICTURES, under the same id)
+CREATE TABLE IF NOT EXISTS pictures (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  size INTEGER NOT NULL,
+  type TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS pictures_user ON pictures(user_id);

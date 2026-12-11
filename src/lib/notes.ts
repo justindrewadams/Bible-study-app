@@ -36,7 +36,7 @@ export interface MyStop {
 
 /** One step of a class lesson. */
 export interface LessonStep {
-  type: 'passage' | 'note' | 'place' | 'journey' | 'list' | 'page' | 'link';
+  type: 'passage' | 'note' | 'place' | 'journey' | 'list' | 'page' | 'link' | 'picture';
   title?: string;
   note: string;
   /** passage: "John.13.1-John.13.17"; others: an optional verse to open */
@@ -54,7 +54,12 @@ export interface LessonStep {
   /** page: person, nation, period or Jerusalem spot */
   pageType?: 'person' | 'nation' | 'period' | 'jerusalem';
   label?: string;
+  /** link: the web address; picture: a picture's web address (when it isn't uploaded) */
   url?: string;
+  /** picture: an uploaded picture's id (see lib/pictures.ts) */
+  image?: string;
+  /** picture: where it comes from (a credit line) */
+  credit?: string;
   /** a lesson shown as pages: this step starts a new page (ignored on the first step) */
   pageBreak?: boolean;
 }

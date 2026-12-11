@@ -26,6 +26,7 @@ Bible text from loading. It runs on Cloudflare's free plan.
 | Passkeys | WebAuthn (SimpleWebAuthn), Face ID/Touch ID/screen lock required, adding one needs the password again. |
 | Your data | "Download my data" (JSON) and "Delete my account" (erases every row at once). Unconfirmed accounts are erased after 24 hours. |
 | Class lessons and sharing | Lessons are notes of kind "lesson" (up to 100 steps of 7 kinds, each checked; web links must be http/https). Sharing adds a row to `shares` with a random 22-character code; `GET /shared?id=` returns the latest lesson (plus the sharer's own journeys/lists it uses) to anyone, no account needed. Author name only if chosen. Reports (`/shared/report`, bot check, 5 per hour per address) email the usernames in the plain variable `ADMIN_USERNAMES`; those accounts can `/shared/remove` any link. Deleting a lesson or account removes its links. |
+| Pictures in lessons | `POST /pictures` takes the picture itself (JPEG, PNG or WebP, checked by its first bytes, 3 MB at most; the app shrinks it to 1600 pixels first, which also drops camera location data). Stored in the R2 bucket bound as `PICTURES` under a random 22-character name; the `pictures` table says whose. `GET /pictures/<name>` shows it to anyone with the address (plain `<img>` tags send no Origin, so this one route skips that check), with `nosniff` and a sandboxing CSP. Not encrypted: the address is the protection, like a shared lesson link. Limits: 300 pictures and 150 MB a person, 60 uploads an hour. Deleting the account deletes them; admins can delete any picture (`/pictures/delete`). Removing a picture from a lesson keeps it, since a copy of the lesson may use it. Without the bucket, uploads say they aren't set up. |
 | Your journeys and lists | Stored as notes of kind "journey"/"list" (same encryption and limits): up to 150 stops or items, each checked field by field (a verse is required; journey stops need a map point; notes up to 1,500 characters). |
 | Notes and notebooks | Verse notes (5,000 characters), notebook pages (20,000) and notebook/folder names are encrypted with their own key ("notes-enc"). Readable: only which notebook a page is in, its size and dates. Edits carry a version number, so a second device can't silently overwrite newer work. Lists come back unlocked 100 at a time (unlocking costs a little computing time per item, and the free plan allows little per request). Limits: 3,000 items, 6 MB, 300 notebooks and folders. |
 | Ribbons | Five markers kept inside the reading preferences (`POST /prefs`, key `ribbons`): each a name (24 characters) and a place such as "Rom.8.28", checked against that pattern; no wording. |
@@ -91,6 +92,20 @@ Deploy if asked. Then tell Claude the Turnstile **site key**; Claude sets `TURNS
 
 **Check from the Mac:** `curl -H "Origin: https://ancientpathfinder.com" https://account.ancientpathfinder.com/me`
 should answer `{"error":"Please sign in again.","code":"signed-out"}`.
+
+### G. Pictures in lessons (Cloudflare R2), added December 2026
+1. Cloudflare → **R2 Object Storage**. If it asks you to turn R2 on, do so. It may ask for a card even though the
+   free allowance (10 GB stored) is far more than lessons will use.
+2. **Create bucket** → name `ancientpathfinder-pictures` → leave the other settings as they are → create.
+   Don't make the bucket public: pictures are shown through the account service.
+3. **Workers & Pages** → `ancientpathfinder-accounts` → **Settings** → **Bindings** → **Add** → **R2 bucket** →
+   variable name `PICTURES` → choose `ancientpathfinder-pictures` → save.
+4. **D1** → `ancientpathfinder-accounts` → **Console** → paste and **Execute**:
+   ```sql
+   CREATE TABLE IF NOT EXISTS pictures (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, size INTEGER NOT NULL, type TEXT NOT NULL, created_at INTEGER NOT NULL);
+   CREATE INDEX IF NOT EXISTS pictures_user ON pictures(user_id);
+   ```
+5. Paste the new `accounts-worker.js` into the Worker editor → **Deploy** (as in C.2).
 
 ## Changing it later
 Edit `accounts/src/`, run `npm run check:accounts && npm run build:accounts`, test locally (below), commit, and

@@ -59,6 +59,13 @@ export default function PrivacyPage({ onClose }: { onClose: () => void }) {
             how long it is, and when it was written or changed.
           </li>
           <li>
+            <strong>Pictures you upload to a lesson</strong>: shrunk on your device first, which also removes hidden
+            details such as where a photo was taken. Pictures aren't locked (encrypted): each has a long random address
+            that can't be guessed, and anyone with that address (for example, people you share the lesson with) can see
+            it. Deleting your account deletes your pictures. A picture from another website, added by its address, is
+            loaded from that website, which can see that someone viewed it.
+          </li>
+          <li>
             <strong>A sign-in cookie</strong> on your device so you stay signed in for up to 30 days. It is used only for
             signing in, never for tracking or ads.
           </li>
@@ -121,8 +128,8 @@ export default function PrivacyPage({ onClose }: { onClose: () => void }) {
         <h2>Sharing a lesson</h2>
         <ul>
           <li>
-            When you share a lesson, anyone with its link can read it, without an account: its steps, your notes in it,
-            and any of your own journeys or lists it uses. The link always shows your latest version. Nothing else of
+            When you share a lesson, anyone with its link can read it, without an account: its steps, your notes and
+            pictures in it, and any of your own journeys or lists it uses. The link always shows your latest version. Nothing else of
             yours is shared.
           </li>
           <li>Your display name is shown with it only if you tick “Show my display name”. Your email is never shown.</li>
@@ -200,7 +207,7 @@ export default function PrivacyPage({ onClose }: { onClose: () => void }) {
           <li>Don't try to break into accounts, overload the service, or use it to harm others.</li>
           <li>
             You are responsible for lessons you share. Share only what you'd be glad for anyone to read, and nothing
-            that belongs to someone else. Shared lessons show readers a reminder that a user made them and that
+            that belongs to someone else. Use only pictures you have the right to use, and say where they come from. Shared lessons show readers a reminder that a user made them and that
             everything should be checked against the Scriptures.
           </li>
           <li>

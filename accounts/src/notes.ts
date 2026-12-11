@@ -11,6 +11,7 @@
  * Unlocking costs a little computing time per item, so lists come back in batches of 100.
  */
 import { decryptText, encryptText, randomToken } from './crypto';
+import { PICTURE_ID_RE } from './pictures';
 import { cleanText, HttpError, limit, now, requireUser, str, type Ctx, type Route } from './worker';
 export { cleanBody };
 
@@ -43,7 +44,7 @@ interface NoteData {
   layout?: 'pages';
 }
 
-const STEP_TYPES = new Set(['passage', 'note', 'place', 'journey', 'list', 'page', 'link']);
+const STEP_TYPES = new Set(['passage', 'note', 'place', 'journey', 'list', 'page', 'link', 'picture']);
 const PAGE_TYPES = new Set(['person', 'nation', 'period', 'jerusalem']);
 const SLUG_RE = /^[A-Za-z0-9_.-]{1,60}$/;
 const MAX_STEPS = 100;
@@ -107,6 +108,25 @@ function readStep(raw: unknown): Record<string, unknown> {
     if (!ok) throw new HttpError(400, 'A link step needs a web address starting with https://');
     out.url = url;
     out.label = cleanText(str(r, 'label', 300), 120);
+  }
+  if (type === 'picture') {
+    // an uploaded picture (its id here) or a picture's web address (https only, so it shows on a secure page)
+    const image = str(r, 'image', 40);
+    const url = str(r, 'url', 1200).trim();
+    if (PICTURE_ID_RE.test(image)) out.image = image;
+    else {
+      let ok = false;
+      try {
+        const u = new URL(url);
+        ok = u.protocol === 'https:' && !!u.hostname && url.length <= 1000;
+      } catch {
+        ok = false;
+      }
+      if (!ok) throw new HttpError(400, 'A picture step needs a picture: upload one, or paste a web address starting with https://');
+      out.url = url;
+    }
+    const credit = cleanText(str(r, 'credit', 600), 200);
+    if (credit) out.credit = credit;
   }
   if (type === 'note' && !note.trim() && !title) throw new HttpError(400, 'A notes step needs some writing.');
   return out;

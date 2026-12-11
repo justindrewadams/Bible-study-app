@@ -31,6 +31,7 @@ import { allLists } from './lists';
 import { byPosition, noteSpan, notebooksOf, pagesIn, type Note, type MyStop, type LessonStep } from './notes';
 import { listLine, liveVerseLine, outline, textSizeLevel, type ListLine, type OutlineList } from './noteFormat';
 import { bookIndex, findRefs, spanFromOsis, spanLabel, spanToOsis, type Span } from './refs';
+import { pictureSrc } from './pictures';
 
 export interface Run {
   text: string;
@@ -193,6 +194,7 @@ const STEP_LABEL: Record<LessonStep['type'], string> = {
   list: 'List',
   page: 'Page',
   link: 'Web link',
+  picture: 'Picture',
 };
 
 function findCollection(kind: 'journey' | 'list', id?: string) {
@@ -223,6 +225,8 @@ function stepLine(s: LessonStep): string {
       } catch {
         return 'Web link';
       }
+    case 'picture':
+      return s.credit || 'Picture';
   }
 }
 
@@ -243,6 +247,8 @@ export function lessonDoc(n: Note, opts: { notes: boolean }): ExportDoc {
       if (sp) blocks.push({ t: 'p', runs: [{ text: 'Verse: ' }, { text: spanLabel(sp), href: readUrl(sp) }], muted: true });
     }
     if (s.type === 'link' && s.url) blocks.push({ t: 'p', runs: [{ text: `${kind}: ` }, { text: s.label || s.url, href: s.url }], muted: true });
+    const pic = s.type === 'picture' ? pictureSrc(s) : null;
+    if (pic) blocks.push({ t: 'p', runs: [{ text: 'See the picture: ' }, { text: s.credit || 'open it', href: pic }], muted: true });
     if (opts.notes && s.note.trim()) blocks.push(...noteBlocks(s.note, 3));
   });
   if (!n.steps?.length) blocks.push(muted('This lesson has no steps yet.'));

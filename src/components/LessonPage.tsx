@@ -36,6 +36,7 @@ import { allLists } from '../lib/lists';
 import type { LessonStep } from '../lib/notes';
 import { bioParts, formatYear, loadPeople, loadPerson } from '../lib/people';
 import { PLACE_ZOOM, TERRAIN } from '../lib/lessonMap';
+import { pictureSrc } from '../lib/pictures';
 import { spanFromOsis, spanLabel, type Span } from '../lib/refs';
 import { stepSummary, STEP_KINDS } from './LessonEditor';
 import { ReportForm } from './LessonPanel';
@@ -280,6 +281,21 @@ function MiniMap({
         ))}
       </MapContainer>
     </WhenNear>
+  );
+}
+
+/** A picture step's picture, with its credit; a short note instead if it can't be shown. */
+function PictureFigure({ src, alt, credit }: { src: string; alt: string; credit?: string }) {
+  const [broken, setBroken] = useState(false);
+  return (
+    <figure className="ls-pic">
+      {broken ? (
+        <p className="ls-pic-missing muted small">This picture can’t be shown right now.</p>
+      ) : (
+        <img src={src} alt={alt} loading="lazy" onError={() => setBroken(true)} />
+      )}
+      {credit && <figcaption className="muted small">{credit}</figcaption>}
+    </figure>
   );
 }
 
@@ -620,6 +636,16 @@ function StepBody({ step, i, lesson, store, at, setAt, props }: BodyProps) {
           </p>
         </>
       );
+    case 'picture': {
+      const src = pictureSrc(step);
+      return (
+        <>
+          {src && <PictureFigure src={src} alt={step.title || step.credit || 'Picture'} credit={step.credit} />}
+          {notes}
+          {readLink && <p className="ls-actions">{readLink}</p>}
+        </>
+      );
+    }
     case 'link': {
       let host = 'another website';
       try {
