@@ -1022,7 +1022,8 @@ export default function App() {
             <span>PATHFINDER</span>
           </span>
         </button>
-        <div className="nav">
+        {/* the book and chapter only move the reader: hidden (keeping their space) while a page covers it */}
+        <div className="nav" hidden={anyPage} aria-hidden={anyPage}>
           <button className="icon-btn" onClick={prevChapter} aria-label="Previous chapter">
             ‹
           </button>

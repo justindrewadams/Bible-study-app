@@ -11266,3 +11266,9 @@ button.hd-person:hover {
     font-size: 0.78rem;
   }
 }
+
+/* the book/chapter pickers, while a page (People, a full page, a lesson…) covers the reader */
+.nav[hidden] {
+  display: flex;
+  visibility: hidden;
+}
