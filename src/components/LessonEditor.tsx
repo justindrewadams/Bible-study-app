@@ -15,9 +15,10 @@ import { lessonPages, shareLesson, shareUrl, unshareLesson, useShares } from '..
 import { deleteNote, NoteConflict, saveNote, useNotes, type LessonStep, type Note } from '../lib/notes';
 import { loadPeople, type PersonEntry } from '../lib/people';
 import { parsePassages, spanFromOsis, spanLabel, spanToOsis, type Span } from '../lib/refs';
-import { CircleMarker, MapContainer, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
-import { PLACE_ZOOM, PLACE_ZOOM_MAX, PLACE_ZOOM_MIN, TERRAIN, TERRAIN_CREDIT, zoomWords } from '../lib/lessonMap';
+import { CircleMarker, MapContainer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import { PLACE_BASES, PLACE_ZOOM, PLACE_ZOOM_MAX, PLACE_ZOOM_MIN, zoomWords } from '../lib/lessonMap';
 import { pictureSrc, uploadPicture } from '../lib/pictures';
+import LessonTiles from './LessonTiles';
 import { PlaceField, type Row } from './MineEditor';
 
 /** the formatted writing box, loaded when a step is opened for editing */
@@ -845,12 +846,15 @@ function TapToPlace({ onPick }: { onPick: (lat: number, lon: number) => void }) 
 }
 
 /**
- * A map stop's one map: the place as the lesson will show it, with Farther / Closer to choose how close it starts.
- * Tapping the map puts the place there instead.
+ * A map stop's one map: the place as the lesson will show it, with Farther / Closer to choose how close it starts,
+ * and the kind of map. The place moves only after "Move the spot" (a stray tap mustn't move it).
  */
 function LessonPlaceMap({ step, onChange }: { step: Step; onChange: (p: Partial<Step>) => void }) {
   const at: [number, number] | null = step.lat != null && step.lon != null ? [step.lat, step.lon] : null;
   const zoom = step.zoom ?? (at ? PLACE_ZOOM : 6);
+  const [moving, setMoving] = useState(false);
+  // with no place yet, a tap on the map chooses one
+  const tapping = moving || !at;
   const set = (z: number) => onChange({ zoom: Math.min(PLACE_ZOOM_MAX, Math.max(PLACE_ZOOM_MIN, z)) });
   return (
     <div className="ls-zoom">
@@ -873,7 +877,27 @@ function LessonPlaceMap({ step, onChange }: { step: Step; onChange: (p: Partial<
           </button>
         </span>
       </div>
-      <div className="ls-map ls-zoom-map">
+      <div className="ls-zoom-opts">
+        <label className="ls-zoom-opt">
+          <span>Map</span>
+          <select
+            value={step.base ?? ''}
+            onChange={(e) => onChange({ base: (e.target.value || undefined) as Step['base'] })}
+            aria-label="Kind of map"
+          >
+            {PLACE_BASES.map((b) => (
+              <option key={b.label} value={b.id ?? ''}>
+                {b.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="ls-zoom-opt">
+          <input type="checkbox" checked={!!step.labels} onChange={(e) => onChange({ labels: e.target.checked || undefined })} />
+          <span>Today’s place names</span>
+        </label>
+      </div>
+      <div className={`ls-map ls-zoom-map${tapping ? ' tapping' : ''}`}>
         <MapContainer
           center={at ?? [31.9, 35.3]}
           zoom={zoom}
@@ -889,8 +913,15 @@ function LessonPlaceMap({ step, onChange }: { step: Step; onChange: (p: Partial<
           attributionControl
         >
           <FollowPlace at={at} zoom={zoom} />
-          <TapToPlace onPick={(lat, lon) => onChange({ lat, lon, placeIndex: null, place: step.place?.trim() || 'A spot on the map' })} />
-          <TileLayer url={TERRAIN} maxNativeZoom={9} maxZoom={11} className="tiles-parchment" attribution={TERRAIN_CREDIT} />
+          {tapping && (
+            <TapToPlace
+              onPick={(lat, lon) => {
+                onChange({ lat, lon, placeIndex: null, place: step.place?.trim() || 'A spot on the map' });
+                setMoving(false);
+              }}
+            />
+          )}
+          <LessonTiles base={step.base} labels={step.labels} />
           {at && (
             <CircleMarker center={at} radius={8} pathOptions={{ color: '#111', weight: 2.5, fillColor: '#1971c2', fillOpacity: 1 }}>
               <Tooltip permanent direction="top" offset={[0, -8]} className="ls-map-label">
@@ -900,7 +931,22 @@ function LessonPlaceMap({ step, onChange }: { step: Step; onChange: (p: Partial<
           )}
         </MapContainer>
       </div>
-      {at && <p className="muted small ls-zoom-hint">To put the place somewhere else, tap that spot on the map.</p>}
+      {at && (
+        <p className="ls-zoom-move small">
+          {moving ? (
+            <>
+              <b>Tap the map where the place should be.</b>{' '}
+              <button type="button" className="link-button small" onClick={() => setMoving(false)}>
+                Cancel
+              </button>
+            </>
+          ) : (
+            <button type="button" className="link-button small" onClick={() => setMoving(true)}>
+              Move the spot on the map
+            </button>
+          )}
+        </p>
+      )}
     </div>
   );
 }

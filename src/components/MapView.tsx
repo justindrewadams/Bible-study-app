@@ -62,7 +62,7 @@ interface BaseLayer {
   water?: boolean;
 }
 
-const BASE_LAYERS: Record<BaseLayerId, BaseLayer> = {
+export const BASE_LAYERS: Record<BaseLayerId, BaseLayer> = {
   terrain: {
     label: 'Ancient terrain (no modern labels)',
     url: `${ESRI}/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}`,
@@ -95,7 +95,7 @@ const BASE_LAYERS: Record<BaseLayerId, BaseLayer> = {
 
 export const BASE_LAYER_OPTIONS = Object.entries(BASE_LAYERS).map(([id, b]) => ({ id: id as BaseLayerId, label: b.label }));
 
-const MODERN_LAYERS: Record<Exclude<ModernOverlay, 'off'>, { url: string; maxNativeZoom: number; attribution: string }> = {
+export const MODERN_LAYERS: Record<Exclude<ModernOverlay, 'off'>, { url: string; maxNativeZoom: number; attribution: string }> = {
   labels: {
     url: `${ESRI}/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`,
     maxNativeZoom: 12,

@@ -7878,7 +7878,26 @@ button.hd-person:hover {
 .ls-zoom-map {
   margin: 0;
 }
-.ls-zoom-hint {
+.ls-zoom-opts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  margin-bottom: 8px;
+}
+.ls-zoom-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ls-zoom-opt select {
+  width: auto;
+  max-width: 100%;
+}
+.ls-zoom-map.tapping .leaflet-container {
+  cursor: crosshair;
+}
+.ls-zoom-move {
   margin: 4px 0 0;
 }
 

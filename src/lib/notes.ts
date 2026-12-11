@@ -47,6 +47,9 @@ export interface LessonStep {
   placeIndex?: number | null;
   /** place: how close the small map starts (3 = much of the Bible world … 10 = close up); unset = PLACE_ZOOM */
   zoom?: number;
+  /** place: the kind of map (unset = ancient terrain), and whether today's place names show on it */
+  base?: 'physical' | 'satellite' | 'roman';
+  labels?: boolean;
   /** journey / list: built-in id or your own note id, and the stop to start at */
   source?: 'builtin' | 'mine';
   id?: string;

@@ -466,6 +466,11 @@ blocks bible-api.com, api.esv.org, workers.dev, map tiles and Wikipedia; stub th
 
 ## Recently finished (November 2026)
 
+- **Map stops: kind of map, today's names, deliberate moves (11 Dec 2026).** A map stop chooses the big map's base
+  (terrain, physical, satellite, Roman: `BASE_LAYERS` exported from MapView, drawn by `LessonTiles.tsx`) and today's
+  place names; saved as `base` / `labels` (server checks them: re-paste `accounts-worker.js`, until then they're
+  dropped on save). Taps on the map no longer move the place unless "Move the spot on the map" is pressed first.
+  The owner's freeze on Farther/Closer didn't happen in a private window, so it came from a Chrome add-on.
 - **Pictures in lessons (11 Dec 2026, owner's request: reuse old material or a picture from the internet).** A
   "Picture" step: upload (shrunk to 1600 px JPEG on the device, `src/lib/pictures.ts`) or a picture's https web
   address, plus a credit line shown under it. Server: `accounts/src/pictures.ts` (R2 bucket `PICTURES`, table

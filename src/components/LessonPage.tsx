@@ -40,6 +40,7 @@ import { pictureSrc } from '../lib/pictures';
 import { spanFromOsis, spanLabel, type Span } from '../lib/refs';
 import { stepSummary, STEP_KINDS } from './LessonEditor';
 import { ReportForm } from './LessonPanel';
+import LessonTiles from './LessonTiles';
 import NoteText from './NoteText';
 
 interface Props {
@@ -238,6 +239,8 @@ function MiniMap({
   focus,
   color,
   zoom,
+  base,
+  labels,
 }: {
   points: { lat: number; lon: number; name: string }[];
   line?: [number, number][];
@@ -245,6 +248,9 @@ function MiniMap({
   color: string;
   /** one place: how close (the lesson's own setting) */
   zoom?: number;
+  /** the step's kind of map and today's place names */
+  base?: LessonStep['base'];
+  labels?: boolean;
 }) {
   const all: [number, number][] = [...points.map((p) => [p.lat, p.lon] as [number, number]), ...(line ?? [])];
   const single = all.length < 2;
@@ -263,7 +269,7 @@ function MiniMap({
         attributionControl
       >
         <KeepFitted fit={all} />
-        <TileLayer url={TERRAIN} maxNativeZoom={9} maxZoom={11} className="tiles-parchment" attribution="Powered by Esri &mdash; Source: USGS, Esri, TANA, DeLorme, NPS" />
+        <LessonTiles base={base} labels={labels} />
         {line && line.length > 1 && <Polyline positions={line} pathOptions={{ color, weight: 3, opacity: 0.85 }} />}
         {points.map((p, i) => (
           <CircleMarker
@@ -572,7 +578,7 @@ function StepBody({ step, i, lesson, store, at, setAt, props }: BodyProps) {
       return (
         <>
           {step.lat != null && step.lon != null && (
-            <MiniMap points={[{ lat: step.lat, lon: step.lon, name: step.place || 'Here' }]} focus={0} color="#1971c2" zoom={step.zoom} />
+            <MiniMap points={[{ lat: step.lat, lon: step.lon, name: step.place || 'Here' }]} focus={0} color="#1971c2" zoom={step.zoom} base={step.base} labels={step.labels} />
           )}
           {notes}
           <p className="ls-actions">
