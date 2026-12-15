@@ -6281,6 +6281,145 @@ button.hd-person:hover {
   padding: 4px 10px 12px;
 }
 
+/* administrators' usage stats (AdminStats.tsx) */
+.stats-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 6px;
+  margin: 6px 0 8px;
+}
+
+.stats-tile {
+  border: 1px solid var(--hair);
+  padding: 8px 10px;
+}
+
+.stats-tile-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.stats-tile-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.stats-tile-note {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.stats-h {
+  margin: 16px 0 4px;
+  font-size: 0.85rem;
+}
+
+.stats-readout {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 2px 0;
+}
+
+.stats-bar {
+  fill: var(--place);
+  opacity: 0.55;
+}
+
+.stats-bar.on {
+  opacity: 1;
+}
+
+.stats-axis {
+  stroke: var(--hair);
+  stroke-width: 1;
+}
+
+.stats-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.stats-hbars {
+  display: grid;
+  gap: 4px;
+}
+
+.stats-hbar {
+  display: grid;
+  grid-template-columns: 70px 1fr 48px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.stats-hbar-track {
+  height: 10px;
+}
+
+.stats-hbar-fill {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--place);
+  border-radius: 0 4px 4px 0;
+}
+
+.stats-hbar-n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  margin: 4px 0;
+}
+
+.stats-table th,
+.stats-table td {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--hair);
+  text-align: left;
+  font-weight: normal;
+}
+
+.stats-table td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  padding-left: 12px;
+}
+
+.stats-table thead th {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.stats-table thead th + th {
+  text-align: right;
+}
+
+.stats-table-scroll {
+  display: block;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.stats-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
 .acct-section > .acct-actions {
   margin-top: 12px;
 }

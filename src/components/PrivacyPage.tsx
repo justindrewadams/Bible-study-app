@@ -4,7 +4,7 @@
  */
 import { PRIVACY_CONTACT } from '../config';
 
-const UPDATED = '3 December 2026';
+const UPDATED = '15 December 2026';
 
 export default function PrivacyPage({ onClose }: { onClose: () => void }) {
   return (
@@ -64,6 +64,12 @@ export default function PrivacyPage({ onClose }: { onClose: () => void }) {
             that can't be guessed, and anyone with that address (for example, people you share the lesson with) can see
             it. Deleting your account deletes your pictures. A picture from another website, added by its address, is
             loaded from that website, which can see that someone viewed it.
+          </li>
+          <li>
+            <strong>Which days you used your account</strong>: the first and the latest day (just the date) you used
+            the app while signed in, and on how many different days. No times, and nothing about what you read or wrote.
+            We use it only to count how many people use Ancient Pathfinder; administrators see totals, never anyone's
+            own days. It is included in “Download my data” and erased with your account.
           </li>
           <li>
             <strong>A sign-in cookie</strong> on your device so you stay signed in for up to 30 days. It is used only for

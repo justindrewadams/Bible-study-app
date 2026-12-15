@@ -36,6 +36,7 @@ import {
 import { sendEmail, type Mail } from './email';
 import { NOTE_ROUTES } from './notes';
 import { LESSON_ROUTES } from './lessons';
+import { count, forgetActivity, noteActive, STATS_ROUTES } from './stats';
 import { deleteAllPictures, PICTURE_ROUTES, picturesOf, servePicture, uploadPicture } from './pictures';
 import appLinks from '../../mobile/app-links.json';
 
@@ -335,6 +336,8 @@ async function startSession(ctx: Ctx, userId: string) {
     .bind(await sha256(token), userId, t, t + SESSION_DAYS * DAY)
     .run();
   ctx.setCookie.push(sessionCookie(ctx, token, SESSION_DAYS * DAY));
+  count(ctx, 'signins');
+  noteActive(ctx, userId);
 }
 
 async function currentSession(ctx: Ctx): Promise<{ user: UserRow; sessionHash: string } | null> {
@@ -359,6 +362,7 @@ async function currentSession(ctx: Ctx): Promise<{ user: UserRow; sessionHash: s
       .run();
     ctx.setCookie.push(sessionCookie(ctx, token, SESSION_DAYS * DAY));
   }
+  noteActive(ctx, row.id);
   return { user: row, sessionHash: h };
 }
 
@@ -507,6 +511,7 @@ const ROUTES: Record<string, Route> = {
     const row = await findToken(ctx, str(body, 'token', 100), 'verify', true);
     if (!row) throw new HttpError(400, 'This link has expired or was already used.', 'link');
     await ctx.env.DB.prepare('UPDATE users SET verified = 1 WHERE id = ?').bind(row.user_id).run();
+    count(ctx, 'signups');
     const u = await ctx.env.DB.prepare('SELECT username FROM users WHERE id = ?').bind(row.user_id).first<{ username: string }>();
     return { ok: true, username: u?.username };
   },
@@ -886,6 +891,10 @@ const ROUTES: Record<string, Route> = {
       .bind(s.user.id)
       .all();
     const me = await publicUser(ctx, s.user);
+    const activity = await ctx.env.DB.prepare('SELECT first_day, last_day, days FROM activity WHERE user_id = ?')
+      .bind(s.user.id)
+      .first<{ first_day: string; last_day: string; days: number }>()
+      .catch(() => null);
     return {
       exportedAt: new Date().toISOString(),
       service: 'Ancient Pathfinder (https://ancientpathfinder.com)',
@@ -899,6 +908,9 @@ const ROUTES: Record<string, Route> = {
       bookmarks: bookmarks.results,
       pictures: (await picturesOf(ctx, s.user.id)).map((p) => ({ ...p, address: `${new URL(ctx.req.url).origin}/pictures/${p.id}` })),
       passkeys: me.passkeys.map((p) => ({ name: p.name, createdAt: p.createdAt, lastUsed: p.lastUsed })),
+      usage: activity
+        ? { firstDayUsed: activity.first_day, lastDayUsed: activity.last_day, daysUsed: activity.days }
+        : null,
       note: 'Passwords are never stored in readable form, so none is included.',
     };
   },
@@ -911,6 +923,7 @@ const ROUTES: Record<string, Route> = {
     const db = ctx.env.DB;
     const id = s.user.id;
     await deleteAllPictures(ctx, id);
+    await forgetActivity(ctx, id);
     await db.batch([
       db.prepare('DELETE FROM bookmarks WHERE user_id = ?').bind(id),
       db.prepare('DELETE FROM shares WHERE user_id = ?').bind(id),
@@ -923,6 +936,7 @@ const ROUTES: Record<string, Route> = {
       db.prepare('DELETE FROM users WHERE id = ?').bind(id),
     ]);
     ctx.setCookie.push(sessionCookie(ctx, '', 0));
+    count(ctx, 'deleted');
     mail(ctx, {
       to: addr,
       subject: 'Your Ancient Pathfinder account was deleted',
@@ -962,6 +976,7 @@ const ROUTES: Record<string, Route> = {
   ...NOTE_ROUTES,
   ...LESSON_ROUTES,
   ...PICTURE_ROUTES,
+  ...STATS_ROUTES,
 };
 
 async function takeChallenge(ctx: Ctx, id: string, kind: string) {

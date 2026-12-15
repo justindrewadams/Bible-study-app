@@ -208,6 +208,12 @@ possible version": keep it that way.
   test site key `1x00000000000000000000AA`. Rate limits persist in the local D1: clear with `DELETE FROM rate`.
   Passkeys can be tested with a small software authenticator (ES256, "none" attestation, CBOR by hand); the
   built-in browser pane has no platform authenticator.
+- **Usage stats (Dec 2026, owner's request):** admins (`ADMIN_USERNAMES`) get "Administrators → Usage stats" on
+  the account page (`AdminStats.tsx`, `GET /admin/stats` in `accounts/src/stats.ts`). Totals only: per account the
+  `activity` table keeps first/latest **day** used signed in and the number of days; `daily_stats` keeps per-day
+  totals (active, sign-ins, confirmed sign-ups, deletions). Written in the background at most once a day per account,
+  and it does nothing if the tables are missing. Included in "Download my data", erased with the account, and
+  described on the Privacy page. Signed-out readers aren't counted (Cloudflare Web Analytics would cover them).
 - **Setup done (24 Nov 2026):** DNS moved to Cloudflare (nameservers eugene/fish; Namecheap still the registrar;
   its old records left in place unused). GitHub's A/AAAA/www records must stay **DNS only** (grey); they were found
   orange once after Brevo's setup and switched back. `account` is a Worker custom domain (orange, correct). Brevo

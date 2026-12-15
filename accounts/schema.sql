@@ -9,7 +9,8 @@
    rate.key = keyed fingerprint of an action and address/account, expiring within a day;
    notebooks.data = notebook or folder name, encrypted (a folder has a parent_id: its notebook);
    notes.data = a verse note, notebook page, your own journey or list, or a class lesson, encrypted;
-   shares.id = the random code in a shared lesson's link (the lesson itself stays encrypted in notes). */
+   shares.id = the random code in a shared lesson's link (the lesson itself stays encrypted in notes);
+   activity and daily_stats = usage counts for the administrators' Stats panel (no times, pages or wording). */
 
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
@@ -108,7 +109,7 @@ CREATE TABLE IF NOT EXISTS shares (
 CREATE INDEX IF NOT EXISTS shares_user ON shares(user_id);
 CREATE INDEX IF NOT EXISTS shares_note ON shares(note_id);
 
--- pictures in lessons (the picture itself is in the R2 bucket bound as PICTURES, under the same id)
+/* pictures in lessons (the picture itself is in the R2 bucket bound as PICTURES, under the same id) */
 CREATE TABLE IF NOT EXISTS pictures (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -117,3 +118,23 @@ CREATE TABLE IF NOT EXISTS pictures (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS pictures_user ON pictures(user_id);
+
+/* usage numbers for administrators (counts only; see accounts/src/stats.ts)
+   activity: per account, the first and latest day (UTC date) it was used signed in, and on how many days;
+   no times or pages. Deleted with the account. */
+CREATE TABLE IF NOT EXISTS activity (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  first_day TEXT NOT NULL,
+  last_day TEXT NOT NULL,
+  days INTEGER NOT NULL DEFAULT 1
+);
+CREATE INDEX IF NOT EXISTS activity_last ON activity(last_day);
+
+/* daily_stats: one row per day, totals only */
+CREATE TABLE IF NOT EXISTS daily_stats (
+  day TEXT PRIMARY KEY,
+  active INTEGER NOT NULL DEFAULT 0,
+  signins INTEGER NOT NULL DEFAULT 0,
+  signups INTEGER NOT NULL DEFAULT 0,
+  deleted INTEGER NOT NULL DEFAULT 0
+);

@@ -16,6 +16,7 @@ import {
   type AccountUser,
 } from '../lib/account';
 import Turnstile from './Turnstile';
+import AdminStats from './AdminStats';
 import { getNotes, loadNotes, placeName } from '../lib/notes';
 import { NOTES_ENABLED } from '../config';
 
@@ -654,6 +655,15 @@ function AccountPage({
           </button>
         </div>
       </section>
+
+      {user.isAdmin && (
+        <section className="acct-section">
+          <h3>Administrators</h3>
+          <Disclosure label="Usage stats" open={open === 'stats'} onToggle={() => toggle('stats')}>
+            <AdminStats />
+          </Disclosure>
+        </section>
+      )}
 
       <section className="acct-section">
         <h3>Your data</h3>
