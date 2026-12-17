@@ -11452,3 +11452,63 @@ button.hd-person:hover {
     height: 58vh;
   }
 }
+
+/* a numbered square's list of places: one per line, each opens that place's details */
+.cluster-popup .leaflet-popup-content {
+  margin: 8px 10px;
+  min-width: 140px;
+  font-family: var(--sans);
+}
+
+/* the names scroll inside a short box, so the list fits on the small phone map */
+.cluster-list {
+  max-height: 150px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cluster-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cluster-list li + li {
+  border-top: 1px solid #ddd;
+}
+
+.cluster-list button {
+  display: block;
+  width: 100%;
+  padding: 7px 2px;
+  background: none;
+  border: 0;
+  text-align: left;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #1a4fa0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cluster-list button:hover,
+.cluster-list button:focus-visible {
+  background: var(--sun, #ffd54a);
+  color: #111;
+}
+
+.cluster-zoom {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px 8px;
+  background: #111;
+  color: #fff;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}

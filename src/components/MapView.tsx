@@ -7,6 +7,7 @@ import {
   Pane,
   Polygon,
   Polyline,
+  Popup,
   Tooltip,
   useMap,
   useMapEvents,
@@ -439,21 +440,47 @@ function PlaceAndRegionLabels({
             position={many ? map.unproject(g.at, zoom) : [first.lat, first.lon]}
             icon={dotIcon(label, g.members.length)}
             title={many ? g.members.map((m) => m.name).join(', ') : `About ${first.name}`}
-            eventHandlers={{
-              click: () =>
-                many
-                  ? map.flyToBounds(L.latLngBounds(g.members.map((m) => [m.lat, m.lon])), {
+            eventHandlers={many ? undefined : { click: () => onPlaceInfo(first) }}
+          >
+            {many ? (
+              // several places share this square: list them, each opening its own details
+              <Popup className="cluster-popup" closeButton={false} autoPanPaddingTopLeft={[10, 64]} autoPanPaddingBottomRight={[10, 24]}>
+                <ul className="cluster-list">
+                  {g.members.map((m) => (
+                    <li key={m.index}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          map.closePopup();
+                          onPlaceInfo(m);
+                        }}
+                      >
+                        {m.name}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  type="button"
+                  className="cluster-zoom"
+                  onClick={() => {
+                    map.closePopup();
+                    map.flyToBounds(L.latLngBounds(g.members.map((m) => [m.lat, m.lon])), {
                       padding: [60, 60],
                       maxZoom: Math.max(zoom + 2, 9),
                       duration: 0.8,
-                    })
-                  : onPlaceInfo(first),
-            }}
-          >
-            {!label && (
-              <Tooltip direction="top" offset={[0, -8]} className="place-tip">
-                {many ? `${g.members.map((m) => m.name).join(', ')} (tap to zoom in)` : first.name}
-              </Tooltip>
+                    });
+                  }}
+                >
+                  Zoom in to these {g.members.length}
+                </button>
+              </Popup>
+            ) : (
+              !label && (
+                <Tooltip direction="top" offset={[0, -8]} className="place-tip">
+                  {first.name}
+                </Tooltip>
+              )
             )}
           </Marker>
         );
