@@ -18,6 +18,7 @@ import {
 import Turnstile from './Turnstile';
 import { getNotes, loadNotes, placeName } from '../lib/notes';
 import { NOTES_ENABLED } from '../config';
+import { saveFile } from '../lib/saveFile';
 
 export type AccountStart =
   | { view: 'signin' | 'signup' | 'account' }
@@ -704,11 +705,7 @@ async function downloadData() {
       changed: new Date(n.updatedAt * 1000).toISOString(),
     }));
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'ancient-pathfinder-my-data.json';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    await saveFile(blob, 'ancient-pathfinder-my-data.json');
   } catch (e) {
     alert(msg(e));
   }

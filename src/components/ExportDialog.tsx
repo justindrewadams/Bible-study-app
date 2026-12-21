@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom';
 import { BOOKS } from '../data/books';
 import { isLicensed, type Translation } from '../lib/bible';
 import { toDocx } from '../lib/docx';
+import { inApp, saveFile } from '../lib/saveFile';
 import {
   everythingDoc,
   fileName,
@@ -105,13 +106,7 @@ export default function ExportDialog({ target, translation, onClose }: Props) {
       if (format === 'print') setPreview(doc);
       else {
         const blob = toDocx(doc);
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = fileName(doc.title, 'docx');
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+        await saveFile(blob, fileName(doc.title, 'docx'));
         onClose();
       }
     } catch (e) {
@@ -309,14 +304,23 @@ function PrintSheet({ doc, onClose }: { doc: ExportDoc; onClose: () => void }) {
           ‹ Back
         </button>
         <span className="print-bar-title">Print preview</span>
-        <button className="btn primary" onClick={() => window.print()}>
-          Print / Save as PDF
-        </button>
+        {!inApp() && (
+          <button className="btn primary" onClick={() => window.print()}>
+            Print / Save as PDF
+          </button>
+        )}
       </div>
-      <p className="print-tip small">
-        To keep a PDF, choose “Save as PDF” as the printer (on an iPhone or iPad: tap Print, then the share button,
-        then Save to Files).
-      </p>
+      {inApp() ? (
+        <p className="print-tip small">
+          The app can’t print. To print or keep a PDF, open ancientpathfinder.com in your phone’s browser, or go back
+          and choose “Word document” to save or send it.
+        </p>
+      ) : (
+        <p className="print-tip small">
+          To keep a PDF, choose “Save as PDF” as the printer (on an iPhone or iPad: tap Print, then the share button,
+          then Save to Files).
+        </p>
+      )}
       <article className="print-doc">
         <h1>{doc.title}</h1>
         {doc.subtitle && <p className="pd-sub">{doc.subtitle}</p>}
