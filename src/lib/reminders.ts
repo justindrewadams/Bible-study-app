@@ -14,6 +14,7 @@ import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import type { Plan } from '../data/plans';
 import { dayLabel, findPlan, getPlanProgress, nextDay, today, type PlanProgress } from './plans';
+import { saveFile } from './saveFile';
 
 const KEY = 'planReminders';
 /** iPhones keep at most 64 waiting notifications for an app; stay under that across every plan */
@@ -162,11 +163,5 @@ export function downloadCalendar(plan: Plan, time: string) {
   // calendar lines are folded at 75 characters
   const fold = (l: string) => l.match(/.{1,74}/g)!.join('\r\n ');
   const blob = new Blob([lines.map(fold).join('\r\n') + '\r\n'], { type: 'text/calendar' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `${plan.title.replace(/[^A-Za-z0-9 ]+/g, '').trim() || 'Study plan'}.ics`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  void saveFile(blob, `${plan.title.replace(/[^A-Za-z0-9 ]+/g, '').trim() || 'Study plan'}.ics`);
 }

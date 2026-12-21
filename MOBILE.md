@@ -76,6 +76,10 @@ These use Capacitor plugins built into the app itself (`@capacitor/local-notific
 | Plan reminders | "Allow notifications?" when you first turn on a reminder | `src/lib/reminders.ts`; Android `POST_NOTIFICATIONS` in `AndroidManifest.xml` |
 | Near me | "Allow location?" when you first tap Near me | `src/lib/location.ts`; iPhone `NSLocationWhenInUseUsageDescription` in `ios/App/App/Info.plist`; Android location permissions in `AndroidManifest.xml` |
 | Share | nothing | `src/lib/share.ts` |
+| Saving files (your data, Word documents) | nothing; opens the share sheet ("Save to Files", Mail…) | `src/lib/saveFile.ts` (`@capacitor/filesystem`); iPhone `ios/App/App/PrivacyInfo.xcprivacy` |
+| Pictures in lessons | "Allow camera?" only for "Take Photo" on iPhone | the picture box in `LessonEditor.tsx`; iPhone camera and photo messages in `Info.plist` |
+
+The apps can't print, so the print preview there points to the Word document or the website.
 
 Reminders are scheduled on the phone (up to 60 ahead, refreshed each time the app opens) and say only
 "Day 4 of 30: John 1–3", never Bible wording. In App Store Connect's privacy questions, location is

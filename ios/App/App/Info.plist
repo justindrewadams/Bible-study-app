@@ -68,5 +68,9 @@
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Near me uses your location to show the Bible places closest to you. It stays on your phone and isn't saved or sent anywhere.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo to add to a lesson you're making. Only the photos you choose are uploaded.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a picture to add to a lesson you're making. Only the pictures you choose are uploaded.</string>
 </dict>
 </plist>
