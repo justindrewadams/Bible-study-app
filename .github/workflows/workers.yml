@@ -1,0 +1,65 @@
+name: Update Cloudflare Workers
+
+# Sends the code of the two Cloudflare Workers when it changes on main (code only, see scripts/deploy-worker.mjs).
+# Never add a pull_request trigger: this job holds the Cloudflare token.
+on:
+  push:
+    branches: [main]
+    paths:
+      - accounts/accounts-worker.js
+      - relay/esv-relay.js
+      - scripts/deploy-worker.mjs
+      - .github/workflows/workers.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workers
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - worker: ancientpathfinder-accounts
+            file: accounts/accounts-worker.js
+            check: https://account.ancientpathfinder.com/me
+            expect: '401'
+          - worker: bible-atlas-esv
+            file: relay/esv-relay.js
+            check: https://bible-atlas-esv.justindrewadams.workers.dev/abible?bible=CSB&book=Ps&chapter=117
+            expect: '200'
+    name: ${{ matrix.worker }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Send the code
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/deploy-worker.mjs "${{ matrix.worker }}" "${{ matrix.file }}"
+      # Status only: the answer can hold licensed Bible text, which must not reach this public log.
+      - name: Check that it answers
+        env:
+          URL: ${{ matrix.check }}
+          EXPECT: ${{ matrix.expect }}
+        run: |
+          for try in 1 2 3 4 5 6; do
+            sleep 5
+            got=$(curl -s -o /dev/null -m 20 -w '%{http_code}' -H 'Origin: https://ancientpathfinder.com' "$URL" || true)
+            echo "Try $try: $got (expecting $EXPECT)"
+            if [ "$got" = "$EXPECT" ]; then exit 0; fi
+          done
+          echo "::error::The Worker is not answering as expected. In Cloudflare, open the Worker > Deployments to roll back."
+          exit 1

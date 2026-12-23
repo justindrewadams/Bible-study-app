@@ -108,10 +108,24 @@ should answer `{"error":"Please sign in again.","code":"signed-out"}`.
 5. Paste the new `accounts-worker.js` into the Worker editor → **Deploy** (as in C.2).
 
 ## Changing it later
-Edit `accounts/src/`, run `npm run check:accounts && npm run build:accounts`, test locally (below), commit, and
-the owner re-pastes `accounts-worker.js` into the Worker editor. A schema change needs a new statement run in
-the D1 console. Don't change the password stretching (rounds, salt text) without a migration: existing
+Edit `accounts/src/`, run `npm run check:accounts && npm run build:accounts`, test locally (below) and commit the
+built file too. Merging to `main` sends it to Cloudflare (next section). A schema change still needs a new
+statement run by hand in the D1 console, **before** merging. Don't change the password stretching (rounds, salt text) without a migration: existing
 passwords would stop working.
+
+### Automatic updates
+`.github/workflows/workers.yml` sends `accounts/accounts-worker.js` and `relay/esv-relay.js` to Cloudflare when
+they change on `main` (or by hand: GitHub → **Actions** → **Update Cloudflare Workers** → **Run workflow**).
+It replaces the code only, and checks that the bindings, secrets and variables are still there afterwards. New
+bindings, secrets and variables are still added in the dashboard. Don't use `wrangler deploy` instead: the
+`wrangler.toml` files are for testing and would overwrite the live settings.
+
+It needs two GitHub secrets (repository → **Settings** → **Secrets and variables** → **Actions**):
+`CLOUDFLARE_API_TOKEN` (a Cloudflare token with only **Account → Workers Scripts → Edit**, for this account only)
+and `CLOUDFLARE_ACCOUNT_ID`. If the token has an end date, make a new one before then and replace the secret.
+
+**To undo an update:** Cloudflare → the Worker → **Deployments** → roll back to the one before. Then fix or revert
+the code on `main`, or the next update brings it back.
 
 **Testing on a computer** (no Cloudflare account needed): `wrangler` 4 (`npm i wrangler` in a scratch folder,
 Node 22.12+), then in `accounts/`:
