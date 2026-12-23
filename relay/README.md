@@ -87,5 +87,6 @@ empty one bound as `ABIBLE_STORE` if the translations should come back later).
 
 ## Updating
 
-If the relay code changes (`npm run build:relay`), paste the new `esv-relay.js` into the
-Worker editor again and click **Deploy**. The secret stays in place.
+If the relay code changes, run `npm run build:relay` and commit the new `esv-relay.js`. Merging to `main` sends it
+to Cloudflare by itself; the secrets and settings stay in place. See "Automatic updates" in
+[`accounts/README.md`](../accounts/README.md).

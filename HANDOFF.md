@@ -193,7 +193,7 @@ possible version": keep it that way.
 
 - **Service:** `accounts/` (separate Worker `ancientpathfinder-accounts` + D1 `ancientpathfinder-accounts`; not the
   relay). Setup, security table, local testing and the incident checklist: `accounts/README.md`. Build:
-  `npm run build:accounts` → `accounts/accounts-worker.js` (minified, pasted into the dashboard like the relay);
+  `npm run build:accounts` → `accounts/accounts-worker.js` (minified; sent to Cloudflare by `workers.yml` when it changes on `main`, like the relay: see "Automatic updates" in `accounts/README.md`. Older notes below that say "paste the worker" predate this);
   type-check: `npm run check:accounts`. Secrets: `DATA_KEY` (never change it), `TURNSTILE_SECRET`, `BREVO_API_KEY`.
 - **Sign-in is by username** (email is for resets; the reset email also reminds people of their username), because
   the password is stretched in the browser with the username as salt (Cloudflare's free plan can't afford slow
@@ -365,7 +365,7 @@ Checks (Node 22.6+): `npm run check:hymns` and `npm run check:nations` validate 
   - The relay (`relay/esv-relay.js`, generated) only answers the app's origin, allows at most 500 verses or half a
     book per request (`/passage`) or 6 single verses (`/verses`, for verse search), validates ranges, and sends
     `no-store`. To change it, edit `scripts/build-relay.mjs`, run
-    `npm run build:relay`, and the owner re-pastes it into the Cloudflare dashboard.
+    `npm run build:relay`, and `workers.yml` sends it to Cloudflare once it is on `main`.
   - If the ESV is unavailable, the app shows the WEB with a notice ("try again in a little while").
   - The app enforces the terms: `chapterPages()` splits long chapters; ESV is cached in memory only (≤ 500
     verses); the Crossway copyright notice and ESV.org link appear under ESV text.

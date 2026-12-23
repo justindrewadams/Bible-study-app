@@ -130,8 +130,8 @@ npm run build:app-links    # writes public/.well-known/apple-app-site-associatio
 npm run build:accounts     # the account service accepts passkeys from the Android app
 ```
 
-Commit and push to `main` (the site publishes the two files), then paste the new `accounts/accounts-worker.js`
-into the Cloudflare Worker editor as usual (see `accounts/README.md`).
+Commit and push to `main` (the site publishes the two files), and the new
+`accounts/accounts-worker.js` goes to Cloudflare by itself (see "Automatic updates" in `accounts/README.md`).
 
 | Piece | Where |
 | --- | --- |
