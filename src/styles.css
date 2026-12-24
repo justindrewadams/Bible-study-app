@@ -1397,12 +1397,12 @@ body {
 
 /* ---- header ---- */
 .topbar {
-  padding: 0;
+  padding: env(safe-area-inset-top) 0 0; /* clear of the status bar in the iPad app */
   gap: 0;
   border-bottom: var(--border);
   align-items: stretch;
   flex-wrap: nowrap;
-  min-height: 64px;
+  min-height: calc(64px + env(safe-area-inset-top));
 }
 
 .brand {
@@ -4478,7 +4478,7 @@ mark.list-word {
   top: 100%;
   right: 0;
   width: 460px;
-  max-height: calc(100vh - 90px);
+  max-height: calc(100vh - 90px - env(safe-area-inset-top));
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--paper);
@@ -4490,7 +4490,7 @@ mark.list-word {
 
 .site-search.expanded .search-panel {
   top: calc(100% + 52px);
-  max-height: calc(100vh - 142px);
+  max-height: calc(100vh - 142px - env(safe-area-inset-top));
   border-top: 1px solid var(--hair);
 }
 
@@ -5890,7 +5890,7 @@ button.hd-person:hover {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 12px;
+  padding: calc(6px + env(safe-area-inset-top)) 12px 6px;
   background: var(--topbar);
   color: var(--topbar-ink);
   font-family: var(--sans);
