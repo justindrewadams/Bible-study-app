@@ -55,8 +55,6 @@ interface Props {
   /** false while you've stepped out of the lesson (the page stays, hidden, to come back to) */
   shown: boolean;
   onClose: () => void;
-  /** "Finish the lesson" (your own lesson: back to it in My Content); without it, Finish closes like the bar's button */
-  onFinish?: () => void;
   onOpenRef: (s: Span) => void;
   onShowPlace: (s: LessonStep) => void;
   onOpenPage: (s: LessonStep) => void;
@@ -685,7 +683,7 @@ function StepBody({ step, i, lesson, store, at, setAt, props }: BodyProps) {
 // ------------------------------------------------------------------------------------ the page
 
 export default function LessonPage(props: Props) {
-  const { lesson, translation, esvKey, jump, onIndex, current, onClose, onFinish } = props;
+  const { lesson, translation, esvKey, jump, onIndex, current, onClose } = props;
   const pageRef = useRef<HTMLDivElement>(null);
   const lastTop = useRef(0);
   const [reporting, setReporting] = useState(false);
@@ -1045,7 +1043,7 @@ export default function LessonPage(props: Props) {
             )}
             {msg && <p className="small acct-ok">{msg}</p>}
             <p>
-              <button className="btn" onClick={onFinish ?? onClose}>
+              <button className="btn" onClick={onClose}>
                 Finish the lesson
               </button>
             </p>
