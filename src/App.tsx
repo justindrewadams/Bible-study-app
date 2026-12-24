@@ -506,8 +506,10 @@ export default function App() {
     setLessonJump({ d: 0, n: 0 });
     setLessonShown(true);
   };
+  /** closing (or finishing) your own lesson goes back to it in My Content; a shared one, back to reading */
   const closeLesson = () => {
     if (lesson?.kind === 'shared') closeSharedLesson();
+    if (lesson?.kind === 'mine' && NOTES_ENABLED) window.location.hash = `notes/lesson/${lesson.id}`;
     setLesson(null);
     setLessonShown(true);
   };
@@ -1707,12 +1709,6 @@ export default function App() {
                 shown={lessonView}
                 onIndex={setLessonIndex}
                 onClose={closeLesson}
-                onFinish={() => {
-                  const l = lesson;
-                  closeLesson();
-                  // your own lesson: back to it in My Content
-                  if (l.kind === 'mine' && NOTES_ENABLED) window.location.hash = `notes/lesson/${l.id}`;
-                }}
                 onOpenRef={openSpan}
                 onShowPlace={lessonShowPlace}
                 onOpenPage={lessonAction}

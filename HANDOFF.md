@@ -279,7 +279,8 @@ possible version": keep it that way.
     video players, for visitors' privacy). Side list of steps on computer; one column on phones. Presenting:
     arrow keys / clicker go through a journey's stops first, then scroll to the next step (`lessonJump`).
     Buttons such as "Read in context" or "Show on the big map" step *out* of the lesson (`lessonShown` false) and the slim bar brings you back to
-    the same scroll spot. Licensing (owner approved): for licensed translations at most 500 verses on the page
+    the same scroll spot. Closing your own lesson (Close, Finish, or the slim bar's ✕) goes back to it in My
+    Content (24 Dec 2026, owner's request); a shared lesson closes to the reader. Licensing (owner approved): for licensed translations at most 500 verses on the page
     and, for the ESV, never half of a book, counting passages, journey stops and list items together
     (`useVerseStore` in LessonPage.tsx); past that a passage shows as a reference with "Read"; the
     notice sits at the foot; API.Bible views are reported as in the reader. If a licensed text can't be
