@@ -281,7 +281,8 @@
     "place": "Gibeah",
     "lookup": "1Sam.10.26",
     "meta": "c. 1050–1010 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "1Sam.9.1-10.27"
    },
    {
     "t": "David",
@@ -289,7 +290,8 @@
     "note": "A man after God's own heart. Seven years at Hebron, then 33 in Jerusalem.",
     "place": "Jerusalem",
     "meta": "1010–970 BC",
-    "tag": "good"
+    "tag": "good",
+    "story": "2Sam.5.1-25"
    },
    {
     "t": "Solomon",
@@ -297,7 +299,8 @@
     "note": "Builds the temple; famous for wisdom, but his heart turns to idols.",
     "place": "Jerusalem",
     "meta": "970–931 BC",
-    "tag": "good"
+    "tag": "good",
+    "story": "1Kgs.3.1-28"
    }
   ],
   "note": "Solomon began well but turned away late in life (1 Kgs 11:4)."
@@ -316,7 +319,8 @@
     "place": "Shechem",
     "lookup": "1Kgs.12.25",
     "meta": "931–910 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "1Kgs.12.25-33"
    },
    {
     "t": "2. Nadab",
@@ -325,7 +329,8 @@
     "place": "Tirzah",
     "lookup": "1Kgs.15.33",
     "meta": "910–909 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "1Kgs.15.25-32"
    },
    {
     "t": "3. Baasha",
@@ -333,7 +338,8 @@
     "note": "Wipes out Jeroboam's house; reigns from Tirzah.",
     "place": "Tirzah",
     "meta": "909–886 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "1Kgs.15.33-16.7"
    },
    {
     "t": "4. Elah",
@@ -341,7 +347,8 @@
     "note": "Murdered while drunk.",
     "place": "Tirzah",
     "meta": "886–885 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "1Kgs.16.8-14"
    },
    {
     "t": "5. Zimri",
@@ -349,7 +356,8 @@
     "note": "Reigns seven days; burns the palace over himself.",
     "place": "Tirzah",
     "meta": "885 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "1Kgs.16.15-20"
    },
    {
     "t": "6. Omri",
@@ -358,7 +366,8 @@
     "place": "Samaria",
     "lookup": "1Kgs.16.24",
     "meta": "885–874 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "1Kgs.16.21-28"
    },
    {
     "t": "7. Ahab",
@@ -367,7 +376,8 @@
     "place": "Samaria",
     "lookup": "1Kgs.16.24",
     "meta": "874–853 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "1Kgs.22.1-40"
    },
    {
     "t": "8. Ahaziah",
@@ -376,7 +386,8 @@
     "place": "Samaria",
     "lookup": "1Kgs.16.24",
     "meta": "853–852 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.1.1-18"
    },
    {
     "t": "9. Joram (Jehoram)",
@@ -385,7 +396,8 @@
     "place": "Samaria",
     "lookup": "1Kgs.16.24",
     "meta": "852–841 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.3.1-27"
    },
    {
     "t": "10. Jehu",
@@ -394,7 +406,8 @@
     "place": "Samaria",
     "lookup": "1Kgs.16.24",
     "meta": "841–814 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.9.1-10.36"
    },
    {
     "t": "11. Jehoahaz",
@@ -403,7 +416,8 @@
     "place": "Samaria",
     "lookup": "1Kgs.16.24",
     "meta": "814–798 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.13.1-9"
    },
    {
     "t": "12. Jehoash (Joash)",
@@ -412,7 +426,8 @@
     "place": "Samaria",
     "lookup": "1Kgs.16.24",
     "meta": "798–782 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.13.10-25"
    },
    {
     "t": "13. Jeroboam II",
@@ -421,7 +436,8 @@
     "place": "Samaria",
     "lookup": "1Kgs.16.24",
     "meta": "793–753 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.14.23-29"
    },
    {
     "t": "14. Zechariah",
@@ -430,7 +446,8 @@
     "place": "Samaria",
     "lookup": "1Kgs.16.24",
     "meta": "753 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.15.8-12"
    },
    {
     "t": "15. Shallum",
@@ -439,7 +456,8 @@
     "place": "Samaria",
     "lookup": "1Kgs.16.24",
     "meta": "752 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.15.13-16"
    },
    {
     "t": "16. Menahem",
@@ -448,7 +466,8 @@
     "place": "Samaria",
     "lookup": "1Kgs.16.24",
     "meta": "752–742 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.15.17-22"
    },
    {
     "t": "17. Pekahiah",
@@ -457,7 +476,8 @@
     "place": "Samaria",
     "lookup": "1Kgs.16.24",
     "meta": "742–740 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.15.23-26"
    },
    {
     "t": "18. Pekah",
@@ -466,7 +486,8 @@
     "place": "Samaria",
     "lookup": "1Kgs.16.24",
     "meta": "752–732 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.15.27-31"
    },
    {
     "t": "19. Hoshea",
@@ -475,7 +496,8 @@
     "place": "Samaria",
     "lookup": "1Kgs.16.24",
     "meta": "732–722 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.17.1-23"
    }
   ],
   "note": "Dates follow Edwin Thiele's chronology; several reigns overlap as co-regencies."
@@ -493,14 +515,16 @@
     "note": "His harsh answer splits the kingdom.",
     "place": "Jerusalem",
     "meta": "931–913 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "1Kgs.12.1-24"
    },
    {
     "t": "2. Abijah (Abijam)",
     "ref": "1Kgs.15.1",
     "place": "Jerusalem",
     "meta": "913–911 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "1Kgs.15.1-8"
    },
    {
     "t": "3. Asa",
@@ -508,7 +532,8 @@
     "note": "Removes idols and even his grandmother's Asherah.",
     "place": "Jerusalem",
     "meta": "911–870 BC",
-    "tag": "good"
+    "tag": "good",
+    "story": "1Kgs.15.9-24"
    },
    {
     "t": "4. Jehoshaphat",
@@ -516,7 +541,8 @@
     "note": "Sends teachers of the Law; allies with Ahab.",
     "place": "Jerusalem",
     "meta": "872–848 BC",
-    "tag": "good"
+    "tag": "good",
+    "story": "1Kgs.22.41-50"
    },
    {
     "t": "5. Jehoram",
@@ -524,7 +550,8 @@
     "note": "Marries Ahab's daughter Athaliah.",
     "place": "Jerusalem",
     "meta": "848–841 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.8.16-24"
    },
    {
     "t": "6. Ahaziah",
@@ -532,7 +559,8 @@
     "note": "Killed by Jehu.",
     "place": "Jerusalem",
     "meta": "841 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.8.25-29"
    },
    {
     "t": "7. Athaliah (queen)",
@@ -540,7 +568,8 @@
     "note": "Seizes the throne and kills the royal heirs, except Joash.",
     "place": "Jerusalem",
     "meta": "841–835 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.11.1-21"
    },
    {
     "t": "8. Joash",
@@ -548,7 +577,8 @@
     "note": "Crowned at seven; repairs the temple.",
     "place": "Jerusalem",
     "meta": "835–796 BC",
-    "tag": "good"
+    "tag": "good",
+    "story": "2Kgs.12.1-21"
    },
    {
     "t": "9. Amaziah",
@@ -556,7 +586,8 @@
     "note": "Defeats Edom, then picks a fight with Israel.",
     "place": "Jerusalem",
     "meta": "796–767 BC",
-    "tag": "good"
+    "tag": "good",
+    "story": "2Kgs.14.1-22"
    },
    {
     "t": "10. Uzziah (Azariah)",
@@ -564,14 +595,16 @@
     "note": "Strong king, struck with leprosy for pride (2 Chr 26:16-21).",
     "place": "Jerusalem",
     "meta": "792–740 BC",
-    "tag": "good"
+    "tag": "good",
+    "story": "2Chr.26.1-23"
    },
    {
     "t": "11. Jotham",
     "ref": "2Kgs.15.32",
     "place": "Jerusalem",
     "meta": "750–732 BC",
-    "tag": "good"
+    "tag": "good",
+    "story": "2Kgs.15.32-38"
    },
    {
     "t": "12. Ahaz",
@@ -579,7 +612,8 @@
     "note": "Sacrifices his son; appeals to Assyria.",
     "place": "Jerusalem",
     "meta": "735–715 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.16.1-20"
    },
    {
     "t": "13. Hezekiah",
@@ -587,7 +621,8 @@
     "note": "Trusts the LORD; Jerusalem delivered from Sennacherib.",
     "place": "Jerusalem",
     "meta": "715–686 BC",
-    "tag": "good"
+    "tag": "good",
+    "story": "2Kgs.18.1-19.37"
    },
    {
     "t": "14. Manasseh",
@@ -595,14 +630,16 @@
     "note": "The most wicked king; later repents (2 Chr 33:12-13).",
     "place": "Jerusalem",
     "meta": "697–642 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.21.1-18"
    },
    {
     "t": "15. Amon",
     "ref": "2Kgs.21.19",
     "place": "Jerusalem",
     "meta": "642–640 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.21.19-26"
    },
    {
     "t": "16. Josiah",
@@ -610,7 +647,8 @@
     "note": "Finds the Book of the Law and leads reform.",
     "place": "Jerusalem",
     "meta": "640–609 BC",
-    "tag": "good"
+    "tag": "good",
+    "story": "2Kgs.22.1-23.30"
    },
    {
     "t": "17. Jehoahaz",
@@ -618,7 +656,8 @@
     "note": "Taken to Egypt after three months.",
     "place": "Jerusalem",
     "meta": "609 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.23.31-35"
    },
    {
     "t": "18. Jehoiakim",
@@ -626,7 +665,8 @@
     "note": "Burns Jeremiah's scroll (Jer 36:23).",
     "place": "Jerusalem",
     "meta": "609–598 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.23.36-24.7"
    },
    {
     "t": "19. Jehoiachin",
@@ -634,7 +674,8 @@
     "note": "Taken to Babylon after three months.",
     "place": "Jerusalem",
     "meta": "598–597 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.24.8-17"
    },
    {
     "t": "20. Zedekiah",
@@ -642,7 +683,8 @@
     "note": "Last king; Jerusalem destroyed.",
     "place": "Jerusalem",
     "meta": "597–586 BC",
-    "tag": "evil"
+    "tag": "evil",
+    "story": "2Kgs.24.18-25.21"
    }
   ],
   "note": "Dates follow Edwin Thiele's chronology; several reigns overlap as co-regencies. Athaliah was not of David's line."
@@ -659,21 +701,24 @@
     "ref": "Isa.1.1",
     "note": "Prophesies to Judah through four kings; the suffering Servant.",
     "place": "Jerusalem",
-    "meta": "c. 740–680 BC · Judah"
+    "meta": "c. 740–680 BC · Judah",
+    "story": "Isa.6.1-13"
    },
    {
     "t": "Jeremiah",
     "ref": "Jer.1.1",
     "note": "The weeping prophet warns Judah for forty years.",
     "place": "Anathoth",
-    "meta": "c. 627–580 BC · Judah"
+    "meta": "c. 627–580 BC · Judah",
+    "story": "Jer.1.1-19"
    },
    {
     "t": "Ezekiel",
     "ref": "Ezek.1.3",
     "note": "Priest and prophet among the exiles.",
     "place": "Chebar",
-    "meta": "c. 593–571 BC · Exile"
+    "meta": "c. 593–571 BC · Exile",
+    "story": "Ezek.1.1-28"
    },
    {
     "t": "Daniel",
@@ -681,33 +726,38 @@
     "note": "Faithful in Babylon's court; visions of the kingdoms.",
     "place": "Babylon",
     "lookup": "Dan.1.1",
-    "meta": "c. 605–536 BC · Exile"
+    "meta": "c. 605–536 BC · Exile",
+    "story": "Dan.1.1-21"
    },
    {
     "t": "Hosea",
     "ref": "Hos.1.1",
     "note": "His marriage pictures God's love for unfaithful Israel.",
-    "meta": "c. 755–715 BC · Israel"
+    "meta": "c. 755–715 BC · Israel",
+    "story": "Hos.1.1-3.5"
    },
    {
     "t": "Joel",
     "ref": "Joel.1.1",
     "note": "A locust plague and the day of the LORD; the Spirit poured out.",
-    "meta": "Date debated · Judah"
+    "meta": "Date debated · Judah",
+    "story": "Joel.2.12-32"
    },
    {
     "t": "Amos",
     "ref": "Amos.1.1",
     "note": "A shepherd from Tekoa: \"Let justice roll down like waters.\"",
     "place": "Tekoa",
-    "meta": "c. 760 BC · Israel"
+    "meta": "c. 760 BC · Israel",
+    "story": "Amos.5.1-27"
    },
    {
     "t": "Obadiah",
     "ref": "Obad.1.1",
     "note": "Judgment on Edom.",
     "place": "Edom",
-    "meta": "c. 586 BC? · Edom"
+    "meta": "c. 586 BC? · Edom",
+    "story": "Obad.1.1-21"
    },
    {
     "t": "Jonah",
@@ -715,51 +765,59 @@
     "note": "Sent to Nineveh; swallowed by a great fish.",
     "place": "Nineveh",
     "lookup": "Jonah.1.2",
-    "meta": "c. 780 BC · Nineveh"
+    "meta": "c. 780 BC · Nineveh",
+    "story": "Jonah.1.1-4.11"
    },
    {
     "t": "Micah",
     "ref": "Mic.1.1",
     "note": "Foretells the ruler from Bethlehem.",
     "place": "Moresheth-gath",
-    "meta": "c. 735–700 BC · Judah"
+    "meta": "c. 735–700 BC · Judah",
+    "story": "Mic.5.1-15"
    },
    {
     "t": "Nahum",
     "ref": "Nah.1.1",
     "note": "The fall of Nineveh.",
     "place": "Nineveh",
-    "meta": "c. 650 BC · Nineveh"
+    "meta": "c. 650 BC · Nineveh",
+    "story": "Nah.1.1-15"
    },
    {
     "t": "Habakkuk",
     "ref": "Hab.1.1",
     "note": "\"The righteous shall live by his faith.\"",
-    "meta": "c. 607 BC · Judah"
+    "meta": "c. 607 BC · Judah",
+    "story": "Hab.1.1-2.4"
    },
    {
     "t": "Zephaniah",
     "ref": "Zeph.1.1",
     "note": "The great day of the LORD.",
-    "meta": "c. 630 BC · Judah"
+    "meta": "c. 630 BC · Judah",
+    "story": "Zeph.1.1-18"
    },
    {
     "t": "Haggai",
     "ref": "Hag.1.1",
     "note": "\"Consider your ways\": rebuild the temple.",
-    "meta": "520 BC · Return"
+    "meta": "520 BC · Return",
+    "story": "Hag.1.1-15"
    },
    {
     "t": "Zechariah",
     "ref": "Zech.1.1",
     "note": "Visions of restoration; the coming King on a donkey.",
-    "meta": "c. 520–480 BC · Return"
+    "meta": "c. 520–480 BC · Return",
+    "story": "Zech.9.1-17"
    },
    {
     "t": "Malachi",
     "ref": "Mal.1.1",
     "note": "The last Old Testament prophet; the messenger to come.",
-    "meta": "c. 430 BC · Return"
+    "meta": "c. 430 BC · Return",
+    "story": "Mal.3.1-4.6"
    }
   ]
  },
@@ -1442,231 +1500,268 @@
    {
     "t": "Eve",
     "ref": "Gen.3.20",
-    "note": "The mother of all living; the first promise is given to her offspring (3:15)."
+    "note": "The mother of all living; the first promise is given to her offspring (3:15).",
+    "story": "Gen.2.18-3.24"
    },
    {
     "t": "Sarah",
     "ref": "Gen.17.15",
     "note": "Abraham's wife; bears Isaac in old age. Buried at Hebron.",
     "place": "Hebron",
-    "lookup": "Gen.23.2"
+    "lookup": "Gen.23.2",
+    "story": "Gen.18.1-15"
    },
    {
     "t": "Hagar",
     "ref": "Gen.16.7",
     "note": "Sarah's servant; the God who sees her by the spring on the way to Shur.",
-    "place": "Shur"
+    "place": "Shur",
+    "story": "Gen.16.1-16"
    },
    {
     "t": "Rebekah",
     "ref": "Gen.24.15",
-    "note": "Waters Eliezer's camels and becomes Isaac's wife."
+    "note": "Waters Eliezer's camels and becomes Isaac's wife.",
+    "story": "Gen.24.1-67"
    },
    {
     "t": "Leah",
     "ref": "Gen.29.16",
     "note": "Jacob's first wife; mother of Levi and Judah.",
     "place": "Haran",
-    "lookup": "Gen.29.4"
+    "lookup": "Gen.29.4",
+    "story": "Gen.29.15-35"
    },
    {
     "t": "Rachel",
     "ref": "Gen.29.9",
     "note": "Jacob's beloved; mother of Joseph and Benjamin.",
     "place": "Haran",
-    "lookup": "Gen.29.4"
+    "lookup": "Gen.29.4",
+    "story": "Gen.29.1-30"
    },
    {
     "t": "Tamar",
     "ref": "Gen.38.6",
-    "note": "Judah's daughter-in-law; in the line of David and of Jesus (Matt 1:3)."
+    "note": "Judah's daughter-in-law; in the line of David and of Jesus (Matt 1:3).",
+    "story": "Gen.38.1-30"
    },
    {
     "t": "Jochebed",
     "ref": "Exod.6.20",
-    "note": "Moses' mother; hides him in a basket on the Nile (Exod 2:3)."
+    "note": "Moses' mother; hides him in a basket on the Nile (Exod 2:3).",
+    "story": "Exod.2.1-10"
    },
    {
     "t": "Zipporah",
     "ref": "Exod.2.21",
     "note": "Moses' wife, daughter of the priest of Midian.",
     "place": "Midian",
-    "lookup": "Exod.2.15"
+    "lookup": "Exod.2.15",
+    "story": "Exod.2.15-22"
    },
    {
     "t": "Miriam",
     "ref": "Exod.15.20",
-    "note": "Prophetess; leads the women in song after the Red Sea."
+    "note": "Prophetess; leads the women in song after the Red Sea.",
+    "story": "Exod.15.19-21"
    },
    {
     "t": "Rahab",
     "ref": "Josh.2.1",
     "note": "Hides the spies; saved at Jericho; in Jesus' line (Matt 1:5).",
-    "place": "Jericho"
+    "place": "Jericho",
+    "story": "Josh.2.1-24"
    },
    {
     "t": "Deborah",
     "ref": "Judg.4.4",
     "note": "Prophetess and judge of Israel.",
     "place": "Ramah",
-    "lookup": "Judg.4.5"
+    "lookup": "Judg.4.5",
+    "story": "Judg.4.1-24"
    },
    {
     "t": "Jael",
     "ref": "Judg.4.21",
-    "note": "Kills Sisera with a tent peg."
+    "note": "Kills Sisera with a tent peg.",
+    "story": "Judg.4.17-24"
    },
    {
     "t": "Delilah",
     "ref": "Judg.16.4",
-    "note": "Betrays Samson to the Philistines."
+    "note": "Betrays Samson to the Philistines.",
+    "story": "Judg.16.4-31"
    },
    {
     "t": "Naomi",
     "ref": "Ruth.1.3",
     "note": "Widowed in Moab, returns home to Bethlehem.",
     "place": "Moab",
-    "lookup": "Ruth.1.1"
+    "lookup": "Ruth.1.1",
+    "story": "Ruth.1.1-22"
    },
    {
     "t": "Ruth",
     "ref": "Ruth.1.16",
     "note": "\"Your people shall be my people\"; great-grandmother of David.",
     "place": "Bethlehem",
-    "lookup": "Ruth.1.19"
+    "lookup": "Ruth.1.19",
+    "story": "Ruth.1.1-4.22"
    },
    {
     "t": "Hannah",
     "ref": "1Sam.1.10",
     "note": "Prays for a son at Shiloh and gives Samuel to the LORD.",
     "place": "Shiloh",
-    "lookup": "1Sam.1.9"
+    "lookup": "1Sam.1.9",
+    "story": "1Sam.1.1-2.11"
    },
    {
     "t": "Abigail",
     "ref": "1Sam.25.3",
     "note": "Her wisdom keeps David from bloodshed.",
     "place": "Carmel",
-    "lookup": "1Sam.25.2"
+    "lookup": "1Sam.25.2",
+    "story": "1Sam.25.1-42"
    },
    {
     "t": "Bathsheba",
     "ref": "2Sam.11.3",
     "note": "Wife of Uriah, then David; mother of Solomon.",
-    "place": "Jerusalem"
+    "place": "Jerusalem",
+    "story": "2Sam.11.1-27"
    },
    {
     "t": "The Queen of Sheba",
     "ref": "1Kgs.10.1",
     "note": "Comes to test Solomon's wisdom.",
-    "place": "Sheba"
+    "place": "Sheba",
+    "story": "1Kgs.10.1-13"
    },
    {
     "t": "Jezebel",
     "ref": "1Kgs.16.31",
     "note": "Ahab's queen; promotes Baal and persecutes the prophets.",
     "place": "Jezreel",
-    "lookup": "1Kgs.21.1"
+    "lookup": "1Kgs.21.1",
+    "story": "1Kgs.21.1-29"
    },
    {
     "t": "The widow of Zarephath",
     "ref": "1Kgs.17.9",
     "note": "Feeds Elijah; her flour and oil never run out.",
-    "place": "Zarephath"
+    "place": "Zarephath",
+    "story": "1Kgs.17.8-24"
    },
    {
     "t": "The Shunammite woman",
     "ref": "2Kgs.4.8",
     "note": "Builds a room for Elisha; her son is raised.",
-    "place": "Shunem"
+    "place": "Shunem",
+    "story": "2Kgs.4.8-37"
    },
    {
     "t": "Huldah",
     "ref": "2Kgs.22.14",
     "note": "Prophetess consulted when the Book of the Law is found.",
-    "place": "Jerusalem"
+    "place": "Jerusalem",
+    "story": "2Kgs.22.8-20"
    },
    {
     "t": "Esther",
     "ref": "Esth.2.17",
     "note": "Becomes queen and risks her life to save her people.",
     "place": "Susa",
-    "lookup": "Esth.2.8"
+    "lookup": "Esth.2.8",
+    "story": "Esth.4.1-17"
    },
    {
     "t": "Elizabeth",
     "ref": "Luke.1.5",
-    "note": "Mother of John the Baptist."
+    "note": "Mother of John the Baptist.",
+    "story": "Luke.1.5-25"
    },
    {
     "t": "Mary, mother of Jesus",
     "ref": "Luke.1.38",
     "note": "\"Let it be to me according to your word.\"",
     "place": "Nazareth",
-    "lookup": "Luke.1.26"
+    "lookup": "Luke.1.26",
+    "story": "Luke.1.26-56"
    },
    {
     "t": "Anna",
     "ref": "Luke.2.36",
     "note": "Aged prophetess who speaks of the child Jesus in the temple.",
-    "place": "Jerusalem"
+    "place": "Jerusalem",
+    "story": "Luke.2.36-38"
    },
    {
     "t": "The Samaritan woman",
     "ref": "John.4.7",
     "note": "Meets Jesus at Jacob's well and tells her town.",
     "place": "Sychar",
-    "lookup": "John.4.5"
+    "lookup": "John.4.5",
+    "story": "John.4.1-42"
    },
    {
     "t": "Mary Magdalene",
     "ref": "Luke.8.2",
-    "note": "Freed from seven demons; first to see the risen Lord (John 20:16)."
+    "note": "Freed from seven demons; first to see the risen Lord (John 20:16).",
+    "story": "John.20.1-18"
    },
    {
     "t": "Martha",
     "ref": "Luke.10.38",
     "note": "Serves Jesus; confesses him as the Christ (John 11:27).",
     "place": "Bethany",
-    "lookup": "John.11.1"
+    "lookup": "John.11.1",
+    "story": "Luke.10.38-42"
    },
    {
     "t": "Mary of Bethany",
     "ref": "Luke.10.39",
     "note": "Sits at Jesus' feet; anoints him (John 12:3).",
     "place": "Bethany",
-    "lookup": "John.11.1"
+    "lookup": "John.11.1",
+    "story": "John.12.1-8"
    },
    {
     "t": "Tabitha (Dorcas)",
     "ref": "Acts.9.36",
     "note": "Full of good works; raised by Peter.",
-    "place": "Joppa"
+    "place": "Joppa",
+    "story": "Acts.9.36-43"
    },
    {
     "t": "Lydia",
     "ref": "Acts.16.14",
     "note": "Seller of purple; the Lord opens her heart.",
     "place": "Philippi",
-    "lookup": "Acts.16.12"
+    "lookup": "Acts.16.12",
+    "story": "Acts.16.11-15"
    },
    {
     "t": "Priscilla",
     "ref": "Acts.18.2",
     "note": "With Aquila, a tentmaker and teacher of Apollos (18:26).",
     "place": "Corinth",
-    "lookup": "Acts.18.1"
+    "lookup": "Acts.18.1",
+    "story": "Acts.18.1-28"
    },
    {
     "t": "Phoebe",
     "ref": "Rom.16.1",
     "note": "Servant of the church at Cenchreae who carries Romans.",
-    "place": "Cenchreae"
+    "place": "Cenchreae",
+    "story": "Rom.16.1-2"
    },
    {
     "t": "Lois and Eunice",
     "ref": "2Tim.1.5",
-    "note": "Timothy's grandmother and mother, of sincere faith."
+    "note": "Timothy's grandmother and mother, of sincere faith.",
+    "story": "2Tim.1.3-7"
    }
   ]
  },
@@ -1814,79 +1909,91 @@
     "t": "Water turned into wine",
     "ref": "John.2.9",
     "note": "His first sign, at a wedding.",
-    "place": "Cana"
+    "place": "Cana",
+    "story": "John.2.1-11"
    },
    {
     "t": "Official's son healed",
     "ref": "John.4.50",
     "note": "Healed from a distance.",
-    "place": "Cana"
+    "place": "Cana",
+    "story": "John.4.46-54"
    },
    {
     "t": "Great catch of fish",
     "ref": "Luke.5.6",
     "note": "Peter, James and John leave all to follow him.",
     "place": "Gennesaret",
-    "lookup": "Luke.5.1"
+    "lookup": "Luke.5.1",
+    "story": "Luke.5.1-11"
    },
    {
     "t": "Demon cast out in the synagogue",
     "ref": "Mark.1.25",
     "note": "\"Be silent, and come out of him!\"",
     "place": "Capernaum",
-    "lookup": "Mark.1.21"
+    "lookup": "Mark.1.21",
+    "story": "Mark.1.21-28"
    },
    {
     "t": "Peter's mother-in-law healed",
     "ref": "Mark.1.31",
     "note": "She gets up and serves them.",
     "place": "Capernaum",
-    "lookup": "Mark.1.21"
+    "lookup": "Mark.1.21",
+    "story": "Mark.1.29-31"
    },
    {
     "t": "A leper cleansed",
     "ref": "Mark.1.41",
-    "note": "\"I will; be clean.\""
+    "note": "\"I will; be clean.\"",
+    "story": "Mark.1.40-45"
    },
    {
     "t": "Paralytic lowered through the roof",
     "ref": "Mark.2.5",
     "note": "\"Your sins are forgiven.\"",
     "place": "Capernaum",
-    "lookup": "Mark.2.1"
+    "lookup": "Mark.2.1",
+    "story": "Mark.2.1-12"
    },
    {
     "t": "Man healed at the pool of Bethesda",
     "ref": "John.5.8",
     "note": "Lame 38 years: \"Get up, take up your bed.\"",
     "place": "Bethesda",
-    "lookup": "John.5.2"
+    "lookup": "John.5.2",
+    "story": "John.5.1-15"
    },
    {
     "t": "Withered hand restored",
     "ref": "Mark.3.5",
-    "note": "On the Sabbath, in the synagogue."
+    "note": "On the Sabbath, in the synagogue.",
+    "story": "Mark.3.1-6"
    },
    {
     "t": "Centurion's servant healed",
     "ref": "Luke.7.10",
     "note": "\"Not even in Israel have I found such faith.\"",
     "place": "Capernaum",
-    "lookup": "Luke.7.1"
+    "lookup": "Luke.7.1",
+    "story": "Luke.7.1-10"
    },
    {
     "t": "Widow's son raised",
     "ref": "Luke.7.15",
     "note": "Stops the funeral procession.",
     "place": "Nain",
-    "lookup": "Luke.7.11"
+    "lookup": "Luke.7.11",
+    "story": "Luke.7.11-17"
    },
    {
     "t": "The storm calmed",
     "ref": "Mark.4.39",
     "note": "\"Peace! Be still!\"",
     "place": "Sea of Galilee",
-    "lookup": "Matt.4.18"
+    "lookup": "Matt.4.18",
+    "story": "Mark.4.35-41"
    },
    {
     "t": "Legion cast into the pigs",
@@ -1894,132 +2001,154 @@
     "note": "The man is found clothed and in his right mind.",
     "place": "Region of the Gerasenes",
     "lat": 32.826,
-    "lon": 35.65
+    "lon": 35.65,
+    "story": "Mark.5.1-20"
    },
    {
     "t": "Woman with the issue of blood",
     "ref": "Mark.5.29",
-    "note": "Healed by touching his garment."
+    "note": "Healed by touching his garment.",
+    "story": "Mark.5.25-34"
    },
    {
     "t": "Jairus' daughter raised",
     "ref": "Mark.5.42",
-    "note": "\"Talitha cumi\": \"Little girl, arise.\""
+    "note": "\"Talitha cumi\": \"Little girl, arise.\"",
+    "story": "Mark.5.21-43"
    },
    {
     "t": "Two blind men healed",
     "ref": "Matt.9.29",
-    "note": "\"According to your faith be it done to you.\""
+    "note": "\"According to your faith be it done to you.\"",
+    "story": "Matt.9.27-31"
    },
    {
     "t": "Mute demoniac healed",
     "ref": "Matt.9.33",
-    "note": "The crowds marvel."
+    "note": "The crowds marvel.",
+    "story": "Matt.9.32-34"
    },
    {
     "t": "Five thousand fed",
     "ref": "Mark.6.42",
     "note": "Five loaves and two fish; twelve baskets left over.",
     "place": "Bethsaida",
-    "lookup": "Luke.9.10"
+    "lookup": "Luke.9.10",
+    "story": "Mark.6.30-44"
    },
    {
     "t": "Walking on the water",
     "ref": "Matt.14.25",
     "note": "Peter walks too, then sinks.",
     "place": "Sea of Galilee",
-    "lookup": "Matt.4.18"
+    "lookup": "Matt.4.18",
+    "story": "Matt.14.22-33"
    },
    {
     "t": "Syrophoenician woman's daughter",
     "ref": "Mark.7.29",
     "note": "\"Even the dogs eat the children's crumbs.\"",
     "place": "Tyre",
-    "lookup": "Mark.7.24"
+    "lookup": "Mark.7.24",
+    "story": "Mark.7.24-30"
    },
    {
     "t": "Deaf and mute man healed",
     "ref": "Mark.7.35",
     "note": "\"Ephphatha\": \"Be opened.\"",
     "place": "Decapolis",
-    "lookup": "Mark.7.31"
+    "lookup": "Mark.7.31",
+    "story": "Mark.7.31-37"
    },
    {
     "t": "Four thousand fed",
     "ref": "Mark.8.8",
-    "note": "Seven loaves; seven baskets left over."
+    "note": "Seven loaves; seven baskets left over.",
+    "story": "Mark.8.1-10"
    },
    {
     "t": "Blind man healed in stages",
     "ref": "Mark.8.25",
     "note": "He sees everything clearly.",
     "place": "Bethsaida",
-    "lookup": "Mark.8.22"
+    "lookup": "Mark.8.22",
+    "story": "Mark.8.22-26"
    },
    {
     "t": "Boy with an unclean spirit",
     "ref": "Mark.9.25",
-    "note": "\"I believe; help my unbelief!\""
+    "note": "\"I believe; help my unbelief!\"",
+    "story": "Mark.9.14-29"
    },
    {
     "t": "Coin in the fish's mouth",
     "ref": "Matt.17.27",
     "note": "Pays the temple tax.",
     "place": "Capernaum",
-    "lookup": "Matt.17.24"
+    "lookup": "Matt.17.24",
+    "story": "Matt.17.24-27"
    },
    {
     "t": "Man born blind healed",
     "ref": "John.9.7",
     "note": "\"Go, wash in the pool of Siloam.\"",
     "place": "Siloam",
-    "lookup": "John.9.7"
+    "lookup": "John.9.7",
+    "story": "John.9.1-41"
    },
    {
     "t": "Crippled woman healed on the Sabbath",
     "ref": "Luke.13.13",
-    "note": "Bent over eighteen years."
+    "note": "Bent over eighteen years.",
+    "story": "Luke.13.10-17"
    },
    {
     "t": "Man with dropsy healed",
     "ref": "Luke.14.4",
-    "note": "At a Pharisee's house on the Sabbath."
+    "note": "At a Pharisee's house on the Sabbath.",
+    "story": "Luke.14.1-6"
    },
    {
     "t": "Lazarus raised",
     "ref": "John.11.44",
     "note": "\"Lazarus, come out.\"",
     "place": "Bethany",
-    "lookup": "John.11.1"
+    "lookup": "John.11.1",
+    "story": "John.11.1-44"
    },
    {
     "t": "Ten lepers cleansed",
     "ref": "Luke.17.14",
-    "note": "Only the Samaritan returns to give thanks."
+    "note": "Only the Samaritan returns to give thanks.",
+    "story": "Luke.17.11-19"
    },
    {
     "t": "Blind Bartimaeus",
     "ref": "Mark.10.52",
     "note": "\"Your faith has made you well.\"",
     "place": "Jericho",
-    "lookup": "Mark.10.46"
+    "lookup": "Mark.10.46",
+    "story": "Mark.10.46-52"
    },
    {
     "t": "Fig tree withered",
     "ref": "Mark.11.21",
-    "note": "\"Have faith in God.\""
+    "note": "\"Have faith in God.\"",
+    "story": "Mark.11.12-25"
    },
    {
     "t": "Malchus' ear healed",
     "ref": "Luke.22.51",
-    "note": "At his arrest."
+    "note": "At his arrest.",
+    "story": "Luke.22.47-53"
    },
    {
     "t": "Second great catch of fish",
     "ref": "John.21.6",
     "note": "After the resurrection: 153 fish.",
     "place": "Tiberias",
-    "lookup": "John.21.1"
+    "lookup": "John.21.1",
+    "story": "John.21.1-14"
    }
   ]
  },
@@ -2033,183 +2162,220 @@
    {
     "t": "Wise and foolish builders",
     "ref": "Matt.7.24",
-    "note": "House on the rock, house on the sand."
+    "note": "House on the rock, house on the sand.",
+    "story": "Matt.7.24-27"
    },
    {
     "t": "New cloth and new wine",
     "ref": "Mark.2.21",
-    "note": "New wine needs new wineskins."
+    "note": "New wine needs new wineskins.",
+    "story": "Mark.2.18-22"
    },
    {
     "t": "Two debtors",
     "ref": "Luke.7.41",
-    "note": "The one forgiven more loves more."
+    "note": "The one forgiven more loves more.",
+    "story": "Luke.7.36-50"
    },
    {
     "t": "The sower (soils)",
     "ref": "Matt.13.3",
-    "note": "The seed is the word of God (Luke 8:11)."
+    "note": "The seed is the word of God (Luke 8:11).",
+    "story": "Matt.13.1-23"
    },
    {
     "t": "Lamp under a basket",
-    "ref": "Mark.4.21"
+    "ref": "Mark.4.21",
+    "story": "Mark.4.21-25"
    },
    {
     "t": "Seed growing secretly",
-    "ref": "Mark.4.26"
+    "ref": "Mark.4.26",
+    "story": "Mark.4.26-29"
    },
    {
     "t": "Weeds among the wheat",
     "ref": "Matt.13.24",
-    "note": "Separated at the harvest."
+    "note": "Separated at the harvest.",
+    "story": "Matt.13.24-30"
    },
    {
     "t": "Mustard seed",
     "ref": "Matt.13.31",
-    "note": "The smallest seed becomes a tree."
+    "note": "The smallest seed becomes a tree.",
+    "story": "Matt.13.31-32"
    },
    {
     "t": "Leaven",
     "ref": "Matt.13.33",
-    "note": "A little leaven leavens the whole lump."
+    "note": "A little leaven leavens the whole lump.",
+    "story": "Matt.13.33"
    },
    {
     "t": "Hidden treasure",
     "ref": "Matt.13.44",
-    "note": "Sells all he has to buy the field."
+    "note": "Sells all he has to buy the field.",
+    "story": "Matt.13.44"
    },
    {
     "t": "Pearl of great price",
-    "ref": "Matt.13.45"
+    "ref": "Matt.13.45",
+    "story": "Matt.13.45-46"
    },
    {
     "t": "The net",
     "ref": "Matt.13.47",
-    "note": "Good and bad fish sorted at the end."
+    "note": "Good and bad fish sorted at the end.",
+    "story": "Matt.13.47-50"
    },
    {
     "t": "Unforgiving servant",
     "ref": "Matt.18.23",
-    "note": "Forgiven much, he refuses to forgive little."
+    "note": "Forgiven much, he refuses to forgive little.",
+    "story": "Matt.18.21-35"
    },
    {
     "t": "Good Samaritan",
     "ref": "Luke.10.30",
-    "note": "\"Who is my neighbor?\""
+    "note": "\"Who is my neighbor?\"",
+    "story": "Luke.10.25-37"
    },
    {
     "t": "Friend at midnight",
     "ref": "Luke.11.5",
-    "note": "Persistence in prayer."
+    "note": "Persistence in prayer.",
+    "story": "Luke.11.5-13"
    },
    {
     "t": "Rich fool",
     "ref": "Luke.12.16",
-    "note": "\"This night your soul is required of you.\""
+    "note": "\"This night your soul is required of you.\"",
+    "story": "Luke.12.13-21"
    },
    {
     "t": "Watchful servants",
     "ref": "Luke.12.35",
-    "note": "Ready for the master's return."
+    "note": "Ready for the master's return.",
+    "story": "Luke.12.35-48"
    },
    {
     "t": "Barren fig tree",
     "ref": "Luke.13.6",
-    "note": "One more year to bear fruit."
+    "note": "One more year to bear fruit.",
+    "story": "Luke.13.6-9"
    },
    {
     "t": "Great banquet",
     "ref": "Luke.14.16",
-    "note": "The invited make excuses."
+    "note": "The invited make excuses.",
+    "story": "Luke.14.15-24"
    },
    {
     "t": "Counting the cost",
     "ref": "Luke.14.28",
-    "note": "The tower builder and the king at war."
+    "note": "The tower builder and the king at war.",
+    "story": "Luke.14.25-33"
    },
    {
     "t": "Lost sheep",
     "ref": "Luke.15.4",
-    "note": "Joy in heaven over one sinner who repents."
+    "note": "Joy in heaven over one sinner who repents.",
+    "story": "Luke.15.1-7"
    },
    {
     "t": "Lost coin",
-    "ref": "Luke.15.8"
+    "ref": "Luke.15.8",
+    "story": "Luke.15.8-10"
    },
    {
     "t": "Prodigal son",
     "ref": "Luke.15.11",
-    "note": "\"This my son was dead, and is alive again.\""
+    "note": "\"This my son was dead, and is alive again.\"",
+    "story": "Luke.15.11-32"
    },
    {
     "t": "Shrewd manager",
     "ref": "Luke.16.1",
-    "note": "\"You cannot serve God and money.\""
+    "note": "\"You cannot serve God and money.\"",
+    "story": "Luke.16.1-13"
    },
    {
     "t": "Rich man and Lazarus",
     "ref": "Luke.16.19",
-    "note": "A great chasm fixed."
+    "note": "A great chasm fixed.",
+    "story": "Luke.16.19-31"
    },
    {
     "t": "Unworthy servants",
     "ref": "Luke.17.7",
-    "note": "\"We have only done our duty.\""
+    "note": "\"We have only done our duty.\"",
+    "story": "Luke.17.7-10"
    },
    {
     "t": "Persistent widow",
     "ref": "Luke.18.2",
-    "note": "Always pray and do not lose heart."
+    "note": "Always pray and do not lose heart.",
+    "story": "Luke.18.1-8"
    },
    {
     "t": "Pharisee and tax collector",
     "ref": "Luke.18.10",
-    "note": "\"God, be merciful to me, a sinner!\""
+    "note": "\"God, be merciful to me, a sinner!\"",
+    "story": "Luke.18.9-14"
    },
    {
     "t": "Laborers in the vineyard",
     "ref": "Matt.20.1",
-    "note": "The last will be first."
+    "note": "The last will be first.",
+    "story": "Matt.20.1-16"
    },
    {
     "t": "Ten minas",
     "ref": "Luke.19.12",
-    "note": "Faithful with a little."
+    "note": "Faithful with a little.",
+    "story": "Luke.19.11-27"
    },
    {
     "t": "Two sons",
     "ref": "Matt.21.28",
-    "note": "Who did the father's will?"
+    "note": "Who did the father's will?",
+    "story": "Matt.21.28-32"
    },
    {
     "t": "Wicked tenants",
     "ref": "Matt.21.33",
-    "note": "The stone the builders rejected."
+    "note": "The stone the builders rejected.",
+    "story": "Matt.21.33-46"
    },
    {
     "t": "Wedding feast",
     "ref": "Matt.22.2",
-    "note": "Many are called, few are chosen."
+    "note": "Many are called, few are chosen.",
+    "story": "Matt.22.1-14"
    },
    {
     "t": "Fig tree's leaves",
     "ref": "Matt.24.32",
-    "note": "Know the signs of the times."
+    "note": "Know the signs of the times.",
+    "story": "Matt.24.32-35"
    },
    {
     "t": "Ten virgins",
     "ref": "Matt.25.1",
-    "note": "Keep your lamps ready."
+    "note": "Keep your lamps ready.",
+    "story": "Matt.25.1-13"
    },
    {
     "t": "Talents",
     "ref": "Matt.25.14",
-    "note": "\"Well done, good and faithful servant.\""
+    "note": "\"Well done, good and faithful servant.\"",
+    "story": "Matt.25.14-30"
    },
    {
     "t": "Sheep and goats",
     "ref": "Matt.25.31",
-    "note": "\"As you did it to one of the least of these…\""
+    "note": "\"As you did it to one of the least of these…\"",
+    "story": "Matt.25.31-46"
    }
   ],
   "note": "Rich man and Lazarus, and the sheep and goats, are not called parables in the text; many lists include them."
@@ -2226,50 +2392,58 @@
     "ref": "John.6.35",
     "note": "After feeding the five thousand.",
     "place": "Capernaum",
-    "lookup": "John.6.59"
+    "lookup": "John.6.59",
+    "story": "John.6.25-40"
    },
    {
     "t": "\"I am the light of the world\"",
     "ref": "John.8.12",
     "note": "Repeated before healing the man born blind (9:5).",
-    "place": "Jerusalem"
+    "place": "Jerusalem",
+    "story": "John.8.12-20"
    },
    {
     "t": "\"Before Abraham was, I am\"",
     "ref": "John.8.58",
     "note": "They pick up stones to throw at him.",
-    "place": "Jerusalem"
+    "place": "Jerusalem",
+    "story": "John.8.48-59"
    },
    {
     "t": "\"I am the door of the sheep\"",
     "ref": "John.10.7",
     "note": "\"If anyone enters by me, he will be saved.\"",
-    "place": "Jerusalem"
+    "place": "Jerusalem",
+    "story": "John.10.1-10"
    },
    {
     "t": "\"I am the good shepherd\"",
     "ref": "John.10.11",
     "note": "He lays down his life for the sheep.",
-    "place": "Jerusalem"
+    "place": "Jerusalem",
+    "story": "John.10.11-18"
    },
    {
     "t": "\"I am the resurrection and the life\"",
     "ref": "John.11.25",
     "note": "To Martha, before raising Lazarus.",
     "place": "Bethany",
-    "lookup": "John.11.1"
+    "lookup": "John.11.1",
+    "story": "John.11.17-27"
    },
    {
     "t": "\"I am the way, and the truth, and the life\"",
     "ref": "John.14.6",
     "note": "\"No one comes to the Father except through me.\"",
-    "place": "Jerusalem"
+    "place": "Jerusalem",
+    "story": "John.14.1-7"
    },
    {
     "t": "\"I am the true vine\"",
     "ref": "John.15.1",
     "note": "\"Apart from me you can do nothing.\"",
-    "place": "Jerusalem"
+    "place": "Jerusalem",
+    "story": "John.15.1-11"
    }
   ]
  },
@@ -2377,68 +2551,78 @@
     "t": "Pentecost: about 3,000",
     "ref": "Acts.2.41",
     "note": "Heard Peter preach; cut to the heart; repented and were baptized (2:37-38).",
-    "place": "Jerusalem"
+    "place": "Jerusalem",
+    "story": "Acts.2.14-41"
    },
    {
     "t": "The Samaritans",
     "ref": "Acts.8.12",
     "note": "Believed Philip's preaching and were baptized, men and women.",
     "place": "Samaria",
-    "lookup": "Acts.8.5"
+    "lookup": "Acts.8.5",
+    "story": "Acts.8.4-13"
    },
    {
     "t": "Simon the sorcerer",
     "ref": "Acts.8.13",
-    "note": "Believed and was baptized."
+    "note": "Believed and was baptized.",
+    "story": "Acts.8.9-24"
    },
    {
     "t": "The Ethiopian eunuch",
     "ref": "Acts.8.38",
     "note": "Heard Jesus preached from Isaiah 53; baptized on the road.",
     "place": "Gaza",
-    "lookup": "Acts.8.26"
+    "lookup": "Acts.8.26",
+    "story": "Acts.8.26-40"
    },
    {
     "t": "Saul of Tarsus",
     "ref": "Acts.9.18",
     "note": "Saw the Lord; prayed three days; baptized to wash away his sins (22:16).",
     "place": "Damascus",
-    "lookup": "Acts.9.3"
+    "lookup": "Acts.9.3",
+    "story": "Acts.9.1-19"
    },
    {
     "t": "Cornelius and his household",
     "ref": "Acts.10.48",
     "note": "The first Gentiles; the Spirit falls, then they are baptized.",
     "place": "Caesarea",
-    "lookup": "Acts.10.24"
+    "lookup": "Acts.10.24",
+    "story": "Acts.10.1-48"
    },
    {
     "t": "Lydia and her household",
     "ref": "Acts.16.15",
     "note": "The Lord opened her heart; baptized.",
     "place": "Philippi",
-    "lookup": "Acts.16.12"
+    "lookup": "Acts.16.12",
+    "story": "Acts.16.11-15"
    },
    {
     "t": "The Philippian jailer",
     "ref": "Acts.16.33",
     "note": "\"What must I do to be saved?\" Baptized the same hour of the night.",
     "place": "Philippi",
-    "lookup": "Acts.16.12"
+    "lookup": "Acts.16.12",
+    "story": "Acts.16.25-34"
    },
    {
     "t": "The Corinthians",
     "ref": "Acts.18.8",
     "note": "Hearing, believed and were baptized.",
     "place": "Corinth",
-    "lookup": "Acts.18.1"
+    "lookup": "Acts.18.1",
+    "story": "Acts.18.1-11"
    },
    {
     "t": "The disciples at Ephesus",
     "ref": "Acts.19.5",
     "note": "Knew only John's baptism; baptized in the name of the Lord Jesus.",
     "place": "Ephesus",
-    "lookup": "Acts.19.1"
+    "lookup": "Acts.19.1",
+    "story": "Acts.19.1-7"
    }
   ]
  },
@@ -2455,98 +2639,113 @@
     "ref": "Matt.3.6",
     "note": "John baptizes in the Jordan those confessing their sins: a baptism of repentance for the forgiveness of sins (Mark 1:4-5).",
     "place": "Jordan",
-    "lookup": "Matt.3.1"
+    "lookup": "Matt.3.1",
+    "story": "Matt.3.1-12"
    },
    {
     "t": "Jesus",
     "ref": "Matt.3.16",
     "note": "Baptized by John \"to fulfill all righteousness\"; the Spirit descends like a dove and the Father speaks (3:15-17).",
     "place": "Bethany",
-    "lookup": "John.1.28"
+    "lookup": "John.1.28",
+    "story": "Matt.3.13-17"
    },
    {
     "t": "Jesus' disciples in Judea",
     "ref": "John.3.22",
-    "note": "Jesus' disciples baptize more people than John, though Jesus himself does not baptize (4:1-2)."
+    "note": "Jesus' disciples baptize more people than John, though Jesus himself does not baptize (4:1-2).",
+    "story": "John.3.22-4.2"
    },
    {
     "t": "John at Aenon near Salim",
     "ref": "John.3.23",
     "note": "John baptizes there \"because water was plentiful there.\"",
-    "place": "Aenon"
+    "place": "Aenon",
+    "story": "John.3.23-30"
    },
    {
     "t": "The Great Commission",
     "ref": "Matt.28.19",
-    "note": "Jesus sends the apostles to make disciples of all nations, baptizing them; \"whoever believes and is baptized will be saved\" (Mark 16:16)."
+    "note": "Jesus sends the apostles to make disciples of all nations, baptizing them; \"whoever believes and is baptized will be saved\" (Mark 16:16).",
+    "story": "Matt.28.16-20"
    },
    {
     "t": "Pentecost: about 3,000",
     "ref": "Acts.2.41",
     "note": "\"Repent and be baptized … for the forgiveness of your sins\" (2:38).",
     "place": "Jerusalem",
-    "lookup": "Acts.2.5"
+    "lookup": "Acts.2.5",
+    "story": "Acts.2.36-41"
    },
    {
     "t": "Men and women of Samaria",
     "ref": "Acts.8.12",
     "note": "Believed Philip's preaching of the kingdom and the name of Jesus.",
     "place": "Samaria",
-    "lookup": "Acts.8.5"
+    "lookup": "Acts.8.5",
+    "story": "Acts.8.4-13"
    },
    {
     "t": "Simon the sorcerer",
     "ref": "Acts.8.13",
-    "note": "Believed and was baptized, then stayed close to Philip."
+    "note": "Believed and was baptized, then stayed close to Philip.",
+    "story": "Acts.8.9-24"
    },
    {
     "t": "The Ethiopian eunuch",
     "ref": "Acts.8.38",
     "note": "Both went down into the water, and Philip baptized him; he went on his way rejoicing.",
     "place": "Gaza",
-    "lookup": "Acts.8.26"
+    "lookup": "Acts.8.26",
+    "story": "Acts.8.26-40"
    },
    {
     "t": "Saul of Tarsus",
     "ref": "Acts.9.18",
     "note": "\"Rise and be baptized and wash away your sins\" (22:16).",
     "place": "Damascus",
-    "lookup": "Acts.9.3"
+    "lookup": "Acts.9.3",
+    "story": "Acts.9.1-19"
    },
    {
     "t": "Cornelius and his household",
     "ref": "Acts.10.48",
     "note": "The first Gentiles; Peter commands them to be baptized in the name of Jesus Christ.",
     "place": "Caesarea",
-    "lookup": "Acts.10.24"
+    "lookup": "Acts.10.24",
+    "story": "Acts.10.34-48"
    },
    {
     "t": "Lydia and her household",
     "ref": "Acts.16.15",
     "note": "The Lord opened her heart to listen to Paul, by the river outside the city.",
     "place": "Philippi",
-    "lookup": "Acts.16.12"
+    "lookup": "Acts.16.12",
+    "story": "Acts.16.11-15"
    },
    {
     "t": "The Philippian jailer and his household",
     "ref": "Acts.16.33",
     "note": "\"What must I do to be saved?\" Baptized the same hour of the night.",
     "place": "Philippi",
-    "lookup": "Acts.16.12"
+    "lookup": "Acts.16.12",
+    "story": "Acts.16.25-34"
    },
    {
     "t": "Crispus and many Corinthians",
     "ref": "Acts.18.8",
     "note": "Hearing Paul, they believed and were baptized. Paul himself baptized Crispus, Gaius and Stephanas' household (1 Cor 1:14-16).",
     "place": "Corinth",
-    "lookup": "Acts.18.1"
+    "lookup": "Acts.18.1",
+    "story": "Acts.18.1-11"
    },
    {
     "t": "The twelve disciples at Ephesus",
     "ref": "Acts.19.5",
     "note": "They knew only John's baptism; they are baptized in the name of the Lord Jesus.",
     "place": "Ephesus",
-    "lookup": "Acts.19.1"
+    "lookup": "Acts.19.1",
+    "story": "Acts.19.1-7"
    }
   ]
  },
@@ -2560,72 +2759,86 @@
    {
     "t": "Abel",
     "ref": "Heb.11.4",
-    "note": "Offered a better sacrifice than Cain (Gen 4:4)."
+    "note": "Offered a better sacrifice than Cain (Gen 4:4).",
+    "story": "Gen.4.1-16"
    },
    {
     "t": "Enoch",
     "ref": "Heb.11.5",
-    "note": "Taken up so that he did not see death (Gen 5:24)."
+    "note": "Taken up so that he did not see death (Gen 5:24).",
+    "story": "Gen.5.18-24"
    },
    {
     "t": "Noah",
     "ref": "Heb.11.7",
-    "note": "Built the ark in reverent fear (Gen 6:22)."
+    "note": "Built the ark in reverent fear (Gen 6:22).",
+    "story": "Gen.6.9-22"
    },
    {
     "t": "Abraham",
     "ref": "Heb.11.8",
-    "note": "Went out, not knowing where he was going (Gen 12:4)."
+    "note": "Went out, not knowing where he was going (Gen 12:4).",
+    "story": "Gen.12.1-9"
    },
    {
     "t": "Sarah",
     "ref": "Heb.11.11",
-    "note": "Received power to conceive (Gen 21:2)."
+    "note": "Received power to conceive (Gen 21:2).",
+    "story": "Gen.21.1-7"
    },
    {
     "t": "Isaac",
     "ref": "Heb.11.20",
-    "note": "Blessed Jacob and Esau (Gen 27)."
+    "note": "Blessed Jacob and Esau (Gen 27).",
+    "story": "Gen.27.1-40"
    },
    {
     "t": "Jacob",
     "ref": "Heb.11.21",
-    "note": "Blessed Joseph's sons (Gen 48)."
+    "note": "Blessed Joseph's sons (Gen 48).",
+    "story": "Gen.48.1-22"
    },
    {
     "t": "Joseph",
     "ref": "Heb.11.22",
-    "note": "Gave directions about his bones (Gen 50:25)."
+    "note": "Gave directions about his bones (Gen 50:25).",
+    "story": "Gen.50.15-26"
    },
    {
     "t": "Moses' parents",
     "ref": "Heb.11.23",
-    "note": "Hid him three months, not afraid of the king's edict (Exod 2:2)."
+    "note": "Hid him three months, not afraid of the king's edict (Exod 2:2).",
+    "story": "Exod.2.1-10"
    },
    {
     "t": "Moses",
     "ref": "Heb.11.24",
-    "note": "Chose mistreatment with God's people over Egypt's treasures."
+    "note": "Chose mistreatment with God's people over Egypt's treasures.",
+    "story": "Exod.2.11-25"
    },
    {
     "t": "Israel at the Red Sea",
     "ref": "Heb.11.29",
-    "note": "Crossed as on dry land (Exod 14:22)."
+    "note": "Crossed as on dry land (Exod 14:22).",
+    "story": "Exod.14.10-31"
    },
    {
     "t": "The walls of Jericho",
     "ref": "Heb.11.30",
-    "note": "Fell after being encircled seven days (Josh 6:20)."
+    "note": "Fell after being encircled seven days (Josh 6:20).",
+    "story": "Josh.6.1-27"
    },
    {
     "t": "Rahab",
     "ref": "Heb.11.31",
-    "note": "Welcomed the spies in peace (Josh 2)."
+    "note": "Welcomed the spies in peace (Josh 2).",
+    "story": "Josh.2.1-24"
    },
    {
     "t": "Gideon, Barak, Samson, Jephthah, David, Samuel and the prophets",
     "ref": "Heb.11.32",
-    "note": "\"Time would fail me to tell…\""
+    "note": "\"Time would fail me to tell…\"",
+    "story": "Heb.11.32-40"
    }
   ]
  },
@@ -2979,47 +3192,54 @@
     "t": "1. Water into wine",
     "ref": "John.2.9",
     "note": "\"This, the first of his signs\" (2:11).",
-    "place": "Cana"
+    "place": "Cana",
+    "story": "John.2.1-11"
    },
    {
     "t": "2. The official's son healed",
     "ref": "John.4.50",
     "note": "Healed by a word, from twenty miles away.",
-    "place": "Cana"
+    "place": "Cana",
+    "story": "John.4.46-54"
    },
    {
     "t": "3. The lame man at Bethesda",
     "ref": "John.5.8",
     "note": "Lame for 38 years.",
     "place": "Bethesda",
-    "lookup": "John.5.2"
+    "lookup": "John.5.2",
+    "story": "John.5.1-15"
    },
    {
     "t": "4. Feeding the five thousand",
     "ref": "John.6.11",
     "note": "Leads to \"I am the bread of life.\"",
     "place": "Tiberias",
-    "lookup": "John.6.1"
+    "lookup": "John.6.1",
+    "story": "John.6.1-15"
    },
    {
     "t": "5. Walking on the water",
     "ref": "John.6.19",
     "note": "\"It is I; do not be afraid.\"",
     "place": "Sea of Galilee",
-    "lookup": "Matt.4.18"
+    "lookup": "Matt.4.18",
+    "story": "John.6.16-21"
    },
    {
     "t": "6. The man born blind",
     "ref": "John.9.7",
     "note": "\"I am the light of the world.\"",
-    "place": "Siloam"
+    "place": "Siloam",
+    "story": "John.9.1-41"
    },
    {
     "t": "7. Lazarus raised",
     "ref": "John.11.44",
     "note": "\"I am the resurrection and the life.\"",
     "place": "Bethany",
-    "lookup": "John.11.1"
+    "lookup": "John.11.1",
+    "story": "John.11.1-44"
    }
   ]
  },
