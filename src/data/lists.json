@@ -1053,6 +1053,92 @@
   ]
  },
  {
+  "id": "zechariah-visions",
+  "title": "The Eight Visions of Zechariah",
+  "group": "Old Testament",
+  "color": "#4f6d7a",
+  "summary": "What Zechariah saw in one night in 519 BC, while the temple was being rebuilt (Zechariah 1:7–6:8): God has not forgotten Jerusalem.",
+  "note": "Some count the horns and craftsmen, or the scroll and the basket, differently. After the visions, Joshua the high priest is crowned as a sign of the Branch (6:9-15).",
+  "items": [
+   {
+    "t": "The rider among the myrtle trees",
+    "ref": "Zech.1.8",
+    "note": "Horsemen who patrol the earth find it at rest while Jerusalem still lies in ruins. The LORD is jealous for Zion: his house will be rebuilt there (1:14-16).",
+    "meta": "Vision 1 of 8",
+    "place": "Jerusalem",
+    "story": "Zech.1.7-17",
+    "lat": 31.7767,
+    "lon": 35.2342,
+    "placeIndex": 662
+   },
+   {
+    "t": "The four horns and four craftsmen",
+    "ref": "Zech.1.18",
+    "note": "The horns are the nations that scattered Judah, Israel and Jerusalem; the craftsmen come to throw them down.",
+    "meta": "Vision 2 of 8",
+    "story": "Zech.1.18-21"
+   },
+   {
+    "t": "The man with the measuring line",
+    "ref": "Zech.2.1",
+    "note": "Jerusalem will overflow its walls. The LORD himself will be a wall of fire around it and the glory within it (2:4-5).",
+    "meta": "Vision 3 of 8",
+    "place": "Jerusalem",
+    "story": "Zech.2.1-13",
+    "lat": 31.7767,
+    "lon": 35.2342,
+    "placeIndex": 662
+   },
+   {
+    "t": "Joshua the high priest made clean",
+    "ref": "Zech.3.1",
+    "note": "Satan accuses Joshua, but the LORD rebukes Satan and trades the priest's filthy clothes for clean ones. God promises his servant, the Branch (3:8).",
+    "meta": "Vision 4 of 8",
+    "place": "Jerusalem",
+    "story": "Zech.3.1-10",
+    "lat": 31.7767,
+    "lon": 35.2342,
+    "placeIndex": 662
+   },
+   {
+    "t": "The gold lampstand and two olive trees",
+    "ref": "Zech.4.2",
+    "note": "Zerubbabel will finish the temple, not by human might or power but by God's Spirit (4:6-9).",
+    "meta": "Vision 5 of 8",
+    "place": "Jerusalem",
+    "story": "Zech.4.1-14",
+    "lat": 31.7767,
+    "lon": 35.2342,
+    "placeIndex": 662
+   },
+   {
+    "t": "The flying scroll",
+    "ref": "Zech.5.1",
+    "note": "A huge scroll carries a curse over the whole land, into the house of the thief and of the one who swears falsely by God's name.",
+    "meta": "Vision 6 of 8",
+    "story": "Zech.5.1-4"
+   },
+   {
+    "t": "The woman in the basket",
+    "ref": "Zech.5.7",
+    "note": "Wickedness, pictured as a woman, is shut in a basket under a lead cover and carried away to Shinar (Babylonia).",
+    "meta": "Vision 7 of 8",
+    "place": "Shinar",
+    "story": "Zech.5.5-11",
+    "lat": 32.5433,
+    "lon": 44.4222,
+    "placeIndex": 1105
+   },
+   {
+    "t": "The four chariots",
+    "ref": "Zech.6.1",
+    "note": "Chariots with red, black, white and dappled horses go out from between two bronze mountains to patrol the earth; God's Spirit is at rest in the north country (6:8).",
+    "meta": "Vision 8 of 8",
+    "story": "Zech.6.1-8"
+   }
+  ]
+ },
+ {
   "id": "sons-of-jacob",
   "title": "The Twelve Sons of Jacob",
   "group": "Old Testament",
@@ -1433,6 +1519,253 @@
     "t": "Idols made with hands",
     "ref": "Isa.44.17",
     "note": "A man burns half a log to cook and carves the rest into a god to pray to. \"They have mouths, but do not speak\" (Ps 115:5)."
+   }
+  ]
+ },
+ {
+  "id": "shadows-of-christ",
+  "title": "Shadows of Christ in the Old Testament",
+  "group": "Old Testament",
+  "color": "#7a4e9f",
+  "summary": "People, events and worship that pointed ahead to Jesus, each with the New Testament passage that looks back to it. The Law was a shadow of the good things to come (Hebrews 10:1; Colossians 2:17).",
+  "note": "\"Often seen\" or \"Compare\" marks a likeness many readers see but the New Testament does not directly state. For more detail, see the lists \"Christ Our Passover Lamb\" and \"The Feasts of Israel.\"",
+  "items": [
+   {
+    "t": "Adam",
+    "ref": "Gen.2.7",
+    "note": "Paul calls Adam a type of the one to come. Through one man came sin and death; through the other, grace and life.",
+    "meta": "Rom 5:14-19; 1 Cor 15:45",
+    "story": "Gen.2.7-25"
+   },
+   {
+    "t": "Noah's ark",
+    "ref": "Gen.7.23",
+    "note": "Eight people were brought safely through water. Peter says baptism corresponds to this, saving through the resurrection of Jesus Christ.",
+    "meta": "1 Pet 3:20-21",
+    "story": "Gen.7.1-24"
+   },
+   {
+    "t": "Melchizedek",
+    "ref": "Gen.14.18",
+    "note": "King of Salem and priest of God Most High. Christ is a priest forever after his order, not Aaron's (Ps 110:4).",
+    "meta": "Heb 7:1-17",
+    "place": "Salem",
+    "story": "Gen.14.17-20",
+    "lat": 31.7767,
+    "lon": 35.2342,
+    "placeIndex": 1039
+   },
+   {
+    "t": "Isaac offered",
+    "ref": "Gen.22.9",
+    "note": "Abraham gives up his only son and, in a figure, receives him back from the dead. God provides the sacrifice (22:13-14).",
+    "meta": "Heb 11:17-19",
+    "place": "Moriah",
+    "story": "Gen.22.1-19",
+    "lat": 31.7778,
+    "lon": 35.2356,
+    "placeIndex": 849
+   },
+   {
+    "t": "Jacob's ladder",
+    "ref": "Gen.28.12",
+    "note": "A stairway joins earth and heaven. Jesus says the angels of God will ascend and descend on the Son of Man.",
+    "meta": "John 1:51",
+    "place": "Bethel",
+    "story": "Gen.28.10-22",
+    "lat": 31.9228,
+    "lon": 35.2414,
+    "placeIndex": 209
+   },
+   {
+    "t": "Joseph",
+    "ref": "Gen.37.28",
+    "note": "Rejected and sold by his brothers, then raised up to save them (50:20). Stephen tells his story among those God sent and Israel rejected.",
+    "meta": "Often seen; compare Acts 7:9-14",
+    "place": "Dothan",
+    "story": "Gen.37.12-36",
+    "lat": 32.4135,
+    "lon": 35.2399,
+    "placeIndex": 352
+   },
+   {
+    "t": "The Passover lamb",
+    "ref": "Exod.12.13",
+    "note": "Death passes over the homes marked by the blood. Christ, our Passover lamb, has been sacrificed.",
+    "meta": "1 Cor 5:7; John 19:36",
+    "place": "Egypt",
+    "story": "Exod.12.1-28",
+    "lat": 30.1294,
+    "lon": 31.3075,
+    "placeIndex": 375
+   },
+   {
+    "t": "Manna",
+    "ref": "Exod.16.15",
+    "note": "Bread from heaven kept Israel alive for a time; Jesus is the true bread from heaven, who gives eternal life.",
+    "meta": "John 6:31-35, 48-51",
+    "story": "Exod.16.1-36"
+   },
+   {
+    "t": "The rock that gave water",
+    "ref": "Exod.17.6",
+    "note": "Moses strikes the rock and water flows for the people. Paul says the rock was Christ.",
+    "meta": "1 Cor 10:4",
+    "place": "Rephidim",
+    "story": "Exod.17.1-7",
+    "lat": 28.6231,
+    "lon": 33.8803,
+    "placeIndex": 1016
+   },
+   {
+    "t": "The tabernacle",
+    "ref": "Exod.25.8",
+    "note": "God's dwelling among his people, a copy and shadow of the heavenly one. The Word became flesh and dwelt among us.",
+    "meta": "John 1:14; Heb 8:5; 9:11",
+    "place": "Mount Sinai",
+    "story": "Exod.25.1-9",
+    "lat": 28.5397,
+    "lon": 33.9733,
+    "placeIndex": 881
+   },
+   {
+    "t": "The veil",
+    "ref": "Exod.26.33",
+    "note": "It shut off the Most Holy Place. It tore when Jesus died; his flesh is the new and living way in.",
+    "meta": "Heb 10:19-20; Matt 27:51",
+    "story": "Exod.26.31-35"
+   },
+   {
+    "t": "The high priest",
+    "ref": "Exod.28.1",
+    "note": "Aaron carries the names of the tribes before God (28:29). Jesus is the great high priest, without sin, who always lives to intercede.",
+    "meta": "Heb 4:14-15; 7:23-28",
+    "story": "Exod.28.1-30"
+   },
+   {
+    "t": "The sacrifices",
+    "ref": "Lev.1.4",
+    "note": "Offered again and again, they could never take away sins. Christ offered himself once for all.",
+    "meta": "Heb 10:1-12",
+    "story": "Lev.1.1-17"
+   },
+   {
+    "t": "The Day of Atonement",
+    "ref": "Lev.16.15",
+    "note": "Once a year the high priest took blood behind the veil. Christ entered heaven itself with his own blood, and suffered outside the gate.",
+    "meta": "Heb 9:7-14, 24-26; 13:11-12",
+    "story": "Lev.16.1-34"
+   },
+   {
+    "t": "The Sabbath and the feasts",
+    "ref": "Lev.23.3",
+    "note": "Paul calls them a shadow of the things to come; the substance belongs to Christ.",
+    "meta": "Col 2:16-17; Heb 4:9-10",
+    "story": "Lev.23.1-44"
+   },
+   {
+    "t": "The firstfruits",
+    "ref": "Lev.23.10",
+    "note": "The first sheaf promises the harvest to follow. Christ is raised as the firstfruits of those who have died.",
+    "meta": "1 Cor 15:20-23",
+    "story": "Lev.23.9-14"
+   },
+   {
+    "t": "The red heifer",
+    "ref": "Num.19.9",
+    "note": "Its ashes, kept outside the camp, cleansed the unclean outwardly; the blood of Christ cleanses the conscience.",
+    "meta": "Heb 9:13-14",
+    "story": "Num.19.1-22"
+   },
+   {
+    "t": "The bronze serpent",
+    "ref": "Num.21.9",
+    "note": "The bitten looked at the serpent on the pole and lived. So the Son of Man was lifted up, that whoever believes may have eternal life.",
+    "meta": "John 3:14-15",
+    "story": "Num.21.4-9"
+   },
+   {
+    "t": "Moses the prophet",
+    "ref": "Deut.18.15",
+    "note": "God promises to raise up a prophet like Moses. Peter says this is Jesus.",
+    "meta": "Acts 3:22-26; Heb 3:1-6",
+    "story": "Deut.18.15-19"
+   },
+   {
+    "t": "Joshua and the promised rest",
+    "ref": "Josh.21.44",
+    "note": "Joshua, whose name is the same as Jesus in Greek, brought Israel rest in the land; a greater rest remains for God's people.",
+    "meta": "Heb 4:8-10",
+    "story": "Josh.21.43-45"
+   },
+   {
+    "t": "The cities of refuge",
+    "ref": "Josh.20.2",
+    "note": "Those who fled there were safe until the high priest died. Christians have fled for refuge to the hope set before them.",
+    "meta": "Often seen; compare Heb 6:18-20",
+    "story": "Josh.20.1-9"
+   },
+   {
+    "t": "Boaz the redeemer",
+    "ref": "Ruth.4.9",
+    "note": "A near relative pays the price to redeem and takes Ruth, a Gentile, as his bride. He is an ancestor of Jesus.",
+    "meta": "Often seen; compare Matt 1:5; Eph 5:25",
+    "place": "Bethlehem",
+    "story": "Ruth.4.1-12",
+    "lat": 31.7043,
+    "lon": 35.2076,
+    "placeIndex": 227
+   },
+   {
+    "t": "David the shepherd king",
+    "ref": "1Sam.16.13",
+    "note": "The shepherd from Bethlehem, anointed king. Jesus, his descendant, receives his throne forever.",
+    "meta": "Luke 1:32-33; Acts 13:22-23",
+    "place": "Bethlehem",
+    "story": "1Sam.16.1-13",
+    "lat": 31.7043,
+    "lon": 35.2076,
+    "placeIndex": 227
+   },
+   {
+    "t": "The temple",
+    "ref": "1Kgs.8.11",
+    "note": "The glory of the LORD fills the house. Jesus spoke of his own body as the temple, raised in three days.",
+    "meta": "John 2:19-21",
+    "place": "Jerusalem",
+    "story": "1Kgs.8.1-11",
+    "lat": 31.7767,
+    "lon": 35.2342,
+    "placeIndex": 662
+   },
+   {
+    "t": "Solomon",
+    "ref": "1Kgs.10.1",
+    "note": "The nations come to hear the wisdom of David's son. Jesus says something greater than Solomon is here.",
+    "meta": "Matt 12:42",
+    "place": "Jerusalem",
+    "story": "1Kgs.10.1-13",
+    "lat": 31.7767,
+    "lon": 35.2342,
+    "placeIndex": 662
+   },
+   {
+    "t": "Jonah in the fish",
+    "ref": "Jonah.1.17",
+    "note": "Three days and three nights in the fish: the sign of the Son of Man in the heart of the earth.",
+    "meta": "Matt 12:39-41",
+    "story": "Jonah.1.1-2.10"
+   },
+   {
+    "t": "The crowned priest, the Branch",
+    "ref": "Zech.6.12",
+    "note": "Joshua the high priest is crowned as a sign of the Branch, who will build the temple and rule as a priest on his throne.",
+    "meta": "Compare Heb 8:1; 10:12-13",
+    "place": "Jerusalem",
+    "story": "Zech.6.9-15",
+    "lat": 31.7767,
+    "lon": 35.2342,
+    "placeIndex": 662
    }
   ]
  },

@@ -135,7 +135,7 @@ const RAW: Omit<Period, 'n'>[] = [
   },
   {
     id: 'wilderness',
-    lists: ['commandments', 'feasts'],
+    lists: ['commandments', 'feasts', 'shadows-of-christ'],
     name: 'Wandering in the Wilderness',
     dates: '1446 – 1406 BC',
     color: '#c2873b',
@@ -305,7 +305,7 @@ const RAW: Omit<Period, 'n'>[] = [
   },
   {
     id: 'return',
-    lists: ['prophets'],
+    lists: ['prophets', 'zechariah-visions'],
     name: 'Return from Captivity',
     dates: '536 – c. 430 BC',
     color: '#2a9d8f',
