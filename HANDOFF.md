@@ -426,6 +426,11 @@ Checks (Node 22.6+): `npm run check:hymns` and `npm run check:nations` validate 
     falls back to the WEB with a notice.
 - LSB and HCSB are **not** allowed until the owner gets permission. `OPEN_TRANSLATIONS` in `bible.ts` is the hook
   for freely licensed texts.
+- **“About this book” (Dec 2026, owner's request):** the "ⓘ About" button beside Hymns opens `BookIntroPanel.tsx`: writer,
+  date, readers, setting, outline and well-known passages for each book, from `src/data/bookIntros.ts`. Written for
+  this app; the rules for its wording (facts, conservative dating, debated points labelled, nothing doctrinal to
+  approve, no licensed wording) are at the top of that file. `npm run check:intros` checks the references and that
+  outlines cover each book (`-- --verses` prints each reference beside the WEB's words).
 - **Hymns:** titles, writers and years only (facts, not copyrightable). **Never add lyrics.** No link-outs.
 - **Nations, period and hymn-tie summaries** are original writing for this app.
 - **Itiner-e** roads (CC BY 4.0) are credited in Sources & licenses (authors, paper, license, and that we clipped and

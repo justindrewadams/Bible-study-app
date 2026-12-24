@@ -1,5 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import BookIntroPanel from './BookIntroPanel';
 import HymnsPanel from './HymnsPanel';
+import type { Span } from '../lib/refs';
 import type { Heading, Verse } from '../lib/bible';
 import type { ChapterGeo, Place } from '../lib/geo';
 import { journeysAtVerse, type Journey } from '../lib/journeys';
@@ -51,6 +53,8 @@ interface Props {
   /** verses that start one of your notes (a small ✎ beside the verse number) */
   noteMarks?: Set<number>;
   onOpenNotes?: (verse: number) => void;
+  /** open a passage (from “About this book”) */
+  onOpenRef: (span: Span) => void;
 }
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -155,13 +159,18 @@ export default function Reader({
   after,
   noteMarks,
   onOpenNotes,
+  onOpenRef,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   // the open list item's word to mark inside its verse (e.g. "joy" in Galatians 5:22)
   const listItem = activeList ? allLists().find((l) => l.id === activeList.id)?.items[activeList.index] : undefined;
   const [hymnsOpen, setHymnsOpen] = useState(false);
+  const [introOpen, setIntroOpen] = useState(false);
 
-  useEffect(() => setHymnsOpen(false), [book, chapter]);
+  useEffect(() => {
+    setHymnsOpen(false);
+    setIntroOpen(false);
+  }, [book, chapter]);
 
   // reading comfort: text size step and bolder text, remembered on this device (shared with Compare the accounts)
   const { prefs: textPrefs, scale: textScale } = useTextPrefs();
@@ -192,6 +201,9 @@ export default function Reader({
         <h1 className="chapter-title">
           {bookName} {chapter}
         </h1>
+        <button className="hymns-btn" onClick={() => setIntroOpen(true)} title={`About ${bookName}: writer, date, setting and outline`}>
+          <span aria-hidden="true">ⓘ</span> About
+        </button>
         <button className="hymns-btn" onClick={() => setHymnsOpen(true)} title="Hymns for this chapter">
           <span aria-hidden="true">♪</span> Hymns
         </button>
@@ -212,6 +224,17 @@ export default function Reader({
         {headTools}
         <TextSizeControl />
       </div>
+      {introOpen && (
+        <BookIntroPanel
+          book={book}
+          bookName={bookName}
+          onClose={() => setIntroOpen(false)}
+          onOpenRef={(s) => {
+            setIntroOpen(false);
+            onOpenRef(s);
+          }}
+        />
+      )}
       {hymnsOpen && (
         <HymnsPanel book={book} bookName={bookName} chapter={chapter} onClose={() => setHymnsOpen(false)} />
       )}

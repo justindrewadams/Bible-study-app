@@ -1839,6 +1839,7 @@ export default function App() {
             bookName={book.name}
             chapter={loc.chapter}
             verses={verses}
+            onOpenRef={openSpan}
             loading={loading}
             error={error}
             geo={geo}
