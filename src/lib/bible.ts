@@ -294,6 +294,17 @@ function reportView(token: string) {
   w.fums('trackView', token);
 }
 
+/**
+ * The NASB 1995 marks a psalm's number, heading and title all as headings: the number goes (the chapter's own title
+ * says it), and the title ("A Psalm of David"), always after the heading, is shown as one.
+ */
+export function nasbPsalmHeadings(headings: Heading[]): Heading[] {
+  let sections = 0;
+  return headings
+    .filter((h) => !/^PSALM \d+$/i.test(h.text))
+    .map((h) => (h.at === 0 && h.kind === 'section' && !/^BOOK \w+$/i.test(h.text) && ++sections > 1 ? { ...h, kind: 'title' } : h));
+}
+
 async function fetchApiBible(t: Translation, osis: string, chapter: number): Promise<Verse[]> {
   const key = `${t.code}:${osis}.${chapter}`;
   let hit = apiBibleCache.get(key);
@@ -314,7 +325,14 @@ async function fetchApiBible(t: Translation, osis: string, chapter: number): Pro
     const data = (await res.json().catch(() => ({}))) as { verses?: Verse[]; copyright?: string; fums?: string; error?: string };
     if (!res.ok || !data.verses?.length) throw new LicensedUnavailable(data.error ?? `the relay returned ${res.status}`);
     if (data.copyright) apiBibleNotices.set(t.code, data.copyright.replace(/\s+/g, ' ').trim());
-    hit = { verses: data.verses.map((v) => ({ ...v, text: clean(v.text) })), fums: data.fums ?? '' };
+    hit = { 
+      verses: data.verses.map((v) => ({
+        ...v,
+        text: clean(v.text),
+        ...(v.headings && v.verse === 1 && osis === 'Ps' && t.code === 'NASB1995' ? { headings: nasbPsalmHeadings(v.headings) } : {}),
+      })),
+      fums: data.fums ?? '',
+    };
     apiBibleSet(key, hit);
   }
   reportView(hit.fums);

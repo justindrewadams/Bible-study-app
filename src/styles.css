@@ -3705,6 +3705,44 @@ body {
   color: var(--muted);
 }
 
+/* “About this book” */
+.intro-modal {
+  width: min(680px, 100%);
+}
+
+.intro-modal .note-text {
+  font-size: 0.95rem;
+}
+
+.intro-modal .note-text p {
+  margin: 0;
+}
+
+.intro-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.intro-rows li {
+  display: grid;
+  grid-template-columns: 7.2em minmax(0, 1fr);
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.intro-rows .note-ref {
+  justify-self: start;
+  text-align: left;
+}
+
+.intro-foot {
+  margin: 14px 0 4px;
+}
+
 .hymn-list {
   list-style: none;
   margin: 0;
