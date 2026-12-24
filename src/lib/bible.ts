@@ -5,6 +5,16 @@ import { APIBIBLE_ENABLED, ESV_RELAY_URL } from '../config';
 export interface Verse {
   verse: number;
   text: string;
+  /** the translation's own headings in this verse (never part of `text`) */
+  headings?: Heading[];
+}
+
+/** A section heading, a psalm's title ("A Psalm of David"), or a label (a speaker, or a letter in Psalm 119). */
+export interface Heading {
+  kind: 'section' | 'title' | 'label';
+  text: string;
+  /** where it stands in the verse's text: 0 = before the verse */
+  at: number;
 }
 
 export interface Translation {
@@ -304,7 +314,7 @@ async function fetchApiBible(t: Translation, osis: string, chapter: number): Pro
     const data = (await res.json().catch(() => ({}))) as { verses?: Verse[]; copyright?: string; fums?: string; error?: string };
     if (!res.ok || !data.verses?.length) throw new LicensedUnavailable(data.error ?? `the relay returned ${res.status}`);
     if (data.copyright) apiBibleNotices.set(t.code, data.copyright.replace(/\s+/g, ' ').trim());
-    hit = { verses: data.verses.map((v) => ({ verse: v.verse, text: clean(v.text) })), fums: data.fums ?? '' };
+    hit = { verses: data.verses.map((v) => ({ ...v, text: clean(v.text) })), fums: data.fums ?? '' };
     apiBibleSet(key, hit);
   }
   reportView(hit.fums);
@@ -314,18 +324,54 @@ async function fetchApiBible(t: Translation, osis: string, chapter: number): Pro
 /** True when the app can read the ESV for everyone, through the relay. */
 export const ESV_RELAY_ENABLED = ESV_RELAY_URL.trim() !== '';
 
-function toVerses(passages: string[]): Verse[] {
-  const parts = passages.join(' ').split(/\[(\d+)\]/);
+/** Lines the ESV prints on their own inside the text: speakers in the Song of Songs, letters in Psalm 119. */
+const ESV_LABEL =
+  /^(She|He|Others|Aleph|Beth|Gimel|Daleth|He|Waw|Zayin|Heth|Teth|Yodh|Kaph|Lamedh|Mem|Nun|Samekh|Ayin|Pe|Tsadhe|Qoph|Resh|Sin and Shin|Shin|Taw)$/;
+
+/**
+ * Crossway's plain text as verses, with headings kept out of the wording. A heading follows a line of underscores
+ * (which we ask for); a psalm's title is the only other line that isn't indented.
+ */
+export function toVerses(passages: string[]): Verse[] {
   const verses: Verse[] = [];
-  for (let i = 1; i < parts.length; i += 2) {
-    verses.push({ verse: Number(parts[i]), text: clean(parts[i + 1] ?? '') });
+  let waiting: Omit<Heading, 'at'>[] = []; // headings not yet followed by text
+  let inHeading = false;
+  const addText = (raw: string) => {
+    const text = clean(raw);
+    const v = verses[verses.length - 1];
+    if (!text || !v) return;
+    if (v.text) v.text += ' ';
+    if (waiting.length) v.headings = [...(v.headings ?? []), ...waiting.map((h) => ({ ...h, at: v.text.length }))];
+    waiting = [];
+    v.text += text;
+  };
+  for (const line of passages.join('\n').split('\n')) {
+    const s = line.trim();
+    if (/^_{5,}$/.test(s)) {
+      inHeading = true;
+      continue;
+    }
+    if (!s) continue;
+    const numbered = /\[\d+\]/.test(s);
+    if (!numbered && (inHeading || /^\S/.test(line) || ESV_LABEL.test(s))) {
+      waiting.push({ kind: inHeading ? 'section' : ESV_LABEL.test(s) ? 'label' : 'title', text: clean(s) });
+      inHeading = false; // a heading is one line
+      continue;
+    }
+    inHeading = false;
+    const parts = line.split(/\[(\d+)\]/);
+    addText(parts[0]);
+    for (let i = 1; i < parts.length; i += 2) {
+      verses.push({ verse: Number(parts[i]), text: '' });
+      addText(parts[i + 1] ?? '');
+    }
   }
   return verses;
 }
 
 /** Through the relay, which holds the app's key (relay/esv-relay.js). */
 async function fetchEsvViaRelay(osis: string, chapter: number, from: number, to: number): Promise<Verse[]> {
-  const params = new URLSearchParams({ book: osis, chapter: String(chapter), from: String(from), to: String(to) });
+  const params = new URLSearchParams({ book: osis, chapter: String(chapter), from: String(from), to: String(to), headings: '1' });
   const res = await fetch(`${ESV_RELAY_URL.replace(/\/$/, '')}/passage?${params}`);
   const data = (await res.json().catch(() => ({}))) as { passages?: string[]; error?: string };
   if (res.status === 429) throw new Error('The ESV service is busy (daily or hourly limit reached). Please try again later.');
@@ -340,7 +386,8 @@ async function fetchEsv(osis: string, chapter: number, from: number, to: number,
   const book = getBook(osis);
   const params = new URLSearchParams({
     q: `${book.name} ${chapter}:${from}-${to}`,
-    'include-headings': 'false',
+    'include-headings': 'true',
+    'include-heading-horizontal-lines': 'true', // so toVerses can tell headings from the text
     'include-footnotes': 'false',
     'include-verse-numbers': 'true',
     'include-first-verse-numbers': 'true',

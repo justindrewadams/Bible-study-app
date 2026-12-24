@@ -52,10 +52,12 @@ function verseRef(osis) {
 }
 
 /** Asks Crossway for the text of q, with the app's fixed formatting. */
-async function esvText(q, env, numbers) {
+async function esvText(q, env, numbers, headings) {
   const params = new URLSearchParams({
     q,
-    'include-headings': 'false',
+    'include-headings': headings ? 'true' : 'false',
+    // a line of underscores above each heading, so the app can tell headings from the text
+    'include-heading-horizontal-lines': headings ? 'true' : 'false',
     'include-footnotes': 'false',
     'include-verse-numbers': numbers ? 'true' : 'false',
     'include-first-verse-numbers': numbers ? 'true' : 'false',
@@ -128,6 +130,12 @@ async function abibleIds(env) {
 
 function abibleVerses(html) {
   const MARK = '\u0001';
+  const HEAD = '\u0002';
+  // title paragraphs, by their USX style names
+  const kindOf = (cls) =>
+    /^(?:s|ms)\d?$/.test(cls) ? 'section' : cls === 'd' ? 'title' : /^(?:qa|sp)$/.test(cls) ? 'label'
+      // parallel references, book titles, chapter labels: taken out of the text and not shown
+      : /^(?:r|sr|mr|cl|cd|cp|rem|i?mte?\d?)$/.test(cls) ? 'skip' : null;
   const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
   const s = String(html || '')
     // verse numbers: <span data-number="16" class="v">16</span>
@@ -135,6 +143,10 @@ function abibleVerses(html) {
     // small capitals in print: the divine name ("nd", e.g. LORD) and other small-caps text ("sc", e.g.
     // L<span class="sc">ord</span>, and the NASB's Old Testament quotations), shown in capitals
     .replace(/<span\b[^>]*\bclass="(?:[^"]*\s)?(?:nd|sc)(?:\s[^"]*)?"[^>]*>([^<]*)<\/span>/g, (m, t) => t.toUpperCase())
+    .replace(/<(p|h\d)\b[^>]*\bclass="([^"]*)"[^>]*>([\s\S]*?)<\/\1>/g, (m, tag, cls, inner) => {
+      const kind = cls.split(/\s+/).map(kindOf).find(Boolean);
+      return kind && !inner.includes(MARK) ? HEAD + kind + HEAD + inner + HEAD : m;
+    })
     // paragraphs and line breaks become spaces; other tags (italics, words of Jesus) just go
     .replace(/<\/?(?:p|div|br|h\d)\b[^>]*>/gi, ' ')
     .replace(/<[^>]+>/g, '')
@@ -143,9 +155,22 @@ function abibleVerses(html) {
     );
   const parts = s.split(new RegExp(MARK + '(\\d+)' + MARK));
   const verses = [];
-  for (let i = 1; i < parts.length; i += 2) {
-    const text = (parts[i + 1] || '').replace(/\s+/g, ' ').trim();
-    if (text) verses.push({ verse: Number(parts[i]), text });
+  let waiting = []; // headings not yet followed by text
+  for (let i = 0; i < parts.length; i += 2) {
+    let text = '';
+    const headings = [];
+    // text, kind, heading, text, kind, heading, text…
+    const bits = (parts[i] || '').split(HEAD).map((b) => b.replace(/\s+/g, ' ').trim());
+    for (let j = 0; j < bits.length; j += 3) {
+      if (bits[j] && i > 0) {
+        if (text) text += ' ';
+        for (const h of waiting) headings.push({ ...h, at: text.length });
+        waiting = [];
+        text += bits[j];
+      }
+      if (bits[j + 2] && bits[j + 1] !== 'skip') waiting.push({ kind: bits[j + 1], text: bits[j + 2] });
+    }
+    if (text) verses.push({ verse: Number(parts[i - 1]), text, ...(headings.length ? { headings } : {}) });
   }
   return verses;
 }
@@ -156,8 +181,8 @@ async function abibleChapter(code, osis, book, chapter, env, origin) {
     return reply({ error: 'The ' + code + ' is not available right now.' }, 503, origin);
   }
   if (!env.API_BIBLE_KEY || !env.ABIBLE_STORE) return reply({ error: 'The relay is not set up for API.Bible yet.' }, 503, origin);
-  const key = 'ch3:' + code + ':' + osis + '.' + chapter;
-  const saved = await env.ABIBLE_STORE.get(key, 'json');
+  const key = 'ch4:' + code + ':' + osis + '.' + chapter;
+  let saved = await env.ABIBLE_STORE.get(key, 'json');
   const age = saved ? Date.now() - saved.at : Infinity;
   const send = (c) => reply({ verses: c.verses, copyright: c.copyright, fums: c.fums, marks: c.marks || [] }, 200, origin);
   if (saved && age < REFRESH_AFTER) return send(saved);
@@ -172,7 +197,7 @@ async function abibleChapter(code, osis, book, chapter, env, origin) {
       const params = new URLSearchParams({
         'content-type': 'html',
         'include-notes': 'false',
-        'include-titles': 'false',
+        'include-titles': 'true',
         'include-chapter-numbers': 'false',
         'include-verse-numbers': 'true',
         'include-verse-spans': 'false',
@@ -200,8 +225,9 @@ async function abibleChapter(code, osis, book, chapter, env, origin) {
       } else why = 'API.Bible returned ' + res.status + '.';
     }
   }
-  // a stored copy may still be shown until it is 30 days old
-  if (saved && age < MAX_AGE) return send(saved);
+  // a stored copy (or one from before headings, "ch3") may still be shown until it is 30 days old
+  if (!saved) saved = await env.ABIBLE_STORE.get('ch3:' + code + ':' + osis + '.' + chapter, 'json');
+  if (saved && Date.now() - saved.at < MAX_AGE) return send(saved);
   return reply({ error: why }, 503, origin);
 }
 
@@ -288,7 +314,7 @@ export default {
       return reply({ error: 'That is more than Crossway allows on one page (' + limit + ' verses).' }, 400, origin);
     }
 
-    const res = await esvText(book[0] + ' ' + chapter + ':' + from + '-' + to, env, true);
+    const res = await esvText(book[0] + ' ' + chapter + ':' + from + '-' + to, env, true, url.searchParams.get('headings') === '1');
     if (!res.ok) return esvError(res, origin);
     const data = await res.json();
     return reply({ passages: data.passages || [] }, 200, origin);

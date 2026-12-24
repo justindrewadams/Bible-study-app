@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import HymnsPanel from './HymnsPanel';
-import type { Verse } from '../lib/bible';
+import type { Heading, Verse } from '../lib/bible';
 import type { ChapterGeo, Place } from '../lib/geo';
 import { journeysAtVerse, type Journey } from '../lib/journeys';
 import { allLists, listsAtVerse, type StudyList } from '../lib/lists';
@@ -55,7 +55,7 @@ interface Props {
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-type Part = string | { name: string; place: Place } | { name: string; person: PersonEntry } | { name: string; nation: Nation };
+type Part = string | { name: string; place: Place } | { name: string; person: PersonEntry } | { name: string; nation: Nation } | { name: ''; heading: Heading };
 
 /** Splits plain text around people-group words ("Philistines", "Romans"). */
 function splitNations(text: string): Part[] {
@@ -93,6 +93,28 @@ function highlightNames(text: string, places: Place[], people: PersonEntry[]): P
   if (last < text.length) out.push(text.slice(last));
   // places and people come first; people-group words are found in the text between them
   return out.flatMap((p) => (typeof p === 'string' ? splitNations(p) : [p]));
+}
+
+/** Puts headings that fall inside a verse into its text, at their places. */
+function withHeadings(parts: Part[], headings: Heading[]): Part[] {
+  let out = parts;
+  for (const heading of headings) {
+    const next: Part[] = [];
+    let pos = 0;
+    let placed = false;
+    for (const p of out) {
+      const len = typeof p === 'string' ? p.length : p.name.length;
+      if (!placed && len && heading.at < pos + len) {
+        const cut = heading.at - pos;
+        if (typeof p === 'string' && cut > 0) next.push(p.slice(0, cut), { name: '', heading }, p.slice(cut));
+        else next.push({ name: '', heading }, p);
+        placed = true;
+      } else next.push(p);
+      pos += len;
+    }
+    out = next;
+  }
+  return out;
 }
 
 /** Where the first of `words` (in order of preference) appears in the verse, as whole words. */
@@ -158,7 +180,9 @@ export default function Reader({
   const passageFrom = passage?.from;
   useEffect(() => {
     if (selectedVerse != null || !passageFrom || passageFrom <= 1) return;
-    const el = containerRef.current?.querySelector(`[data-verse="${passageFrom}"]`);
+    let el = containerRef.current?.querySelector(`[data-verse="${passageFrom}"]`);
+    // (from its heading, when it has one)
+    while (el?.previousElementSibling?.classList.contains('text-head')) el = el.previousElementSibling;
     el?.scrollIntoView({ block: 'start' });
   }, [passageFrom, verses]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -229,6 +253,19 @@ export default function Reader({
             );
             return (
               <Fragment key={v.verse}>
+                {v.headings
+                  ?.filter((h) => h.at === 0)
+                  .map((h, i) =>
+                    h.kind === 'section' ? (
+                      <h2 key={i} className="text-head section">
+                        {h.text}
+                      </h2>
+                    ) : (
+                      <div key={i} className={`text-head ${h.kind}`}>
+                        {h.text}
+                      </div>
+                    ),
+                  )}
                 <p
                   data-verse={v.verse}
                   className={`verse${selected ? ' selected' : ''}${places.length ? ' has-places' : ''}${inPassage ? ' in-passage' : ''}`}
@@ -256,7 +293,16 @@ export default function Reader({
                       ✎
                     </button>
                   )}
-                  {highlightNames(v.text, places, chapterPeople.get(v.verse) ?? []).map((part, i, all) => {
+                  {withHeadings(
+                    highlightNames(v.text, places, chapterPeople.get(v.verse) ?? []),
+                    v.headings?.filter((h) => h.at > 0) ?? [],
+                  ).map((part, i, all) => {
+                    if (typeof part !== 'string' && 'heading' in part)
+                      return (
+                        <span key={i} className={`text-head ${part.heading.kind}`}>
+                          {part.heading.text}
+                        </span>
+                      );
                     const mark = listItem?.ref === `${book}.${chapter}.${v.verse}` ? findMark(v.text, listItem.words) : null;
                     const start = all.slice(0, i).reduce((n, p) => n + (typeof p === 'string' ? p.length : p.name.length), 0);
                     const text = typeof part === 'string' ? part : part.name;

@@ -2329,7 +2329,7 @@ export default function App() {
                   API.Bible
                 </a>{' '}
                 (American Bible Society) under its free plan for non-commercial use. This app has no ads, charges nothing
-                and asks for no donations. The text is shown as published, without footnotes or section headings. To keep
+                and asks for no donations. The text is shown as published, with the publishers’ own section headings and without footnotes. To keep
                 within the plan, each chapter is kept for at most 30 days on the app's server so it doesn't have to be
                 fetched again for every reader, only in memory on your device, and printing stops after 100 verses.
                 When you read these translations, API.Bible's usage tracking (FUMS) records an anonymous view so the

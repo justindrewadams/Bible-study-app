@@ -370,6 +370,14 @@ Checks (Node 22.6+): `npm run check:hymns` and `npm run check:nations` validate 
   - If the ESV is unavailable, the app shows the WEB with a notice ("try again in a little while").
   - The app enforces the terms: `chapterPages()` splits long chapters; ESV is cached in memory only (≤ 500
     verses); the Crossway copyright notice and ESV.org link appear under ESV text.
+- **Section headings (24 Dec 2026, owner's request):** the reader shows each translation's own headings (ESV, NASB
+  1995, CSB, NKJV; bible-api.com sends none for the public-domain ones). They are never part of a verse's `text`:
+  `Verse.headings` holds each one's kind (`section`, `title` = a psalm's title, `label` = a Song of Songs speaker or a
+  Psalm 119 letter) and its place in the verse (`at`; some fall mid-verse). ESV: the app asks the relay with
+  `headings=1` (without it, the relay answers as before, for older copies of the app) and `toVerses()` reads
+  Crossway's text, where a line of underscores marks each heading. API.Bible: `abibleVerses()` in the relay sorts
+  title paragraphs by USX style; parallel references (`r`) are left out. Only the reader shows them (not lessons,
+  Compare, notes or downloads).
 - **Public domain** (bible-api.com): WEB, KJV, ASV, BBE, Darby, YLT, OEB. The WEB text is also bundled for verse
   search (eBible.org; "World English Bible" is their trademark for the unchanged text, so keep it unchanged).
 - **NASB 1995, CSB, NKJV via API.Bible** (free Starter plan, non-commercial; terms read November 2026 at
@@ -384,7 +392,8 @@ Checks (Node 22.6+): `npm run check:hymns` and `npm run check:nations` validate 
   in capitals: the CSB marks LORD `nd`, the NASB 1995 and NKJV `L<span class="sc">ord</span>` (the NASB's Old
   Testament quotations are also `sc`, so they appear in capitals, as in print). Other tags (italics `it`, words of
   Jesus `wj`, poetry `q1`…) are dropped, paragraphs become spaces. Each response also lists the chapter's class
-  names as `marks` (no text), for checking new formatting. Stored chapters use keys `ch3:<code>:<osis>.<chapter>`;
+  names as `marks` (no text), for checking new formatting. Stored chapters use keys `ch4:<code>:<osis>.<chapter>`
+  (`ch3`, from before section headings, is only a fallback; it can be removed after January 2027);
   changing the parsing means bumping that prefix (old keys simply expire). After any relay change the owner must
   re-paste `relay/esv-relay.js` into the Worker editor.
   **Checking from the Mac:** the relay checks only the `Origin` header, so
@@ -406,7 +415,7 @@ Checks (Node 22.6+): `npm run check:hymns` and `npm run check:nations` validate 
     the publisher's standard notice in `APIBIBLE_TRANSLATIONS` (API.Bible sends only "© 2017 Holman Bible
     Publishers" for the CSB, which lacks the required trademark line, and a short line for the NKJV); "Text provided by API.Bible" with a link (required on Starter), and "Copyright details"
     opening Sources & licenses, which lists every notice and explains the caching and tracking. No logos.
-  - **Unchanged text** (no footnotes or headings, which their API offers as options); kept **in memory only** on the
+  - **Unchanged text** (with the publisher's headings, without footnotes; both are options their API offers); kept **in memory only** on the
     device (≤ 500 verses); **printing stops at 100 verses** (`body.print-limit`, their DRM rule).
   - **NKJV**: only while the app has under 5,000 users a month (the range set in the API.Bible account).
   - **Never**: ads/fees/donations (would need a paid plan), sending this text to AI tools or AI text-to-speech,
