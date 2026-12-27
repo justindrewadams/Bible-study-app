@@ -44,7 +44,7 @@ the decisions already made (and why), and how the owner likes to work.
    journeys with `roads: false` (the Exodus) are drawn as before. The journey panel shows "N miles from <last stop>
    by road · about N days on foot" / "by sea" / "along the usual route" / "as the crow flies". Code: `journeyLegs()`
    in `lib/roads.ts`, `useJourneyLegs` in `JourneyPanel.tsx`; sea legs were set from Acts and the Gospels.
-6. **Study lists** (32, including Baptisms in the New Testament, False Gods and Idols, the Eight Visions of Zechariah, and Shadows of Christ in the Old Testament, whose `meta` gives the New Testament passage; "Often seen"/"Compare" marks parallels the New Testament doesn't state), stepped through like journeys: kings, judges, prophets, apostles, miracles, parables,
+6. **Study lists** (33, including The Feasts in Later Scripture (`feasts-later`: each title starts with the feast's name and a colon, which the "feasts of the Bible" plan in `data/plans.ts` uses to group them), Baptisms in the New Testament, False Gods and Idols, the Eight Visions of Zechariah, and Shadows of Christ in the Old Testament, whose `meta` gives the New Testament passage; "Often seen"/"Compare" marks parallels the New Testament doesn't state), stepped through like journeys: kings, judges, prophets, apostles, miracles, parables,
    fruit of the Spirit, armor of God, and more. When several items share one verse (fruit of the Spirit, armor,
    apostles), the current item's word is **bolded** inside that verse (owner chose bold over a highlight).
 7. **Periods page** (`#periods`): **Bob & Sandra Waldron's 17 periods**. Every chapter maps to one period, and the
@@ -559,7 +559,7 @@ blocks bible-api.com, api.esv.org, workers.dev, map tiles and Wikipedia; stub th
     page ›"), like the place, person and nation cards.
 - **Study plans, sharing and Near me (3 Dec 2026, owner's request: "study plans for all use cases… sharing…
   links that open in the app… Near me"; owner chose "all of them, at my own pace, synced to my account").**
-  - **Plans** (`#plans`, header "Plans"): `data/plans.ts` builds 27 plans from the app's own data (Bible
+  - **Plans** (`#plans`, header "Plans"): `data/plans.ts` builds 28 plans from the app's own data (Bible
     reading, history order, the journeys, the study lists, periods, people, nations, Jerusalem spots, Compare the
     accounts, word studies), plus "Your own" plans made from your journeys and lists (signed in).
     Self-paced: a missed day waits. `lib/plans.ts` is the store (device key "plans"; days as a compact bitset; up to

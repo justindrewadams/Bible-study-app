@@ -1034,58 +1034,100 @@
   "title": "The Feasts of Israel",
   "group": "Old Testament",
   "color": "#6a994e",
-  "summary": "The LORD's appointed times (Leviticus 23), plus two later feasts. Many point ahead to Christ.",
+  "summary": "The LORD's appointed times (Leviticus 23), plus two later feasts, the new moon, the Sabbath year and the Jubilee: when each was kept, what Israel did, and what it remembered. Many point ahead to Christ (Colossians 2:16-17).",
+  "note": "To see where each one is kept or mentioned later in the Bible, open the list \"The Feasts in Later Scripture.\" Three times a year all the men were to come before the LORD: at Unleavened Bread, Weeks and Booths (Deuteronomy 16:16). The months are the Bible's own; the first month falls in March–April.",
   "items": [
    {
     "t": "The Sabbath",
     "ref": "Lev.23.3",
-    "note": "A weekly day of rest; Christ is our rest (Heb 4:9-10)."
+    "note": "A day of rest and holy assembly. It looks back to creation (Exod 20:11) and to the rescue from Egypt (Deut 5:15). A Sabbath rest remains for God's people (Heb 4:9-10).",
+    "meta": "Every seventh day",
+    "story": "Lev.23.1-3"
    },
    {
     "t": "Passover",
     "ref": "Lev.23.5",
-    "note": "Remembers the exodus; \"Christ, our Passover lamb, has been sacrificed\" (1 Cor 5:7)."
+    "note": "Remembers the night the LORD passed over the homes marked with the lamb's blood (Exod 12:1-28). \"Christ, our Passover lamb, has been sacrificed\" (1 Cor 5:7).",
+    "meta": "1st month, day 14",
+    "story": "Lev.23.4-5"
    },
    {
     "t": "Unleavened Bread",
     "ref": "Lev.23.6",
-    "note": "Seven days without leaven; put away the old leaven (1 Cor 5:8)."
+    "note": "Seven days without leaven, because Israel left Egypt in haste (Exod 12:17, 39; Deut 16:3). Paul: put away the old leaven of malice and evil (1 Cor 5:8).",
+    "meta": "1st month, days 15–21",
+    "story": "Lev.23.6-8"
    },
    {
     "t": "Firstfruits",
     "ref": "Lev.23.10",
-    "note": "The first sheaf offered; Christ the firstfruits of the resurrection (1 Cor 15:20)."
+    "note": "The first sheaf of the harvest is waved before the LORD before anyone eats the new grain. Christ is the firstfruits of those who have died (1 Cor 15:20).",
+    "meta": "The day after the Sabbath, at barley harvest",
+    "story": "Lev.23.9-14"
    },
    {
     "t": "Weeks (Pentecost)",
     "ref": "Lev.23.16",
-    "note": "Fifty days later; the Spirit poured out (Acts 2:1)."
+    "note": "Two loaves of new wheat bread are offered in thanks for the harvest. Also called the Feast of Harvest (Exod 23:16). On this day the Spirit was poured out (Acts 2:1).",
+    "meta": "50 days after Firstfruits",
+    "story": "Lev.23.15-22"
    },
    {
     "t": "Trumpets",
     "ref": "Lev.23.24",
-    "note": "A day of trumpet blasts."
+    "note": "A day of rest, trumpet blasts and offerings (Num 29:1-6) that opens the seventh month, the month of Atonement and Booths.",
+    "meta": "7th month, day 1",
+    "story": "Lev.23.23-25"
    },
    {
     "t": "Day of Atonement",
     "ref": "Lev.23.27",
-    "note": "The high priest enters the Most Holy Place (Lev 16; Heb 9:11-12)."
+    "note": "A solemn day, not a joyful feast: the people humble themselves, and the high priest enters the Most Holy Place with blood (Lev 16). Christ entered once for all (Heb 9:11-12).",
+    "meta": "7th month, day 10",
+    "story": "Lev.23.26-32"
    },
    {
     "t": "Booths (Tabernacles)",
     "ref": "Lev.23.34",
-    "note": "Living in booths to remember the wilderness (John 7:2)."
+    "note": "Israel lives in shelters for a week to remember the wilderness, and rejoices over the gathered harvest (Deut 16:13-15). Also called the Feast of Ingathering (Exod 23:16). Jesus taught at this feast (John 7).",
+    "meta": "7th month, days 15–21, and an eighth day",
+    "story": "Lev.23.33-43"
    },
    {
     "t": "Purim",
     "ref": "Esth.9.26",
-    "note": "Celebrates deliverance in Esther's day."
+    "note": "Set up by Mordecai and Esther, not by the Law of Moses. It celebrates the Jews' deliverance from Haman, who had cast lots (pur) to choose the day to destroy them (Esth 3:7).",
+    "meta": "12th month (Adar), days 14–15",
+    "story": "Esth.9.20-32"
    },
    {
     "t": "Dedication (Hanukkah)",
     "ref": "John.10.22",
-    "note": "Remembers the temple rededicated in the silent years.",
-    "place": "Jerusalem"
+    "note": "Remembers the temple cleansed and rededicated in 164 BC, in the silent years between the Testaments. The story is told in 1 Maccabees 4:36-59, outside the Bible's 66 books.",
+    "meta": "9th month (Chislev), day 25, for eight days",
+    "place": "Jerusalem",
+    "story": "John.10.22-39"
+   },
+   {
+    "t": "New Moon",
+    "ref": "Num.28.11",
+    "note": "The start of each month, marked with extra offerings and trumpets (Num 10:10). It is not listed in Leviticus 23, but is often named beside the Sabbath.",
+    "meta": "The first day of every month",
+    "story": "Num.28.11-15"
+   },
+   {
+    "t": "The Sabbath Year",
+    "ref": "Lev.25.4",
+    "note": "The land rests, the poor eat what grows by itself (Exod 23:11), and debts are released (Deut 15:1-2).",
+    "meta": "Every seventh year",
+    "story": "Lev.25.1-7"
+   },
+   {
+    "t": "The Jubilee",
+    "ref": "Lev.25.10",
+    "note": "Announced by trumpet on the Day of Atonement. Liberty is proclaimed, and family land goes back to its owners.",
+    "meta": "Every fiftieth year",
+    "story": "Lev.25.8-17"
    }
   ]
  },
@@ -3388,6 +3430,608 @@
     "t": "This do in remembrance",
     "ref": "Luke.22.19",
     "note": "Jesus gives the Passover meal new meaning in the Lord’s Supper."
+   }
+  ]
+ },
+ {
+  "id": "feasts-later",
+  "title": "The Feasts in Later Scripture",
+  "group": "Whole Bible",
+  "color": "#4d7c3a",
+  "summary": "Where each feast is kept, neglected or mentioned in the Bible after it was first given, feast by feast, from the wilderness to the New Testament letters.",
+  "note": "These are the main passages, not every verse. \"Probably,\" \"often linked\" and \"compare\" mark a connection the passage does not directly state. The first commands are in the list \"The Feasts of Israel.\"",
+  "items": [
+   {
+    "t": "Sabbath: a man gathers sticks",
+    "ref": "Num.15.32",
+    "note": "The Sabbath is broken in the wilderness, and the LORD himself gives the sentence.",
+    "story": "Num.15.32-36"
+   },
+   {
+    "t": "Sabbath: a call to delight in it",
+    "ref": "Isa.58.13",
+    "note": "Isaiah calls the Sabbath a delight, not a day for one's own business.",
+    "story": "Isa.58.13-14"
+   },
+   {
+    "t": "Sabbath: burdens at the gates",
+    "ref": "Jer.17.21",
+    "note": "Jeremiah stands in the gates and warns Judah to stop carrying loads on the Sabbath, or the city will burn.",
+    "place": "Jerusalem",
+    "lookup": "Jer.17.19",
+    "story": "Jer.17.19-27"
+   },
+   {
+    "t": "Sabbath: a sign, but profaned",
+    "ref": "Ezek.20.12",
+    "note": "Ezekiel looks back: the Sabbath was a sign between God and Israel, and Israel profaned it.",
+    "story": "Ezek.20.10-26"
+   },
+   {
+    "t": "Sabbath: Nehemiah shuts the gates",
+    "ref": "Neh.13.19",
+    "note": "After the exile, merchants sell on the Sabbath. Nehemiah closes the gates until it is over.",
+    "place": "Jerusalem",
+    "lookup": "Neh.13.19",
+    "story": "Neh.13.15-22"
+   },
+   {
+    "t": "Sabbath: Jesus in the synagogue",
+    "ref": "Luke.4.16",
+    "note": "Going to the synagogue on the Sabbath was his custom. Here he reads from Isaiah.",
+    "place": "Nazareth",
+    "lookup": "Luke.4.16",
+    "story": "Luke.4.16-30"
+   },
+   {
+    "t": "Sabbath: made for man",
+    "ref": "Mark.2.27",
+    "note": "Jesus answers his critics: the Son of Man is lord even of the Sabbath (2:28).",
+    "story": "Mark.2.23-3.6"
+   },
+   {
+    "t": "Sabbath: kept while Jesus lay in the tomb",
+    "ref": "Luke.23.56",
+    "note": "The women prepare spices, then rest on the Sabbath according to the commandment.",
+    "place": "Jerusalem",
+    "lookup": "Luke.23.28",
+    "story": "Luke.23.50-56"
+   },
+   {
+    "t": "Sabbath: Paul preaches in the synagogue",
+    "ref": "Acts.13.14",
+    "note": "Paul uses the Sabbath gathering to tell Jews and God-fearing Gentiles about Jesus, as he does in city after city (17:2; 18:4).",
+    "place": "Antioch",
+    "lookup": "Acts.13.14",
+    "story": "Acts.13.13-52"
+   },
+   {
+    "t": "Sabbath: a rest that remains",
+    "ref": "Heb.4.9",
+    "note": "The weekly day of rest points to the rest God's people still have to enter.",
+    "story": "Heb.4.1-11"
+   },
+   {
+    "t": "Passover: kept at Sinai",
+    "ref": "Num.9.5",
+    "note": "The first Passover after leaving Egypt. Those who were unclean or away on a journey may keep it a month later.",
+    "place": "Mount Sinai",
+    "lookup": "Num.9.1",
+    "story": "Num.9.1-14"
+   },
+   {
+    "t": "Passover: kept at Gilgal",
+    "ref": "Josh.5.10",
+    "note": "The first Passover in the promised land. The manna stops after they eat the produce of Canaan.",
+    "place": "Gilgal",
+    "lookup": "Josh.5.10",
+    "story": "Josh.5.10-12"
+   },
+   {
+    "t": "Passover: Hezekiah's great Passover",
+    "ref": "2Chr.30.15",
+    "note": "Kept a month late, with people invited from the northern tribes too. Nothing like it had been seen in Jerusalem since Solomon (30:26).",
+    "place": "Jerusalem",
+    "lookup": "2Chr.30.14",
+    "story": "2Chr.30.1-27"
+   },
+   {
+    "t": "Passover: Josiah's Passover",
+    "ref": "2Chr.35.1",
+    "note": "Kept after the Book of the Law was found. No Passover like it had been kept since the days of Samuel (35:18; 2 Kgs 23:21-23).",
+    "place": "Jerusalem",
+    "lookup": "2Chr.35.1",
+    "story": "2Chr.35.1-19"
+   },
+   {
+    "t": "Passover: kept after the exile",
+    "ref": "Ezra.6.19",
+    "note": "The returned exiles keep it soon after the second temple is finished.",
+    "place": "Jerusalem",
+    "lookup": "Ezra.6.18",
+    "story": "Ezra.6.19-22"
+   },
+   {
+    "t": "Passover: in Ezekiel's vision",
+    "ref": "Ezek.45.21",
+    "note": "Passover is among the feasts kept in Ezekiel's vision of a new temple.",
+    "story": "Ezek.45.18-25"
+   },
+   {
+    "t": "Passover: Jesus at twelve",
+    "ref": "Luke.2.41",
+    "note": "Jesus' family went up every year. At twelve he stays behind in the temple.",
+    "place": "Jerusalem",
+    "lookup": "Luke.2.41",
+    "story": "Luke.2.41-52"
+   },
+   {
+    "t": "Passover: Jesus clears the temple",
+    "ref": "John.2.13",
+    "note": "The first Passover of Jesus' ministry named in John. He speaks of the temple of his body, raised in three days.",
+    "place": "Jerusalem",
+    "lookup": "John.2.13",
+    "story": "John.2.13-25"
+   },
+   {
+    "t": "Passover: near when the 5,000 are fed",
+    "ref": "John.6.4",
+    "note": "The feast is close when Jesus feeds the crowd and then calls himself the bread of life (6:35).",
+    "place": "Sea of Galilee",
+    "lookup": "John.6.1",
+    "story": "John.6.1-15"
+   },
+   {
+    "t": "Passover: the last supper",
+    "ref": "Luke.22.15",
+    "note": "Jesus eats the Passover with his disciples and gives them the bread and the cup in remembrance of him.",
+    "place": "Jerusalem",
+    "lookup": "Luke.23.28",
+    "story": "Luke.22.7-23"
+   },
+   {
+    "t": "Passover: Jesus before Pilate",
+    "ref": "John.19.14",
+    "note": "John notes the season as Jesus is condemned. No bone of his was broken, like the Passover lamb (19:36; Exod 12:46).",
+    "place": "Jerusalem",
+    "lookup": "John.19.20",
+    "story": "John.19.1-16"
+   },
+   {
+    "t": "Passover: Peter in prison",
+    "ref": "Acts.12.4",
+    "note": "Herod plans to bring Peter out after the Passover. An angel frees him first.",
+    "place": "Jerusalem",
+    "lookup": "Acts.11.27",
+    "story": "Acts.12.1-19"
+   },
+   {
+    "t": "Passover: Christ our Passover lamb",
+    "ref": "1Cor.5.7",
+    "note": "Paul says plainly what the lamb pointed to: Christ has been sacrificed.",
+    "story": "1Cor.5.6-8"
+   },
+   {
+    "t": "Passover: Moses kept it by faith",
+    "ref": "Heb.11.28",
+    "note": "The Hall of Faith remembers the first Passover and the sprinkled blood.",
+    "story": "Heb.11.23-29"
+   },
+   {
+    "t": "Unleavened Bread: Hezekiah keeps it twice as long",
+    "ref": "2Chr.30.21",
+    "note": "Seven days of gladness, and then the whole assembly agrees to keep seven more (30:23).",
+    "place": "Jerusalem",
+    "lookup": "2Chr.30.21",
+    "story": "2Chr.30.21-27"
+   },
+   {
+    "t": "Unleavened Bread: in Josiah's day",
+    "ref": "2Chr.35.17",
+    "note": "Kept for seven days with the Passover, in the eighteenth year of Josiah (35:19).",
+    "place": "Jerusalem",
+    "lookup": "2Chr.35.18",
+    "story": "2Chr.35.16-19"
+   },
+   {
+    "t": "Unleavened Bread: kept with joy after the exile",
+    "ref": "Ezra.6.22",
+    "note": "The LORD had made them joyful and turned the heart of the king to help them.",
+    "place": "Jerusalem",
+    "lookup": "Ezra.6.18",
+    "story": "Ezra.6.19-22"
+   },
+   {
+    "t": "Unleavened Bread: the plot against Jesus",
+    "ref": "Mark.14.1",
+    "note": "Two days before the feast, the chief priests look for a way to arrest Jesus quietly.",
+    "place": "Jerusalem",
+    "lookup": "Mark.11.11",
+    "story": "Mark.14.1-11"
+   },
+   {
+    "t": "Unleavened Bread: Peter is arrested",
+    "ref": "Acts.12.3",
+    "note": "Herod has killed James and seizes Peter during these days.",
+    "place": "Jerusalem",
+    "lookup": "Acts.11.27",
+    "story": "Acts.12.1-5"
+   },
+   {
+    "t": "Unleavened Bread: Paul leaves Philippi",
+    "ref": "Acts.20.6",
+    "note": "Luke dates the voyage by the feast: they sail for Troas after the days of Unleavened Bread.",
+    "place": "Philippi",
+    "lookup": "Acts.20.6",
+    "story": "Acts.20.1-6"
+   },
+   {
+    "t": "Unleavened Bread: with sincerity and truth",
+    "ref": "1Cor.5.8",
+    "note": "Paul uses the feast as a picture of a life with the old leaven cleaned out.",
+    "story": "1Cor.5.6-8"
+   },
+   {
+    "t": "Firstfruits: the first grain of Canaan",
+    "ref": "Josh.5.11",
+    "note": "Israel eats the produce of the land the day after Passover. Often linked with Firstfruits (Lev 23:14), though the feast is not named.",
+    "place": "Gilgal",
+    "lookup": "Josh.5.10",
+    "story": "Josh.5.10-12"
+   },
+   {
+    "t": "Firstfruits: honor the LORD first",
+    "ref": "Prov.3.9",
+    "note": "The principle behind the feast: the first of the harvest belongs to God.",
+    "story": "Prov.3.9-10"
+   },
+   {
+    "t": "Firstfruits: brought in Hezekiah's day",
+    "ref": "2Chr.31.5",
+    "note": "The people bring firstfruits in heaps. This is the firstfruits offering in general, not the day of the sheaf.",
+    "place": "Jerusalem",
+    "lookup": "2Chr.31.4",
+    "story": "2Chr.31.2-10"
+   },
+   {
+    "t": "Firstfruits: Nehemiah's covenant",
+    "ref": "Neh.10.35",
+    "note": "The returned exiles promise to bring the firstfruits every year. Again, the offering in general.",
+    "place": "Jerusalem",
+    "lookup": "Neh.11.1",
+    "story": "Neh.10.32-39"
+   },
+   {
+    "t": "Firstfruits: Christ risen",
+    "ref": "1Cor.15.20",
+    "note": "His resurrection is the first sheaf, the promise of the full harvest at his coming (15:23).",
+    "story": "1Cor.15.20-28"
+   },
+   {
+    "t": "Firstfruits: the Spirit",
+    "ref": "Rom.8.23",
+    "note": "Christians have the firstfruits of the Spirit while they wait for the redemption of the body.",
+    "story": "Rom.8.18-25"
+   },
+   {
+    "t": "Firstfruits: God's people",
+    "ref": "Jas.1.18",
+    "note": "Those brought forth by the word of truth are a kind of firstfruits of his creatures (compare Rev 14:4).",
+    "story": "Jas.1.16-18"
+   },
+   {
+    "t": "Weeks: Asa's assembly",
+    "ref": "2Chr.15.10",
+    "note": "Judah renews the covenant in the third month, the month of Weeks. Probably held at this feast, though it is not named.",
+    "place": "Jerusalem",
+    "lookup": "2Chr.15.10",
+    "story": "2Chr.15.8-15"
+   },
+   {
+    "t": "Weeks: the day of Pentecost",
+    "ref": "Acts.2.1",
+    "note": "Fifty days after the Sabbath of Passover week, the Spirit comes, Peter preaches the risen Christ, and about 3,000 are baptized.",
+    "place": "Jerusalem",
+    "lookup": "Acts.2.5",
+    "story": "Acts.2.1-41"
+   },
+   {
+    "t": "Weeks: Paul hurries to Jerusalem",
+    "ref": "Acts.20.16",
+    "note": "He sails past Ephesus, hoping to be in Jerusalem by Pentecost.",
+    "place": "Miletus",
+    "lookup": "Acts.20.15",
+    "story": "Acts.20.13-16"
+   },
+   {
+    "t": "Weeks: Paul stays in Ephesus",
+    "ref": "1Cor.16.8",
+    "note": "He plans to stay until Pentecost, because a wide door for work has opened.",
+    "place": "Ephesus",
+    "lookup": "1Cor.16.8",
+    "story": "1Cor.16.5-9"
+   },
+   {
+    "t": "Trumpets: offerings begin again",
+    "ref": "Ezra.3.6",
+    "note": "The returned exiles start the burnt offerings on the first day of the seventh month, the date of Trumpets. The feast is not named.",
+    "place": "Jerusalem",
+    "lookup": "Ezra.3.1",
+    "story": "Ezra.3.1-6"
+   },
+   {
+    "t": "Trumpets: Ezra reads the Law",
+    "ref": "Neh.8.2",
+    "note": "On the first day of the seventh month the people weep at the Law, and are told to rejoice: the day is holy (8:9-10). The feast is not named.",
+    "place": "Jerusalem",
+    "lookup": "Neh.8.15",
+    "story": "Neh.8.1-12"
+   },
+   {
+    "t": "Trumpets: the last trumpet",
+    "ref": "1Cor.15.52",
+    "note": "Compare 1 Thess 4:16. The New Testament never names this feast, but a trumpet will sound when the dead are raised.",
+    "story": "1Cor.15.50-58"
+   },
+   {
+    "t": "Day of Atonement: opens the Jubilee",
+    "ref": "Lev.25.9",
+    "note": "The trumpet that announces the year of liberty sounds on this day. After Leviticus, no Old Testament story names this day as being kept.",
+    "story": "Lev.25.8-12"
+   },
+   {
+    "t": "Day of Atonement: the fast God chooses",
+    "ref": "Isa.58.5",
+    "note": "Isaiah rebukes fasting without justice. Often linked with this day, the one fast the Law commands, though he does not name it.",
+    "story": "Isa.58.1-12"
+   },
+   {
+    "t": "Day of Atonement: \"the Fast\"",
+    "ref": "Acts.27.9",
+    "note": "Luke dates Paul's voyage by it: the Fast was past, so it was autumn and dangerous to sail.",
+    "place": "Fair Havens",
+    "lookup": "Acts.27.8",
+    "story": "Acts.27.9-12"
+   },
+   {
+    "t": "Day of Atonement: once a year, with blood",
+    "ref": "Heb.9.7",
+    "note": "Hebrews explains the day: the way into the holy places was not yet open. Christ entered with his own blood.",
+    "story": "Heb.9.1-14"
+   },
+   {
+    "t": "Day of Atonement: a yearly reminder",
+    "ref": "Heb.10.3",
+    "note": "The sacrifices were repeated because they could not take away sins. Christ offered one sacrifice for all time.",
+    "story": "Heb.10.1-14"
+   },
+   {
+    "t": "Booths: the Law read aloud",
+    "ref": "Deut.31.10",
+    "note": "Moses commands that the whole Law be read to everyone at this feast every seventh year.",
+    "story": "Deut.31.9-13"
+   },
+   {
+    "t": "Booths: the yearly feast at Shiloh",
+    "ref": "Judg.21.19",
+    "note": "A yearly feast of the LORD with dancing near the vineyards. Often linked with Booths, though it is not named.",
+    "place": "Shiloh",
+    "lookup": "Judg.21.19",
+    "story": "Judg.21.16-24"
+   },
+   {
+    "t": "Booths: Solomon's temple dedicated",
+    "ref": "1Kgs.8.2",
+    "note": "The ark is brought in at the feast in the seventh month. They celebrate for two weeks (8:65; 2 Chr 7:8-10).",
+    "place": "Jerusalem",
+    "lookup": "1Kgs.8.1",
+    "story": "1Kgs.8.1-66"
+   },
+   {
+    "t": "Booths: Jeroboam's imitation",
+    "ref": "1Kgs.12.32",
+    "note": "He invents a feast like Judah's in the eighth month, a month he chose himself, to keep Israel away from Jerusalem.",
+    "place": "Bethel",
+    "lookup": "1Kgs.12.32",
+    "story": "1Kgs.12.25-33"
+   },
+   {
+    "t": "Booths: kept before the temple is rebuilt",
+    "ref": "Ezra.3.4",
+    "note": "With only an altar standing, the returned exiles keep the feast as it is written.",
+    "place": "Jerusalem",
+    "lookup": "Ezra.3.1",
+    "story": "Ezra.3.1-6"
+   },
+   {
+    "t": "Booths: Haggai speaks at the feast",
+    "ref": "Hag.2.1",
+    "note": "His message comes on the twenty-first day of the seventh month, the seventh day of Booths: the new house will have greater glory.",
+    "place": "Jerusalem",
+    "lookup": "Hag.1.1",
+    "story": "Hag.2.1-9"
+   },
+   {
+    "t": "Booths: kept in Nehemiah's day",
+    "ref": "Neh.8.17",
+    "note": "They find the command in the Law and build shelters on roofs and in courts. It had not been done like this since Joshua.",
+    "place": "Jerusalem",
+    "lookup": "Neh.8.15",
+    "story": "Neh.8.13-18"
+   },
+   {
+    "t": "Booths: in Ezekiel's vision",
+    "ref": "Ezek.45.25",
+    "note": "The seven-day feast that begins on the fifteenth of the seventh month, though it is not named.",
+    "story": "Ezek.45.21-25"
+   },
+   {
+    "t": "Booths: the nations come to worship",
+    "ref": "Zech.14.16",
+    "note": "Zechariah sees the survivors of the nations going up year after year to worship the King and keep Booths.",
+    "place": "Jerusalem",
+    "lookup": "Zech.14.16",
+    "story": "Zech.14.16-21"
+   },
+   {
+    "t": "Booths: Jesus goes up quietly",
+    "ref": "John.7.2",
+    "note": "His brothers urge him to show himself. He goes up in private, then teaches in the temple in the middle of the feast.",
+    "place": "Jerusalem",
+    "lookup": "John.7.25",
+    "story": "John.7.1-31"
+   },
+   {
+    "t": "Booths: \"If anyone thirsts\"",
+    "ref": "John.7.37",
+    "note": "On the last day of the feast Jesus promises living water, which John explains as the Spirit (7:39).",
+    "place": "Jerusalem",
+    "lookup": "John.7.25",
+    "story": "John.7.37-52"
+   },
+   {
+    "t": "Purim: confirmed by Esther",
+    "ref": "Esth.9.29",
+    "note": "A second letter confirms the feast for every generation. The Bible does not mention Purim again by name.",
+    "place": "Susa",
+    "lookup": "Esth.9.18",
+    "story": "Esth.9.29-32"
+   },
+   {
+    "t": "Dedication: Jesus in Solomon's Portico",
+    "ref": "John.10.23",
+    "note": "The Bible names this feast only here. Asked if he is the Christ, Jesus answers, “I and the Father are one” (10:30).",
+    "place": "Jerusalem",
+    "lookup": "John.10.22",
+    "story": "John.10.22-39"
+   },
+   {
+    "t": "New Moon: Saul's table",
+    "ref": "1Sam.20.5",
+    "note": "David's empty seat at the new moon meal shows Jonathan that Saul means to kill him.",
+    "story": "1Sam.20.1-34"
+   },
+   {
+    "t": "New Moon: a day to visit a prophet",
+    "ref": "2Kgs.4.23",
+    "note": "The Shunammite's husband wonders why she would go to Elisha when it is neither new moon nor Sabbath.",
+    "place": "Shunem",
+    "lookup": "2Kgs.4.8",
+    "story": "2Kgs.4.18-37"
+   },
+   {
+    "t": "New Moon: sung in the Psalms",
+    "ref": "Ps.81.3",
+    "note": "The trumpet sounds at the new moon and at the full moon, on the feast day.",
+    "story": "Ps.81.1-5"
+   },
+   {
+    "t": "New Moon: merchants in a hurry",
+    "ref": "Amos.8.5",
+    "note": "Traders can't wait for the new moon and the Sabbath to end so they can cheat the poor again.",
+    "story": "Amos.8.4-10"
+   },
+   {
+    "t": "New Moon: in Ezekiel's vision",
+    "ref": "Ezek.46.1",
+    "note": "The inner east gate is opened on the Sabbath and on the new moon.",
+    "story": "Ezek.46.1-8"
+   },
+   {
+    "t": "Sabbath Year: the land gets its rest",
+    "ref": "2Chr.36.21",
+    "note": "During the exile the land enjoys the Sabbaths it had missed (Lev 26:34-35).",
+    "story": "2Chr.36.17-21"
+   },
+   {
+    "t": "Sabbath Year: slaves freed, then taken back",
+    "ref": "Jer.34.14",
+    "note": "Judah breaks the related law that a Hebrew slave goes free in the seventh year (Deut 15:12), and Jeremiah announces judgment.",
+    "place": "Jerusalem",
+    "lookup": "Jer.34.8",
+    "story": "Jer.34.8-22"
+   },
+   {
+    "t": "Sabbath Year: promised again",
+    "ref": "Neh.10.31",
+    "note": "The returned exiles bind themselves to let the land rest and to cancel debts in the seventh year.",
+    "place": "Jerusalem",
+    "lookup": "Neh.11.1",
+    "story": "Neh.10.28-31"
+   },
+   {
+    "t": "Jubilee: Zelophehad's daughters",
+    "ref": "Num.36.4",
+    "note": "The tribe of Manasseh asks what will happen to family land at the Jubilee. No Jubilee is ever described being kept.",
+    "story": "Num.36.1-12"
+   },
+   {
+    "t": "Jubilee: in Ezekiel's vision",
+    "ref": "Ezek.46.17",
+    "note": "Land the prince gives to a servant returns to him in the year of liberty.",
+    "story": "Ezek.46.16-18"
+   },
+   {
+    "t": "Jubilee: the year of the LORD's favor",
+    "ref": "Luke.4.19",
+    "note": "Jesus reads Isaiah 61:1-2, liberty to the captives, and says it is fulfilled today. Often linked with the Jubilee, though it is not named.",
+    "place": "Nazareth",
+    "lookup": "Luke.4.16",
+    "story": "Luke.4.16-21"
+   },
+   {
+    "t": "All the feasts: kept by Solomon",
+    "ref": "2Chr.8.13",
+    "note": "Sabbaths, new moons, Unleavened Bread, Weeks and Booths together. This is the only time the Old Testament history books name the Feast of Weeks.",
+    "place": "Jerusalem",
+    "lookup": "2Chr.8.6",
+    "story": "2Chr.8.12-16"
+   },
+   {
+    "t": "All the feasts: hated when hearts are false",
+    "ref": "Isa.1.14",
+    "note": "God is weary of feasts kept by people whose hands are full of blood. Amos says the same (Amos 5:21-24).",
+    "story": "Isa.1.10-20"
+   },
+   {
+    "t": "All the feasts: brought to an end",
+    "ref": "Hos.2.11",
+    "note": "The LORD will stop the feasts, new moons and Sabbaths of unfaithful Israel.",
+    "story": "Hos.2.9-13"
+   },
+   {
+    "t": "All the feasts: Judah told to keep them",
+    "ref": "Nah.1.15",
+    "note": "Good news of Assyria's fall: Judah may keep its feasts in peace.",
+    "story": "Nah.1.12-15"
+   },
+   {
+    "t": "All the feasts: empty roads to Zion",
+    "ref": "Lam.1.4",
+    "note": "After Jerusalem falls, no one comes to the feasts (compare 2:6).",
+    "place": "Zion",
+    "lookup": "Lam.1.4",
+    "story": "Lam.1.1-7"
+   },
+   {
+    "t": "All the feasts: an unnamed feast",
+    "ref": "John.5.1",
+    "note": "Jesus goes up to Jerusalem and heals at the pool of Bethesda. John does not say which feast it was.",
+    "place": "Jerusalem",
+    "lookup": "John.5.1",
+    "story": "John.5.1-18"
+   },
+   {
+    "t": "All the feasts: observing days and seasons",
+    "ref": "Gal.4.10",
+    "note": "Paul fears for Christians who are turning back to days, months, seasons and years.",
+    "story": "Gal.4.8-11"
+   },
+   {
+    "t": "All the feasts: a shadow of Christ",
+    "ref": "Col.2.16",
+    "note": "No one is to judge Christians over a feast, a new moon or a Sabbath. These are a shadow; the substance belongs to Christ.",
+    "story": "Col.2.16-17"
    }
   ]
  },

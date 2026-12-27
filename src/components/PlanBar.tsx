@@ -3,6 +3,7 @@
  * open them), and one button that moves you on: the next chapter, the next step, or, once the day is done,
  * the next day. "‹ Plan" goes back to the plan's page.
  */
+import { useEffect, useRef } from 'react';
 import type { Plan } from '../data/plans';
 import { daysDone, isTicked, nextDay, passageLabel, setDayDone, stepItem, stepLabel, type Progress } from '../lib/plans';
 
@@ -21,6 +22,13 @@ interface Props {
 
 export default function PlanBar({ plan, day, step, progress, at, onStep, onNextChapter, onOpenPlan, onClose }: Props) {
   const d = plan.days[day];
+  // on a phone a long day's steps scroll inside the bar (see styles.css): keep the current one in view
+  const stepsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = stepsRef.current;
+    const on = box?.querySelector<HTMLElement>('.on');
+    if (box && on) box.scrollTop += on.getBoundingClientRect().top - box.getBoundingClientRect().top - 27;
+  }, [plan.id, day, step]);
   if (!d) return null;
   const s = d.steps[step];
   const dayDone = daysDone(progress).has(day);
@@ -61,7 +69,7 @@ export default function PlanBar({ plan, day, step, progress, at, onStep, onNextC
         </p>
       )}
       {d.steps.length > 1 && (
-        <div className="plan-bar-steps">
+        <div className="plan-bar-steps" ref={stepsRef}>
           {d.steps.map((x, i) => (
             <button
               key={i}

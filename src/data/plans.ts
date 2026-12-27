@@ -123,6 +123,50 @@ const listDays = (ids: string[]) =>
     return perItem(l.items.map((_, i) => i), 1, (i) => ({ k: 'item', list: id, i }), (i) => l.items[i].t);
   });
 
+/** Where a feast was first commanded, when that is outside the Leviticus 23 passage its list item opens. */
+const FEAST_ORIGINS: Record<string, string> = {
+  Sabbath: 'Exod.20.8',
+  Passover: 'Exod.12.3',
+  'Unleavened Bread': 'Exod.12.17',
+  Weeks: 'Exod.34.22',
+  'Day of Atonement': 'Lev.16.29',
+  Purim: 'Esth.9.20',
+};
+
+/**
+ * The feasts, one at a time: how each was given ("feasts"), then where it's kept or mentioned later
+ * ("feasts-later", whose titles start with the feast's name: "Passover: kept at Gilgal"). A feast with many
+ * later passages takes two days, Old Testament then New.
+ */
+function feastDays(): PlanDay[] {
+  const later = list('feasts-later').items.map((it, i) => ({
+    feast: it.t.split(':')[0],
+    nt: BOOKS.findIndex((b) => b.osis === it.ref.split('.')[0]) >= 39,
+    step: { k: 'item', list: 'feasts-later', i } as PlanStep,
+  }));
+  const days = (title: string, first: PlanStep[], items: typeof later): PlanDay[] => {
+    const ot = items.filter((x) => !x.nt);
+    const nt = items.filter((x) => x.nt);
+    if (items.length <= 8 || !ot.length || !nt.length) return [{ title, steps: [...first, ...items.map((x) => x.step)] }];
+    return [
+      { title: `${title}: Old Testament`, steps: [...first, ...ot.map((x) => x.step)] },
+      { title: `${title}: New Testament`, steps: nt.map((x) => x.step) },
+    ];
+  };
+  return [
+    ...list('feasts').items.flatMap((it, i) => {
+      const name = it.t.replace(/^The | \(.*$/g, '');
+      const origin = FEAST_ORIGINS[name];
+      return days(
+        it.t,
+        [...(origin ? [{ k: 'verse' as const, ref: origin }] : []), { k: 'item', list: 'feasts', i }],
+        later.filter((x) => x.feast === name),
+      );
+    }),
+    ...days('All the feasts together', [], later.filter((x) => x.feast === 'All the feasts')),
+  ];
+}
+
 // ---------------------------------------------------------------- the plans
 
 /** The Bible in history order: each period's chapters, in the order of the 17 periods. */
@@ -368,6 +412,15 @@ function makePlans(): Plan[] {
       summary,
       days: listDays(ids),
     })),
+    {
+      id: 'feasts-plan',
+      title: 'The feasts of the Bible',
+      group: 'Study lists',
+      color: list('feasts').color,
+      summary:
+        'One feast at a time: how God gave it and what it remembered, then where it was kept or mentioned later, from the wilderness to the New Testament letters.',
+      days: feastDays(),
+    },
 
     // ---- Around the app
     {
