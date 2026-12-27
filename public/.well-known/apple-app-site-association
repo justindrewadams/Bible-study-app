@@ -1,8 +1,21 @@
 {
   "applinks": {
-    "details": []
+    "details": [
+      {
+        "appIDs": [
+          "UFN9R499DN.com.ancientpathfinder.app"
+        ],
+        "components": [
+          {
+            "/": "/*"
+          }
+        ]
+      }
+    ]
   },
   "webcredentials": {
-    "apps": []
+    "apps": [
+      "UFN9R499DN.com.ancientpathfinder.app"
+    ]
   }
 }
