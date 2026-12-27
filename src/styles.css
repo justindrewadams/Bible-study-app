@@ -430,6 +430,11 @@ a {
   flex: 1;
 }
 
+/* tiles overlap by 1px (lib/mapTiles.ts): draw one over the other instead of adding their colors together */
+.leaflet-container.leaflet-container img.leaflet-tile {
+  mix-blend-mode: normal;
+}
+
 .leaflet-container {
   font-family: var(--sans);
 }

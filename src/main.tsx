@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import './styles.css';
 import App from './App';
+import './lib/mapTiles';
 
 // A small map taken off the page in the middle of a zoom (a lesson step closed or moved) still finishes the zoom a
 // moment later, and Leaflet then fails on the missing map. Skip that last step for a map that is gone.
