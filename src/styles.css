@@ -11588,3 +11588,11 @@ button.hd-person:hover {
   font-weight: 700;
   cursor: pointer;
 }
+
+/* a study plan day with many steps (the feasts): on phones they scroll in about three rows, leaving room to read */
+@media (max-width: 860px) {
+  .plan-bar-steps {
+    max-height: 92px;
+    overflow-y: auto;
+  }
+}

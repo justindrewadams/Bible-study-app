@@ -135,7 +135,7 @@ const RAW: Omit<Period, 'n'>[] = [
   },
   {
     id: 'wilderness',
-    lists: ['commandments', 'feasts', 'shadows-of-christ'],
+    lists: ['commandments', 'feasts', 'feasts-later', 'shadows-of-christ'],
     name: 'Wandering in the Wilderness',
     dates: '1446 – 1406 BC',
     color: '#c2873b',
@@ -255,7 +255,7 @@ const RAW: Omit<Period, 'n'>[] = [
   },
   {
     id: 'judah-alone',
-    lists: ['kings-judah', 'prophets', 'habakkuk-woes'],
+    lists: ['kings-judah', 'prophets', 'habakkuk-woes', 'feasts-later'],
     name: 'Judah Alone',
     dates: '722 – 586 BC',
     color: '#b8860b',
@@ -305,7 +305,7 @@ const RAW: Omit<Period, 'n'>[] = [
   },
   {
     id: 'return',
-    lists: ['prophets', 'zechariah-visions'],
+    lists: ['prophets', 'zechariah-visions', 'feasts-later'],
     name: 'Return from Captivity',
     dates: '536 – c. 430 BC',
     color: '#2a9d8f',
@@ -346,7 +346,7 @@ const RAW: Omit<Period, 'n'>[] = [
   },
   {
     id: 'life-of-christ',
-    lists: ['apostles', 'miracles', 'signs-john', 'parables', 'i-am', 'beatitudes', 'cross', 'baptisms', 'women'],
+    lists: ['apostles', 'miracles', 'signs-john', 'parables', 'i-am', 'beatitudes', 'cross', 'baptisms', 'women', 'feasts-later'],
     name: 'Life of Christ',
     dates: 'c. 5 BC – AD 30',
     color: '#1d4e89',
