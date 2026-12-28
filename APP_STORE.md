@@ -8,8 +8,7 @@ contact email) must be on `main` before submitting, because Apple opens those li
 - **Name:** Ancient Pathfinder
 - **Subtitle:** `Bible study with living maps`
 - **Primary category:** Reference. **Secondary:** Education
-- **Content rights:** the app shows third-party content. Answer that you have the rights **after** Crossway and
-  API.Bible confirm (emails below).
+- **Content rights:** the app shows third-party content, and you have the rights to use it (see "Bible text rights" below).
 - **Price:** Free, no in-app purchases
 - **Privacy Policy URL:** `https://ancientpathfinder.com/#privacy`
 - **EU trader status:** your own legal declaration. The app is free, with no ads or donations; Apple's page explains
@@ -83,9 +82,11 @@ the World English Bible, which is public domain.
 | Photos or Videos | pictures added to a lesson | App Functionality | Yes |
 | Other User Content | notes, notebooks, lessons, saved verses, plan progress | App Functionality | Yes |
 | Product Interaction | API.Bible's count of chapter views (NASB, CSB, NKJV) | Analytics | No |
+| Device ID | the random ID API.Bible's counter gives each device | Analytics | No |
 
-Location is **not** collected: Near me works it out on the phone. The last row relies on API.Bible describing its count
-as anonymous; the email below asks them to confirm.
+Location is **not** collected: Near me works it out on the phone. The last two rows come from
+API.Bible's own description of its counter (docs.api.bible/guides/fair-use): a random device ID that lasts, a session ID and
+the chapter viewed. The app never sends it the optional user ID.
 
 ## Age rating
 
@@ -129,39 +130,13 @@ support@ancientpathfinder.com
 
 **Release:** choose **Manually release this version**.
 
-## License emails
+## Bible text rights
 
-Send these from an address you read, and keep the replies.
+Checked 28 December 2026; the owner decided not to write to the publishers first.
 
-**To Crossway** (use the contact details on your ESV API account page, api.esv.org)
-
-```
-Subject: ESV API: may my free website's iPhone app use it too?
-
-Hello,
-
-I run Ancient Pathfinder (https://ancientpathfinder.com), a free, non-commercial Bible study site that displays the ESV through your API. It has no ads, fees or donations.
-
-I would like to offer the same site as a free iPhone and iPad app in Apple's App Store, and later on Google Play. The app opens the website in an app window, so the ESV text comes through the same API key and follows the same limits, with your copyright notice and a link to ESV.org. No ESV text is stored in the app.
-
-Does my current API access cover this, or do I need anything further from you? Apple asks me to confirm that I have the rights to the content.
-
-Thank you,
-```
-
-**To API.Bible** (support@api.bible)
-
-```
-Subject: Starter plan: may my free website's iPhone app use it too?
-
-Hello,
-
-I run Ancient Pathfinder (https://ancientpathfinder.com), a free, non-commercial Bible study site on your Starter plan. It displays the NASB 1995, CSB and NKJV, with no ads, fees or donations.
-
-I would like to offer the same site as a free iPhone and iPad app in Apple's App Store, and later on Google Play. The app opens the website in an app window, so it uses the same key, copyright notices and FUMS reporting.
-
-1. Does my plan, including all three translations, cover the store apps?
-2. Apple asks what data an app collects. What does the FUMS script collect, and is any of it linked to a person or device?
-
-Thank you,
-```
+- **ESV:** Crossway's API page (api.esv.org) says use in mobile apps "is permitted without formal permission, provided all
+  general conditions stated above are met": non-commercial, its copyright notice, and at most 500 verses or half a book.
+- **NASB 1995, CSB, NKJV:** API.Bible's licensing page (docs.api.bible/quick-start/licensing-and-access) gives "a personal
+  study app with no ads" as an example of non-commercial use, and its docs refer to apps from the App Store and Google Play.
+  The NKJV stays limited to under 5,000 users a month, counting the app and the website together.
+- **Everything else** is public domain or openly licensed, credited under Sources & licenses.

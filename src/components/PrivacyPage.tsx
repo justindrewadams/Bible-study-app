@@ -120,8 +120,12 @@ export default function PrivacyPage({ onClose }: { onClose: () => void }) {
           </li>
           <li>
             The rest of the app works as before: GitHub Pages hosts the website; Bible text comes from Crossway (ESV),
-            API.Bible (NASB 1995, CSB, NKJV, which counts anonymous views for its publishers) and bible-api.com; maps from
+            API.Bible (NASB 1995, CSB, NKJV) and bible-api.com; maps from
             Esri and OpenStreetMap; place histories from Wikipedia. See “Sources & licenses” (⚙) for details.
+          </li>
+          <li>
+            When you read the NASB 1995, CSB or NKJV, <strong>API.Bible</strong> counts which chapters are viewed, for the
+            publishers. It gives your device a random ID to do this. We never send it your name, username or email.
           </li>
         </ul>
 

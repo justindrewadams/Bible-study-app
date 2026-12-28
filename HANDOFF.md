@@ -425,6 +425,8 @@ Checks (Node 22.6+): `npm run check:hymns` and `npm run check:nations` validate 
     namespace (relay/README.md).
   - The relay refuses localhost, so these translations can only be checked on the live site; locally the app
     falls back to the WEB with a notice.
+- **Store apps** (checked 28 Dec 2026): both providers' published terms allow non-commercial mobile apps; sources in
+  `APP_STORE.md`, "Bible text rights".
 - LSB and HCSB are **not** allowed until the owner gets permission. `OPEN_TRANSLATIONS` in `bible.ts` is the hook
   for freely licensed texts.
 - **“About this book” (Dec 2026, owner's request):** the "ⓘ About" button beside Hymns opens `BookIntroPanel.tsx`: writer,
