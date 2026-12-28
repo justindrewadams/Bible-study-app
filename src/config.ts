@@ -30,8 +30,9 @@ export const ACCOUNTS_ENABLED: boolean = ACCOUNTS_LIVE || !!import.meta.env.VITE
 /** Cloudflare Turnstile site key (public, not a secret): the "verify you are human" check on account forms. */
 export const TURNSTILE_SITE_KEY: string = import.meta.env.VITE_TURNSTILE_SITE_KEY || '0x4AAAAAAGRIH1-lTnR2HV_S';
 
-/** An email address for privacy questions, shown on the Privacy & terms page. Empty = not shown. */
-export const PRIVACY_CONTACT = '';
+/** The public contact address (Cloudflare Email Routing forwards it to the owner), shown on the Privacy & terms page.
+ *  Also written in public/support/index.html. Empty = not shown. */
+export const PRIVACY_CONTACT = 'support@ancientpathfinder.com';
 
 /**
  * Notes and notebooks (accounts Stage 2). Turn on once the account service has been re-pasted with the notes

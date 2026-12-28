@@ -15,8 +15,9 @@ for (const p of prints) {
 mkdirSync('public/.well-known', { recursive: true });
 const appID = `${team}.${cfg.appId}`;
 const apple = {
-  // links to the site open in the app when it's installed (lib/applinks.ts sends them to the right page)
-  applinks: { details: team ? [{ appIDs: [appID], components: [{ '/': '/*' }] }] : [] },
+  // links to the site open in the app when it's installed (lib/applinks.ts sends them to the right page);
+  // the support page is a separate page, so it stays in the browser
+  applinks: { details: team ? [{ appIDs: [appID], components: [{ '/': '/support/*', exclude: true }, { '/': '/*' }] }] : [] },
   webcredentials: { apps: team ? [appID] : [] },
 };
 writeFileSync('public/.well-known/apple-app-site-association', JSON.stringify(apple, null, 2) + '\n');

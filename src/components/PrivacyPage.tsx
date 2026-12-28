@@ -4,7 +4,7 @@
  */
 import { PRIVACY_CONTACT } from '../config';
 
-const UPDATED = '3 December 2026';
+const UPDATED = '28 December 2026';
 
 export default function PrivacyPage({ onClose }: { onClose: () => void }) {
   return (
@@ -177,7 +177,8 @@ export default function PrivacyPage({ onClose }: { onClose: () => void }) {
           </li>
           {PRIVACY_CONTACT && (
             <li>
-              <strong>Questions:</strong> write to <a href={`mailto:${PRIVACY_CONTACT}`}>{PRIVACY_CONTACT}</a>.
+              <strong>Questions:</strong> write to <a href={`mailto:${PRIVACY_CONTACT}`}>{PRIVACY_CONTACT}</a>, or see the{' '}
+              <a href="./support/">support page</a>. If you email us, we use your address and message only to answer you.
             </li>
           )}
         </ul>

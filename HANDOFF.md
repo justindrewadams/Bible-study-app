@@ -202,7 +202,8 @@ possible version": keep it that way.
   and lessons (Stages 2–4) must follow the same rule: references, and the person's own words; warn on pasted
   licensed text. The terms on the Privacy page already say so.
 - **Privacy page** (`PrivacyPage.tsx`) must stay true to what the service does; update its date when changed.
-  `PRIVACY_CONTACT` in `config.ts` (empty = hidden) is for a contact address once the owner picks one.
+  `PRIVACY_CONTACT` in `config.ts` is `support@ancientpathfinder.com` (28 Dec 2026): Cloudflare Email Routing forwards it
+  to the owner. The support page the App Store asks for is `public/support/index.html` (/support/), with the same address.
 - **Testing locally:** wrangler 4 needs Node ≥ 22.12 (22.21.1 worked). `wrangler dev` with `DEV=1` (localhost only)
   writes emails to `GET /dev/outbox`. Build the app with `VITE_ACCOUNTS_URL=http://localhost:8787` and Turnstile's
   test site key `1x00000000000000000000AA`. Rate limits persist in the local D1: clear with `DELETE FROM rate`.

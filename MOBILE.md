@@ -52,6 +52,9 @@ npm run mobile:ios       # Mac only: opens Xcode (from the Mac App Store), pick 
 
 ### Apple App Store (needs a Mac with Xcode)
 
+**Status (28 Dec 2026):** version 1.0 build 1 is on TestFlight. The listing text, privacy answers and review notes are in
+[APP_STORE.md](APP_STORE.md).
+
 1. Join the Apple Developer Program: <https://developer.apple.com/programs/> ($99 a year).
 2. In Xcode open `ios/App/App.xcodeproj`, select the **App** target → **Signing & Capabilities**, and choose your team.
 3. **Product → Archive**, then **Distribute App → App Store Connect**.
