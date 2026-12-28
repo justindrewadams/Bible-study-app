@@ -193,13 +193,15 @@ export default function LessonEditor({ note, onStart, onOpenRef, onDeleted }: Pr
     if (!dirty.current) return true;
     const p = saveNow();
     inFlight.current = p;
+    let ok: boolean;
     try {
-      const ok = await p;
-      // something changed while it saved: save that too
-      return ok && dirty.current ? await save() : ok;
+      ok = await p;
     } finally {
+      // cleared before saving again: a save that waited for itself here would freeze the page
       if (inFlight.current === p) inFlight.current = null;
     }
+    // something changed while it saved: save that too
+    return ok && dirty.current ? save() : ok;
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
