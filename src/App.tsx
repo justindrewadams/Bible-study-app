@@ -1719,9 +1719,9 @@ export default function App() {
                 onSaveCopy={async () => {
                   await saveSharedCopy();
                 }}
-                onRemoved={() => {
+                onRemoved={(message) => {
                   closeLesson();
-                  setLessonMsg('The shared lesson was removed; its link no longer works.');
+                  setLessonMsg(message ?? 'The shared lesson was removed; its link no longer works.');
                 }}
               />
             </div>

@@ -63,7 +63,8 @@ interface Props {
   signedIn: boolean;
   isAdmin: boolean;
   onSaveCopy: () => Promise<void>;
-  onRemoved: () => void;
+  /** an administrator took it down (with what to say, if not the usual) */
+  onRemoved: (message?: string) => void;
 }
 
 const nice = (t: Translation) => (t.code === 'NASB1995' ? 'NASB 1995' : t.code.toUpperCase());
@@ -1037,6 +1038,22 @@ export default function LessonPage(props: Props) {
                     }}
                   >
                     Remove (administrator)
+                  </button>
+                )}
+                {props.isAdmin && (
+                  <button
+                    className="link-button notes-danger"
+                    onClick={async () => {
+                      if (!confirm('Turn off sharing for the person who made this lesson? Every link they have shared stops working, and they can’t share again until you turn it back on from your account page. They keep their lessons and account.')) return;
+                      try {
+                        const r = await api<{ username: string }>('/shared/block', { id: lesson.id });
+                        props.onRemoved(`Sharing is now off for “${r.username}”, and their links no longer work. You can turn it back on from your account page.`);
+                      } catch (e) {
+                        setMsg(e instanceof Error ? e.message : 'Couldn’t turn off sharing.');
+                      }
+                    }}
+                  >
+                    Turn off this person’s sharing (administrator)
                   </button>
                 )}
               </div>

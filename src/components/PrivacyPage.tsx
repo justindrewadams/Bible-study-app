@@ -144,7 +144,7 @@ export default function PrivacyPage({ onClose }: { onClose: () => void }) {
           </li>
           <li>
             Anyone can report a shared lesson. The report (the link and any reason given) is emailed to the site's
-            administrators, who may take the lesson's link down. The person reporting doesn't need an account, and their
+            administrators, who may take the lesson's link down or turn off sharing for the account that shared it. The person reporting doesn't need an account, and their
             internet address isn't kept.
           </li>
         </ul>

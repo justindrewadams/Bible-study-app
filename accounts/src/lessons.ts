@@ -7,10 +7,11 @@
  * a lesson uses are included for viewers.
  *
  * Because anyone with an account may share, readers can report a lesson (an email goes to the site's
- * administrators, the usernames in ADMIN_USERNAMES), and administrators can take any shared lesson down.
+ * administrators, the usernames in ADMIN_USERNAMES), and administrators can take any shared lesson down
+ * or turn off sharing for the account that shared it (table share_blocks).
  */
 import { decryptEmail, decryptText, randomToken } from './crypto';
-import { clientIP, HttpError, isAdmin, limit, mail, now, requireUser, str, turnstile, type Route } from './worker';
+import { clientIP, HttpError, isAdmin, limit, mail, now, requireUser, str, turnstile, type Ctx, type Route } from './worker';
 
 const SHARE_RE = /^[A-Za-z0-9_-]{22}$/;
 
@@ -20,6 +21,26 @@ interface ShareRow {
   note_id: string;
   show_name: number;
   created_at: number;
+}
+
+/** The share_blocks table is added by hand (schema.sql). Until it exists nobody is blocked, and sharing keeps working. */
+const noTable = (e: unknown) => /no such table/i.test(String((e as Error)?.message ?? e));
+
+/** When an administrator turned off sharing for this account (seconds), or null. */
+export async function sharingOffSince(ctx: Ctx, userId: string): Promise<number | null> {
+  try {
+    const r = await ctx.env.DB.prepare('SELECT created_at FROM share_blocks WHERE user_id = ?').bind(userId).first<{ created_at: number }>();
+    return r?.created_at ?? null;
+  } catch (e) {
+    if (noTable(e)) return null;
+    throw e;
+  }
+}
+
+async function requireAdmin(ctx: Ctx) {
+  const s = await requireUser(ctx);
+  if (!isAdmin(ctx, s.user.username)) throw new HttpError(403, 'Only administrators can do this.');
+  return s;
 }
 
 export const LESSON_ROUTES: Record<string, Route> = {
@@ -36,6 +57,8 @@ export const LESSON_ROUTES: Record<string, Route> = {
   'POST /lessons/share': async (ctx, body) => {
     const s = await requireUser(ctx);
     await limit(ctx, 'share', s.user.id, 60, 3600);
+    if ((await sharingOffSince(ctx, s.user.id)) != null)
+      throw new HttpError(403, 'Sharing is turned off for this account. Questions? Write to support@ancientpathfinder.com.', 'sharing-off');
     const noteId = str(body, 'noteId', 40);
     const showName = body.showName === true ? 1 : 0;
     const db = ctx.env.DB;
@@ -121,7 +144,7 @@ export const LESSON_ROUTES: Record<string, Route> = {
       mail(ctx, {
         to: await decryptEmail(ctx.keys, a.email_enc),
         subject: 'A shared lesson was reported on Ancient Pathfinder',
-        text: `A reader reported a shared lesson.\n\nLesson: ${ctx.site}/#lesson/${id}\nReason given: ${reason || '(none)'}\n\nTo look at it, open the link while signed in as an administrator; a "Remove" button appears on the lesson, which stops the link working. The person who shared it can share it again only by making a new link.`,
+        text: `A reader reported a shared lesson.\n\nLesson: ${ctx.site}/#lesson/${id}\nReason given: ${reason || '(none)'}\n\nTo look at it, open the link while signed in as an administrator; a "Remove" button appears on the lesson, which stops the link working. "Turn off this person's sharing" removes every link they have shared and stops them making new ones; you can turn it back on from your account page.`,
       });
     }
     return { ok: true };
@@ -129,9 +152,53 @@ export const LESSON_ROUTES: Record<string, Route> = {
 
   /** Administrators: take a shared lesson down (the link stops working; the owner keeps their lesson). */
   'POST /shared/remove': async (ctx, body) => {
-    const s = await requireUser(ctx);
-    if (!isAdmin(ctx, s.user.username)) throw new HttpError(403, 'Only administrators can do this.');
+    await requireAdmin(ctx);
     await ctx.env.DB.prepare('DELETE FROM shares WHERE id = ?').bind(str(body, 'id', 30)).run();
+    return { ok: true };
+  },
+
+  /** Administrators: turn off sharing for the account behind a shared lesson. All its links stop working; its lessons stay. */
+  'POST /shared/block': async (ctx, body) => {
+    await requireAdmin(ctx);
+    const db = ctx.env.DB;
+    const owner = await db
+      .prepare('SELECT u.id, u.username FROM shares s JOIN users u ON u.id = s.user_id WHERE s.id = ?')
+      .bind(str(body, 'id', 30))
+      .first<{ id: string; username: string }>();
+    if (!owner) throw new HttpError(404, 'This lesson is no longer shared.', 'gone');
+    if (isAdmin(ctx, owner.username)) throw new HttpError(400, 'This lesson belongs to an administrator, so sharing can’t be turned off.');
+    try {
+      await db.batch([
+        db.prepare('INSERT OR IGNORE INTO share_blocks (user_id, created_at) VALUES (?, ?)').bind(owner.id, now()),
+        db.prepare('DELETE FROM shares WHERE user_id = ?').bind(owner.id),
+      ]);
+    } catch (e) {
+      if (noTable(e)) throw new HttpError(503, 'This isn’t set up yet: the share_blocks table is missing (accounts/schema.sql).');
+      throw e;
+    }
+    return { username: owner.username };
+  },
+
+  /** Administrators: the accounts whose sharing is off. */
+  'GET /shared/blocks': async (ctx) => {
+    await requireAdmin(ctx);
+    try {
+      const r = await ctx.env.DB.prepare(
+        'SELECT u.username, b.created_at FROM share_blocks b JOIN users u ON u.id = b.user_id ORDER BY b.created_at DESC LIMIT 500',
+      ).all<{ username: string; created_at: number }>();
+      return { blocks: r.results.map((x) => ({ username: x.username, since: x.created_at })) };
+    } catch (e) {
+      if (noTable(e)) return { blocks: [] };
+      throw e;
+    }
+  },
+
+  /** Administrators: let an account share again (its old links stay gone). */
+  'POST /shared/unblock': async (ctx, body) => {
+    await requireAdmin(ctx);
+    await ctx.env.DB.prepare('DELETE FROM share_blocks WHERE user_id = (SELECT id FROM users WHERE username = ?)')
+      .bind(str(body, 'username', 60).toLowerCase())
+      .run();
     return { ok: true };
   },
 };

@@ -119,7 +119,7 @@ WHAT TO TRY
 6. Sharing: the Share button uses the system share sheet, and links to people, places and journeys open in the app.
 
 USER CONTENT
-There is no public feed, search, chat or messaging. A person can share a lesson only by sending its link. Every shared lesson has "Report this lesson", and administrators can remove its link. Terms are accepted when an account is created.
+There is no public feed, search, chat or messaging. A person can share a lesson only by sending its link. Every shared lesson has "Report this lesson", and administrators can remove its link or turn off sharing for the account that made it. Terms are accepted when an account is created.
 
 ACCOUNT DELETION
 Your account > Your data > Delete my account. It erases the account right away.

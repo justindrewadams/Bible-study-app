@@ -656,6 +656,8 @@ function AccountPage({
         </div>
       </section>
 
+      {user.isAdmin && <SharingOff />}
+
       <section className="acct-section">
         <h3>Your data</h3>
         <div className="acct-actions">
@@ -674,6 +676,55 @@ function AccountPage({
         </p>
       </section>
     </div>
+  );
+}
+
+/** Administrators: the accounts whose sharing was turned off (from a reported lesson), with a way back. */
+function SharingOff() {
+  const [blocks, setBlocks] = useState<{ username: string; since: number }[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const load = () =>
+    api<{ blocks: { username: string; since: number }[] }>('/shared/blocks').then(
+      (r) => setBlocks(r.blocks),
+      (e) => setError(msg(e)),
+    );
+  useEffect(() => {
+    load();
+  }, []);
+  return (
+    <section className="acct-section">
+      <h3>Sharing turned off (administrator)</h3>
+      {blocks && !blocks.length && (
+        <p className="muted small">Nobody. To turn off someone’s sharing, open a lesson they shared and use the option at the end of it.</p>
+      )}
+      {!!blocks?.length && (
+        <ul className="acct-bookmarks">
+          {blocks.map((b) => (
+            <li key={b.username}>
+              <strong>{b.username}</strong>
+              <span className="muted"> · since {new Date(b.since * 1000).toLocaleDateString()}</span>
+              <button
+                className="acct-remove"
+                aria-label={`Turn sharing back on for ${b.username}`}
+                onClick={async () => {
+                  if (!confirm(`Let “${b.username}” share lessons again? Their old links stay off.`)) return;
+                  setError(null);
+                  try {
+                    await api('/shared/unblock', { username: b.username });
+                    await load();
+                  } catch (e) {
+                    setError(msg(e));
+                  }
+                }}
+              >
+                Turn back on
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {error && <p className="acct-error">{error}</p>}
+    </section>
   );
 }
 

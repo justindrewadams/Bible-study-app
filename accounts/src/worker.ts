@@ -35,7 +35,7 @@ import {
 } from './crypto';
 import { sendEmail, type Mail } from './email';
 import { NOTE_ROUTES } from './notes';
-import { LESSON_ROUTES } from './lessons';
+import { LESSON_ROUTES, sharingOffSince } from './lessons';
 import { deleteAllPictures, PICTURE_ROUTES, picturesOf, servePicture, uploadPicture } from './pictures';
 import appLinks from '../../mobile/app-links.json';
 
@@ -886,6 +886,7 @@ const ROUTES: Record<string, Route> = {
       .bind(s.user.id)
       .all();
     const me = await publicUser(ctx, s.user);
+    const sharingOff = await sharingOffSince(ctx, s.user.id);
     return {
       exportedAt: new Date().toISOString(),
       service: 'Ancient Pathfinder (https://ancientpathfinder.com)',
@@ -894,6 +895,7 @@ const ROUTES: Record<string, Route> = {
         displayName: me.displayName,
         email: me.email,
         createdAt: new Date(me.createdAt * 1000).toISOString(),
+        ...(sharingOff != null ? { sharingTurnedOff: new Date(sharingOff * 1000).toISOString() } : {}),
       },
       preferences: me.prefs,
       bookmarks: bookmarks.results,

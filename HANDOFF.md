@@ -263,6 +263,9 @@ possible version": keep it that way.
   administrators) and an administrator-only "Remove"; the author's name only if they tick "Show my display name".
   - Service: `accounts/src/lessons.ts` (share/unshare, `GET /shared`, report, remove), `readStep` in `notes.ts`,
     table `shares`, plain variable `ADMIN_USERNAMES` on the Worker (the owner's username). Tests: `lesson-test.mjs`.
+  - **Turning off an account's sharing** (28 Dec 2026, for the App Store's rules on shared content): an administrator-only
+    button at the end of a shared lesson (`/shared/block`, table `share_blocks`); turned back on from the administrator's
+    account page. Until the table exists, nobody is blocked and sharing works as before.
   - App: `lib/lessons.ts` (shares store, opening a shared lesson and registering its journeys/lists as `shared:<id>`,
     "Save a copy"), `components/LessonEditor.tsx` (in My Content: "My lessons"; steps with ▲▼; Share box),
     `components/LessonPage.tsx` (the player, see below), `components/LessonPanel.tsx` (the slim "Back to the
