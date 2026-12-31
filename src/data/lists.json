@@ -1139,6 +1139,96 @@
   ]
  },
  {
+  "id": "malachi-disputes",
+  "title": "The Eight Disputes of Malachi",
+  "group": "Old Testament",
+  "color": "#7d5a50",
+  "summary": "God brings a charge, the people answer back with a question, and God replies (Malachi 1:2–4:3). Each item is one of their eight questions.",
+  "note": "Many outlines count six disputes, joining the two questions in 1:6-7 and the two in 3:7-8. The book closes with a call to remember the law of Moses and the promise of Elijah (4:4-6).",
+  "items": [
+   {
+    "t": "\"How have you loved us?\"",
+    "ref": "Mal.1.2",
+    "note": "God says, \"I have loved you.\" They doubt it. His answer: he chose Jacob over Esau, and Edom's ruins will show his greatness beyond Israel's border.",
+    "meta": "Dispute 1 of 8",
+    "place": "Edom",
+    "story": "Mal.1.1-5",
+    "lat": 30.7458,
+    "lon": 35.6039,
+    "placeIndex": 369
+   },
+   {
+    "t": "\"How have we despised your name?\"",
+    "ref": "Mal.1.6",
+    "note": "A son honors his father and a servant his master, but the priests give God neither honor nor fear.",
+    "meta": "Dispute 2 of 8",
+    "place": "Jerusalem",
+    "story": "Mal.1.6-14",
+    "lat": 31.7767,
+    "lon": 35.2342,
+    "placeIndex": 662
+   },
+   {
+    "t": "\"How have we polluted you?\"",
+    "ref": "Mal.1.7",
+    "note": "By offering blind, lame and sick animals they would never give their governor. God would rather someone shut the temple doors (1:10), and he warns the priests who corrupted Levi's covenant.",
+    "meta": "Dispute 3 of 8",
+    "place": "Jerusalem",
+    "story": "Mal.1.7-2.9",
+    "lat": 31.7767,
+    "lon": 35.2342,
+    "placeIndex": 662
+   },
+   {
+    "t": "\"Why does he not?\"",
+    "ref": "Mal.2.14",
+    "note": "They weep because God no longer accepts their offerings. He is witness to their broken faith: marrying worshipers of foreign gods and betraying the wives of their youth.",
+    "meta": "Dispute 4 of 8",
+    "place": "Jerusalem",
+    "story": "Mal.2.10-16",
+    "lat": 31.7767,
+    "lon": 35.2342,
+    "placeIndex": 662
+   },
+   {
+    "t": "\"How have we wearied him?\"",
+    "ref": "Mal.2.17",
+    "note": "By saying that God delights in evildoers and asking, \"Where is the God of justice?\" He is coming: first his messenger, then the Lord himself, like a refiner's fire (3:1-2).",
+    "meta": "Dispute 5 of 8",
+    "place": "Jerusalem",
+    "story": "Mal.2.17-3.5",
+    "lat": 31.7767,
+    "lon": 35.2342,
+    "placeIndex": 662
+   },
+   {
+    "t": "\"How shall we return?\"",
+    "ref": "Mal.3.7",
+    "note": "God does not change, so Jacob's children are not consumed. \"Return to me, and I will return to you.\"",
+    "meta": "Dispute 6 of 8",
+    "story": "Mal.3.6-7"
+   },
+   {
+    "t": "\"How have we robbed you?\"",
+    "ref": "Mal.3.8",
+    "note": "In tithes and offerings. Bring the full tithe, God says, and see if he will not open the windows of heaven.",
+    "meta": "Dispute 7 of 8",
+    "place": "Jerusalem",
+    "story": "Mal.3.8-12",
+    "lat": 31.7767,
+    "lon": 35.2342,
+    "placeIndex": 662
+   },
+   {
+    "t": "\"How have we spoken against you?\"",
+    "ref": "Mal.3.13",
+    "note": "By saying it is vain to serve God, since evildoers prosper. But he keeps a book of remembrance, and the day is coming that will divide the righteous from the wicked.",
+    "meta": "Dispute 8 of 8",
+    "story": "Mal.3.13-4.3"
+   }
+  ]
+ },
+ {
   "id": "sons-of-jacob",
   "title": "The Twelve Sons of Jacob",
   "group": "Old Testament",

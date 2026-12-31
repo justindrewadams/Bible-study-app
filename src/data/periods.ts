@@ -305,7 +305,7 @@ const RAW: Omit<Period, 'n'>[] = [
   },
   {
     id: 'return',
-    lists: ['prophets', 'zechariah-visions'],
+    lists: ['prophets', 'zechariah-visions', 'malachi-disputes'],
     name: 'Return from Captivity',
     dates: '536 – c. 430 BC',
     color: '#2a9d8f',
