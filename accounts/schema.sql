@@ -9,6 +9,7 @@
    rate.key = keyed fingerprint of an action and address/account, expiring within a day;
    notebooks.data = notebook or folder name, encrypted (a folder has a parent_id: its notebook);
    notes.data = a verse note, notebook page, your own journey or list, or a class lesson, encrypted;
+   (kind marks: one row per book, the verses highlighted or underlined and their colours, encrypted);
    shares.id = the random code in a shared lesson's link (the lesson itself stays encrypted in notes). */
 
 CREATE TABLE IF NOT EXISTS users (

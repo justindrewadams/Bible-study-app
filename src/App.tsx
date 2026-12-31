@@ -55,6 +55,8 @@ import { periodFor } from './data/periods';
 import { ACCOUNTS_ENABLED, LESSONS_ENABLED, MINE_ENABLED, NOTES_ENABLED } from './config';
 import { addBookmark, api, getAccount, initAccount, removeBookmark, useAccount, type SyncedPrefs } from './lib/account';
 import { useTextPrefs } from './components/TextSizeControl';
+import { loadMarks, marksIn, useMarks, wordsOf, type MarkSeg } from './lib/marks';
+import { audienceOpen } from './lib/audience';
 import Ribbons from './components/Ribbons';
 import { anyPlaced, getRibbons, mergeRibbons, setRibbons, updateRibbon, useRibbons } from './lib/ribbons';
 import type { AccountStart } from './components/AccountPanel';
@@ -227,6 +229,7 @@ export default function App() {
   const notesStore = useNotes();
   useEffect(() => {
     if (NOTES_ENABLED && account.status === 'signed-in') loadNotes();
+    if (NOTES_ENABLED && account.status === 'signed-in') void loadMarks();
     if (LESSONS_ENABLED && account.status === 'signed-in') loadShares();
   }, [account.status]);
   // ---- Class lessons: playing one (yours, or shared with you by link)
@@ -249,6 +252,12 @@ export default function App() {
       .catch((e) => setLessonMsg(e instanceof Error ? e.message : 'Couldn’t open this lesson.'));
   }, [hash]);
   const [verseNotesAtVerse, setVerseNotesAtVerse] = useState<number | null>(null);
+  // ---- Highlights and underlines on verses (signed in)
+  const marksStore = useMarks();
+  const chapterMarks = useMemo(() => marksIn(loc.book, loc.chapter, marksStore.marks), [loc.book, loc.chapter, marksStore.marks]);
+  const canMark = NOTES_ENABLED && account.status === 'signed-in' && marksStore.status === 'ready';
+  /** the words being marked (the small colour bar in the reader) */
+  const [markTarget, setMarkTarget] = useState<MarkSeg[] | null>(null);
   const [presentNotes, setPresentNotes] = useState(false);
   // Synced preferences. On signing in, the account's saved ones are used (a new account gets this
   // device's); after that, changes are saved to the account a moment later.
@@ -976,8 +985,12 @@ export default function App() {
       e.stopPropagation();
       presentStepRef.current(forward ? 1 : -1);
     };
-    // leaving full screen (the browser's own Esc) ends presenting too
-    const onFull = () => !document.fullscreenElement && setPresenting(false);
+    // leaving full screen (the browser's own Esc) ends presenting too. Not while an audience screen is open (opening
+    // it leaves full screen), and not on a tablet (a downward stroke of the pen can leave full screen there).
+    const onFull = () => {
+      if (document.fullscreenElement || audienceOpen() || window.matchMedia?.('(pointer: coarse)').matches) return;
+      setPresenting(false);
+    };
     window.addEventListener('keydown', onKey, true);
     document.addEventListener('fullscreenchange', onFull);
     return () => {
@@ -1757,6 +1770,23 @@ export default function App() {
                       </button>
                     );
                   })()}
+                {canMark && (
+                  <button
+                    className={`word-study-btn bookmark-btn mark-open${markTarget ? ' on' : ''}`}
+                    onClick={() => {
+                      const n = wordsOf(verses?.find((v) => v.verse === selectedVerse)?.text ?? '').length;
+                      setMarkTarget(markTarget || !n ? null : [{ verse: selectedVerse, a: 0, b: n - 1, n }]);
+                    }}
+                    aria-expanded={!!markTarget}
+                    title={
+                      chapterMarks.has(selectedVerse)
+                        ? 'Change or remove your marks on this verse'
+                        : 'Highlight or underline this verse (to mark only some words, select them)'
+                    }
+                  >
+                    {chapterMarks.has(selectedVerse) ? 'Edit marks' : 'Highlight'}
+                  </button>
+                )}
                 {showNotes &&
                   (() => {
                     const n =
@@ -1830,6 +1860,10 @@ export default function App() {
             </div>
           )}
           <Reader
+            marks={canMark ? chapterMarks : undefined}
+            textId={translation.code}
+            markTarget={markTarget}
+            onMarkTarget={setMarkTarget}
             headTools={
               presenting ? undefined : (
                 <Ribbons book={loc.book} chapter={loc.chapter} verse={selectedVerse} onGo={ribbonGo} />

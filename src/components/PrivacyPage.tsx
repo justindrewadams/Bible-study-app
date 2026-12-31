@@ -4,7 +4,7 @@
  */
 import { PRIVACY_CONTACT } from '../config';
 
-const UPDATED = '28 December 2026';
+const UPDATED = '31 December 2026';
 
 export default function PrivacyPage({ onClose }: { onClose: () => void }) {
   return (
@@ -46,6 +46,12 @@ export default function PrivacyPage({ onClose }: { onClose: () => void }) {
           <li>
             <strong>Your preferences</strong> (text size, bolder text, translation, map style, and where your five ribbons sit, with the names you give them) and{' '}
             <strong>saved verses</strong> (Bible references such as “John 3:16” and any short label you add).
+          </li>
+          <li>
+            <strong>Your highlights and underlines</strong>: which verses or words (by their position, such as “words 3 to
+            7”, never the wording itself) and the colors you chose, stored locked (encrypted) like your notes. What you
+            write on a lesson with the pen while presenting stays on your device, is never sent to us, and is forgotten
+            when you close the tab or sign out.
           </li>
           <li>
             <strong>Study plans you start</strong>: which plans, the day you started, and which days and steps you've

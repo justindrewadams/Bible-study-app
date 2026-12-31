@@ -353,7 +353,7 @@ export const NOTE_ROUTES: Record<string, Route> = {
     const s = await requireUser(ctx);
     const after = new URL(ctx.req.url).searchParams.get('after') ?? '';
     const r = await ctx.env.DB.prepare(
-      'SELECT id, kind, notebook_id, data, version, created_at, updated_at FROM notes WHERE user_id = ? AND id > ? ORDER BY id LIMIT ?',
+      "SELECT id, kind, notebook_id, data, version, created_at, updated_at FROM notes WHERE user_id = ? AND kind != 'marks' AND id > ? ORDER BY id LIMIT ?",
     )
       .bind(s.user.id, after, BATCH)
       .all<{ id: string; kind: string; notebook_id: string | null; data: string; version: number; created_at: number; updated_at: number }>();
@@ -388,13 +388,13 @@ export const NOTE_ROUTES: Record<string, Route> = {
     const db = ctx.env.DB;
     const t = now();
     const totals = await db
-      .prepare('SELECT COUNT(*) AS n, COALESCE(SUM(size), 0) AS bytes FROM notes WHERE user_id = ?')
+      .prepare("SELECT COUNT(*) AS n, COALESCE(SUM(size), 0) AS bytes FROM notes WHERE user_id = ? AND kind != 'marks'")
       .bind(s.user.id)
       .first<{ n: number; bytes: number }>();
     const id = str(body, 'id', 40);
     if (id) {
       const cur = await db
-        .prepare('SELECT kind, data, version, size, notebook_id, updated_at FROM notes WHERE id = ? AND user_id = ?')
+        .prepare('SELECT kind, data, version, size, notebook_id, updated_at FROM notes WHERE id = ? AND user_id = ? AND kind != \'marks\'')
         .bind(id, s.user.id)
         .first<{ kind: string; data: string; version: number; size: number; notebook_id: string | null; updated_at: number }>();
       if (!cur) throw new HttpError(404, 'This note was deleted on another device.', 'gone');

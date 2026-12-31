@@ -34,6 +34,7 @@ import {
   type Keys,
 } from './crypto';
 import { sendEmail, type Mail } from './email';
+import { MARK_ROUTES, marksOf } from './marks';
 import { NOTE_ROUTES } from './notes';
 import { LESSON_ROUTES, sharingOffSince } from './lessons';
 import { deleteAllPictures, PICTURE_ROUTES, picturesOf, servePicture, uploadPicture } from './pictures';
@@ -899,6 +900,7 @@ const ROUTES: Record<string, Route> = {
       },
       preferences: me.prefs,
       bookmarks: bookmarks.results,
+      highlightsAndUnderlines: Object.entries(await marksOf(ctx, s.user.id)).map(([verse, m]) => ({ verse, highlight: m.h ?? null, underline: m.u ?? null, ...(m.p ? { words: m.p.map((x) => ({ translation: x.t, kind: x.k === 'h' ? 'highlight' : 'underline', color: x.c, firstWord: x.a + 1, lastWord: x.b + 1 })) } : {}) })),
       pictures: (await picturesOf(ctx, s.user.id)).map((p) => ({ ...p, address: `${new URL(ctx.req.url).origin}/pictures/${p.id}` })),
       passkeys: me.passkeys.map((p) => ({ name: p.name, createdAt: p.createdAt, lastUsed: p.lastUsed })),
       note: 'Passwords are never stored in readable form, so none is included.',
@@ -962,6 +964,7 @@ const ROUTES: Record<string, Route> = {
   },
 
   ...NOTE_ROUTES,
+  ...MARK_ROUTES,
   ...LESSON_ROUTES,
   ...PICTURE_ROUTES,
 };

@@ -19,7 +19,7 @@ the decisions already made (and why), and how the owner likes to work.
 ## What the app does
 
 1. **Reader:** pick a book, chapter and translation. The default is the **ESV**; public-domain versions are
-   also offered. Tap a verse to select it (light sky-blue highlight, black bar on the left) and see its places on
+   also offered. Tap a verse to select it (black brackets at both sides, no fill) and see its places on
    the map. Place names are blue, bold and underlined; people's names have a pink underline. A blue verse bar
    lists the places and people in the selected verse.
 2. **Map** (Leaflet), beside the text on desktop and above it on phones:
@@ -452,7 +452,8 @@ Checks (Node 22.6+): `npm run check:hymns` and `npm run check:nations` validate 
 - Flat, high-contrast style from a sample the owner supplied: thick black outlines, **square corners**, flat
   color blocks (sky `--sky`, blush `--blush`, leaf, sun `--sun`, flame), Figtree for the interface, EB Garamond
   for Bible text only (loaded in 400, 500, 600 and 700; "bold" in Bible text is 600, 700 with Bolder text).
-- `--select` is the light sky blue (`#cce8f8`; dark mode `#23506b`), used for the selected verse and hover states.
+- `--select` is the light sky blue (`#cce8f8`; dark mode `#23506b`), used for hover states (the selected verse has had
+  brackets instead of a blue fill since 31 Dec 2026, owner's request).
   The owner tried yellow, then chose blue.
 - The top-left title is "BIBLE STUDY" / "COMPANION" on two lines of **equal width** (15.3px / 14.6px Figtree 800;
   re-measure if the font or letter-spacing changes). It is hidden on phones.
@@ -502,6 +503,24 @@ blocks bible-api.com, api.esv.org, workers.dev, map tiles and Wikipedia; stub th
   their phone and are happy for finished, checked work to go straight to the live site.
 
 ## Recently finished (November 2026)
+
+- **Highlights, underlines and writing on lessons (31 Dec 2026, owner's request: many colors for both, editable and
+  removable while reading, on words and partial verses, controls "not too busy"; mark up a lesson with an Apple Pencil,
+  controls hidden from the class).**
+  - **Reader** (signed in): select any words (drag, or press and hold), or "Highlight" in the verse bar for the whole
+    verse, and one small bar opens (`MarkBar.tsx`): Highlight / Underline, 12 colors, Remove. Tapping a mark opens the
+    bar on that whole mark ("Edit marks" in the verse bar does the verse). Store `lib/marks.ts`; service
+    `accounts/src/marks.ts` (`GET/POST /marks`), kept in the `notes` table as kind `marks`, one encrypted row per book, so
+    **no new table**; `GET /notes` leaves them out. Whole-verse marks show in every translation; marked words are
+    positions in one translation (never wording) and show there, with a dotted verse number in the others. Names in
+    the text are now `<span role="button">`, because words can't be selected across `<button>`s.
+  - **Writing while presenting a lesson** (`LessonInk.tsx`, `lib/ink.ts`): scroll/tap, pen, highlighter, eraser, color
+    and thickness, undo/redo, clear. Strokes belong to a step and live in sessionStorage only. Once a pen is used,
+    fingers scroll instead of drawing. **Hide controls** (eye button or H) leaves only the lesson; a faint dot, a
+    two-finger tap or H brings them back. **Audience screen** (computers only): a second window without controls,
+    synced over BroadcastChannel (`lib/audience.ts`, `AudienceScreen.tsx`), drawn in a frame the size of the
+    presenter's window and scaled, so lines break alike and strokes land on the same words. Not yet tried on a
+    real iPad with a Pencil. Leaving full screen no longer ends presenting on tablets or with an audience window open.
 
 - **Map stops: kind of map, today's names, deliberate moves (11 Dec 2026).** A map stop chooses the big map's base
   (terrain, physical, satellite, Roman: `BASE_LAYERS` exported from MapView, drawn by `LessonTiles.tsx`) and today's
@@ -652,4 +671,6 @@ and the phone layout.
 - Linking place cards to their nation; a word-study search by Strong's number or English word (could join the
   site search)
 - More translations through licensed channels (API.Bible's free plan is full at three)
-- Notes and highlights; offline use; more journeys and lists
+- Offline use; more journeys and lists
+- Presenting from an iPad with the controls on the iPad only: a separate picture for the projector needs either the
+  iPad app's native external display support or "follow along" (another device showing the lesson through the internet)

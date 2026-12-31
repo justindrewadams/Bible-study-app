@@ -12,7 +12,7 @@
  * the same limits as the reader: at most 500 verses on the page, and for the ESV never half of a book.
  * Passages past that show as a reference with a "Read" button.
  */
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import { NATIONS } from '../data/nations';
 import { PERIODS } from '../data/periods';
@@ -29,10 +29,12 @@ import {
   versesInChapter,
   type Translation,
 } from '../lib/bible';
+import { audienceChannel, closeAudience, type AudienceMessage } from '../lib/audience';
+import { useInk, type Stroke } from '../lib/ink';
 import { spanParts, spanVerseCount, type PassageVerse } from '../lib/exportDoc';
 import { allJourneys, legPath, type Journey } from '../lib/journeys';
 import { lessonPages, pageOfStep, stepTargetId, type OpenLesson } from '../lib/lessons';
-import { allLists } from '../lib/lists';
+import { allLists, type StudyList } from '../lib/lists';
 import type { LessonStep } from '../lib/notes';
 import { bioParts, formatYear, loadPeople, loadPerson } from '../lib/people';
 import { PLACE_ZOOM, TERRAIN } from '../lib/lessonMap';
@@ -40,6 +42,7 @@ import { pictureSrc } from '../lib/pictures';
 import { spanFromOsis, spanLabel, type Span } from '../lib/refs';
 import { stepSummary, STEP_KINDS } from './LessonEditor';
 import { ReportForm } from './LessonPanel';
+import LessonInk, { showLive, StepInk } from './LessonInk';
 import LessonTiles from './LessonTiles';
 import NoteText from './NoteText';
 
@@ -65,6 +68,8 @@ interface Props {
   onSaveCopy: () => Promise<void>;
   /** an administrator took it down (with what to say, if not the usual) */
   onRemoved: (message?: string) => void;
+  /** this is the audience window's copy: everything on it comes from the presenter's window */
+  audience?: { passages: Record<string, unknown>; stops: Record<number, number>; strokes: Stroke[] };
 }
 
 const nice = (t: Translation) => (t.code === 'NASB1995' ? 'NASB 1995' : t.code.toUpperCase());
@@ -94,9 +99,11 @@ interface VerseStore {
   codes: Set<string>;
   get: (key: string) => PassageState | undefined;
   request: (key: string, span: Span) => void;
+  /** everything fetched so far, for the audience window */
+  all: () => Record<string, PassageState>;
 }
 
-function useVerseStore(t: Translation, esvKey: string): VerseStore {
+function useVerseStore(t: Translation, esvKey: string, given?: Record<string, PassageState>): VerseStore {
   const [state, setState] = useState<Record<string, PassageState>>({});
   const fresh = (gen: number) => ({ gen, id: `${t.id}|${esvKey}`, chain: Promise.resolve(), asked: new Set<string>(), used: 0, perBook: new Map<string, number>() });
   const run = useRef(fresh(0));
@@ -140,9 +147,18 @@ function useVerseStore(t: Translation, esvKey: string): VerseStore {
   const codes = new Set(
     Object.entries(state).flatMap(([k, v]) => (k.startsWith(`${r.gen}:`) && v.s === 'ok' ? [v.code] : [])),
   );
+  if (given)
+    return {
+      gen: 0,
+      codes: new Set(Object.values(given).flatMap((v) => (v.s === 'ok' ? [v.code] : []))),
+      get: (key) => given[key],
+      request: () => {},
+      all: () => given,
+    };
   return {
     gen: r.gen,
     codes,
+    all: () => Object.fromEntries(Object.entries(state).flatMap(([k, v]) => (k.startsWith(`${r.gen}:`) ? [[k.slice(`${r.gen}:`.length), v]] : []))),
     get: (key) => state[`${r.gen}:${key}`],
     request: (key, sp) => {
       const k = `${r.gen}:${key}`;
@@ -689,7 +705,8 @@ export default function LessonPage(props: Props) {
   const lastTop = useRef(0);
   const [reporting, setReporting] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const store = useVerseStore(translation, esvKey);
+  const { audience } = props;
+  const store = useVerseStore(translation, esvKey, audience?.passages as Record<string, PassageState> | undefined);
   const shared = lesson.kind === 'shared';
   const codes = store.codes;
   // passages and every list item, in lesson order (journey stops load as you reach them)
@@ -708,7 +725,8 @@ export default function LessonPage(props: Props) {
   }, [lesson, store.gen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // each journey step's stop (starting where the lesson's author chose)
-  const [stops, setStops] = useState<Record<number, number>>({});
+  const [ownStops, setStops] = useState<Record<number, number>>({});
+  const stops = audience?.stops ?? ownStops;
   const stopAt = (i: number) => {
     const j = journeyFor(lesson.steps[i], lesson);
     const n = j?.stops.length ?? 1;
@@ -854,6 +872,65 @@ export default function LessonPage(props: Props) {
     };
   }, [onIndex, lesson.steps.length, paged]);
 
+  // ---- writing on the lesson while presenting, and the audience window that shows it without the controls
+  const ink = useInk(lesson);
+  const strokes = audience?.strokes ?? ink.strokes;
+  // a finished stroke is drawn by its step from now on
+  useLayoutEffect(() => showLive(pageRef.current, null), [strokes]);
+  const post = useRef<(m: AudienceMessage) => void>(() => {});
+  const live = props.presenting && !audience;
+  const [win, setWin] = useState({ width: 0, height: 0 });
+  const stateMessage = (): AudienceMessage => ({
+    t: 'state',
+    state: {
+      lesson,
+      journeys: lesson.steps.map((s) => journeyFor(s, lesson)).filter((x): x is Journey => !!x),
+      lists: lesson.steps.map((s) => listFor(s, lesson)).filter((x): x is StudyList => !!x),
+      translation: translation.id,
+      current,
+      stops,
+      passages: store.all(),
+      width: window.innerWidth,
+      height: window.innerHeight,
+    },
+  });
+  const sendScroll = () => {
+    const pg = pageRef.current;
+    const top = pg?.querySelector('.ls-layout');
+    if (pg?.clientHeight && top) post.current({ t: 'scroll', y: pg.getBoundingClientRect().top - top.getBoundingClientRect().top });
+  };
+  const sendAll = useRef(() => {});
+  sendAll.current = () => {
+    post.current(stateMessage());
+    post.current({ t: 'ink', strokes: ink.strokes });
+    sendScroll();
+  };
+  useEffect(() => {
+    if (!live) return;
+    const ch = audienceChannel((m) => m.t === 'hello' && sendAll.current());
+    post.current = ch.post;
+    sendAll.current();
+    const pg = pageRef.current;
+    const onSize = () => setWin({ width: window.innerWidth, height: window.innerHeight });
+    pg?.addEventListener('scroll', sendScroll, { passive: true });
+    window.addEventListener('resize', onSize);
+    return () => {
+      pg?.removeEventListener('scroll', sendScroll);
+      window.removeEventListener('resize', onSize);
+      ch.post({ t: 'bye' });
+      ch.close();
+      post.current = () => {};
+    };
+  }, [live]); // eslint-disable-line react-hooks/exhaustive-deps
+  const passagesReady = live ? Object.values(store.all()).filter((v) => v.s !== 'loading').length : 0;
+  useEffect(() => {
+    if (!live) return;
+    post.current(stateMessage());
+    sendScroll();
+  }, [live, lesson, translation.id, current, stops, store.gen, passagesReady, win]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => post.current({ t: 'ink', strokes: ink.strokes }), [ink.strokes]);
+  useEffect(() => () => void (!audience && closeAudience()), []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const renderStep = (s: LessonStep, i: number) => (
     <section key={i} id={`ls-step-${i}`} className={`ls-step ls-${s.type}${i === current && props.presenting && !paged ? ' current' : ''}`}>
       <header className="ls-step-head">
@@ -869,6 +946,7 @@ export default function LessonPage(props: Props) {
       <div className="ls-step-body">
         <StepBody step={s} i={i} lesson={lesson} store={store} at={stopAt(i)} setAt={(k) => setStop(i, k)} props={props} />
       </div>
+      {props.presenting && <StepInk step={i} strokes={strokes} />}
     </section>
   );
 
@@ -938,7 +1016,7 @@ export default function LessonPage(props: Props) {
         <div className="ls-steps">
           {paged ? (
             <>
-              <div className="ls-pages" ref={trackRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+              <div className={`ls-pages${props.presenting && leaving == null ? ' still' : ''}`} ref={trackRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
                 <div className="ls-track" style={{ transform: `translateX(${-page * 100}%)` }}>
                   {pages.map((pg, p) => (
                     <div
@@ -1067,6 +1145,14 @@ export default function LessonPage(props: Props) {
           </footer>
         </div>
       </div>
+      {live && props.shown && (
+        <LessonInk
+          page={pageRef}
+          ink={ink}
+          onLive={(stroke) => post.current({ t: 'live', stroke })}
+          onErasing={(left) => post.current({ t: 'ink', strokes: left })}
+        />
+      )}
       {reporting && <ReportForm shareId={lesson.id} onClose={() => setReporting(false)} />}
     </div>
   );

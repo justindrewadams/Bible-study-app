@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
@@ -16,8 +16,18 @@ proto._onZoomTransitionEnd = function (this: L.Map) {
   zoomEnd.call(this);
 };
 
+// the audience window for a projector (lib/audience.ts) shows only the lesson being presented
+const AudienceScreen = lazy(() => import('./components/AudienceScreen'));
+const audience = /^#audience(-view)?$/.test(window.location.hash);
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {audience ? (
+      <Suspense fallback={null}>
+        <AudienceScreen />
+      </Suspense>
+    ) : (
+      <App />
+    )}
   </StrictMode>,
 );

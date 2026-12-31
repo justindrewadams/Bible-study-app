@@ -21,6 +21,8 @@ A Bible study app that puts the text and the map side by side.
   - every verse that names them
 
   Place cards list the people born or died there.
+- **Highlight and underline** (signed in). Select any words, or a whole verse, and pick a color; tap a mark to change or remove it.
+- **Write on a lesson while presenting** with an Apple Pencil, another pen, a mouse or a finger. Hide the controls, or open a separate audience window for the projector that never shows them.
 - **Modern map overlay.** One toggle lays today's borders and city names over the ancient-style terrain, with an opacity slider. You can also switch to a full street map, satellite, or a Roman Empire map with ancient roads.
 - **Follow a story with arrows.** Pick a journey and step through it stop by stop, or press **Play**. Arrows show the direction of travel, a marker animates along each leg, and the Bible text jumps to the verse for each stop. Tapping a numbered stop on the map works too.
   - **Old Testament:** Abraham · Jacob · Joseph · the Exodus & wilderness · the conquest of Canaan · the travels of the Ark of the Covenant · David fleeing Saul · Elijah · the Exile to Babylon & the return
