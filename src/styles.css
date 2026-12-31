@@ -3814,8 +3814,8 @@ body {
   background: color-mix(in srgb, var(--sky) 12%, transparent);
 }
 
-/* the selected verse sits between two brackets: a bar down each side, with a thinner line turning a little way in
-   along the top and bottom. No fill, so your own highlights keep their colours. */
+/* the selected verse sits between two bars, each with a thinner line turning a little way in: along the top from
+   the left bar, along the bottom from the right one. No fill, so your own highlights keep their colours. */
 .verse.selected {
   --bar: 4px;
   --tip: 2px;
@@ -3825,8 +3825,6 @@ body {
     var(--k) 0 0 / var(--bar) 100% no-repeat,
     var(--k) 100% 0 / var(--bar) 100% no-repeat,
     var(--k) 0 0 / var(--reach) var(--tip) no-repeat,
-    var(--k) 0 100% / var(--reach) var(--tip) no-repeat,
-    var(--k) 100% 0 / var(--reach) var(--tip) no-repeat,
     var(--k) 100% 100% / var(--reach) var(--tip) no-repeat;
   box-shadow: none;
   -webkit-print-color-adjust: exact;

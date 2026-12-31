@@ -19,7 +19,7 @@ the decisions already made (and why), and how the owner likes to work.
 ## What the app does
 
 1. **Reader:** pick a book, chapter and translation. The default is the **ESV**; public-domain versions are
-   also offered. Tap a verse to select it (black brackets at both sides, no fill) and see its places on
+   also offered. Tap a verse to select it (a black bar at each side, a short line along the top at the left and along the bottom at the right, no fill) and see its places on
    the map. Place names are blue, bold and underlined; people's names have a pink underline. A blue verse bar
    lists the places and people in the selected verse.
 2. **Map** (Leaflet), beside the text on desktop and above it on phones:
