@@ -504,6 +504,8 @@ blocks bible-api.com, api.esv.org, workers.dev, map tiles and Wikipedia; stub th
 
 ## Recently finished (November 2026)
 
+- **New notebook from a note (31 Dec 2026, owner's request):** the notebook menu in `NoteEditor.tsx` ends with
+  "+ New notebook…"; naming it there creates it and puts the note in it.
 - **Highlights, underlines and writing on lessons (31 Dec 2026, owner's request: many colors for both, editable and
   removable while reading, on words and partial verses, controls "not too busy"; mark up a lesson with an Apple Pencil,
   controls hidden from the class).**

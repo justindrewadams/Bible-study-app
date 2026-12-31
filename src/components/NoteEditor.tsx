@@ -16,6 +16,7 @@ import {
   NoteConflict,
   PAGE_MAX,
   saveNote,
+  saveNotebook,
   useNotes,
   VERSE_NOTE_MAX,
   type Note,
@@ -64,6 +65,7 @@ export default function NoteEditor({ note, editing: startEditing, onOpenRef, onS
   const [conflict, setConflict] = useState<Note | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [inserting, setInserting] = useState(false);
+  const [newNotebook, setNewNotebook] = useState(false);
   const areaRef = useRef<RichTextHandle>(null);
   const dirty = useRef(false);
   const kind = note.kind;
@@ -277,7 +279,13 @@ export default function NoteEditor({ note, editing: startEditing, onOpenRef, onS
       {(!compact || kind === 'verse') && editing && (
         <label className="note-meta">
           <span>{kind === 'verse' ? 'Notebook (optional)' : 'Notebook'}</span>
-          <select value={notebookId ?? ''} onChange={(e) => change(setNotebookId)(e.target.value || null)}>
+          <select
+            value={newNotebook ? NEW_NOTEBOOK : notebookId ?? ''}
+            onChange={(e) => {
+              setNewNotebook(e.target.value === NEW_NOTEBOOK);
+              if (e.target.value !== NEW_NOTEBOOK) change(setNotebookId)(e.target.value || null);
+            }}
+          >
             <option value="">{kind === 'verse' ? 'Not in a notebook' : 'Choose a notebook…'}</option>
             {notebooks.map((b) => [
               <option key={b.id} value={b.id}>
@@ -289,8 +297,17 @@ export default function NoteEditor({ note, editing: startEditing, onOpenRef, onS
                 </option>
               )),
             ])}
+            <option value={NEW_NOTEBOOK}>+ New notebook…</option>
           </select>
         </label>
+      )}
+      {(!compact || kind === 'verse') && editing && newNotebook && (
+        <NewNotebook
+          onDone={(nb) => {
+            setNewNotebook(false);
+            if (nb) change(setNotebookId)(nb);
+          }}
+        />
       )}
 
       {editing ? (
@@ -410,6 +427,59 @@ export default function NoteEditor({ note, editing: startEditing, onOpenRef, onS
         )}
       </div>
       )}
+    </div>
+  );
+}
+
+/** the notebook menu's last choice (never a real notebook's id) */
+const NEW_NOTEBOOK = '+new';
+
+/** "+ New notebook…": name it here, and the note goes into it. A name you already use picks that notebook. */
+function NewNotebook({ onDone }: { onDone: (id: string | null) => void }) {
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const create = async () => {
+    const n = name.trim();
+    if (busy) return;
+    if (!n) return setError('Please give it a name.');
+    const same = notebooksOf(null).find((b) => b.name.toLowerCase() === n.toLowerCase());
+    if (same) return onDone(same.id);
+    setBusy(true);
+    setError(null);
+    try {
+      onDone(await saveNotebook({ name: n, parentId: null }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Couldn’t make the notebook.');
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="note-insert note-new-notebook">
+      <input
+        autoFocus
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            void create();
+          } else if (e.key === 'Escape') {
+            e.stopPropagation(); // only this closes, not the notes
+            onDone(null);
+          }
+        }}
+        placeholder="Name of the new notebook"
+        maxLength={80}
+        aria-label="Name of the new notebook"
+      />
+      <button type="button" className="btn" onClick={create} disabled={busy}>
+        {busy ? 'Creating…' : 'Create'}
+      </button>
+      <button type="button" className="link-button" onClick={() => onDone(null)}>
+        Cancel
+      </button>
+      {error && <span className="acct-error small">{error}</span>}
     </div>
   );
 }
